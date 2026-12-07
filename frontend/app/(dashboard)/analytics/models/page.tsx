@@ -91,7 +91,7 @@ export default function ModelGovernancePage() {
     { name: "is_new_recipient", baseline_mean: 0.075, current_mean: 0.082, psi: 0.019, status: "STABLE" },
   ];
 
-  const skeletonLoading = useSkeletonDelay(1000, selectedModel);
+  const skeletonLoading = useSkeletonDelay(350, selectedModel);
 
   if (skeletonLoading) {
     return <ModelGovernanceSkeleton />;
@@ -100,28 +100,29 @@ export default function ModelGovernancePage() {
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--card-border)] pb-4">
+      <div className="surface-card rounded-[14px] p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl md:text-2xl font-bold text-[var(--foreground)] tracking-tight flex items-center gap-2.5">
-            <BarChart3 className="w-5 h-5 text-[var(--accent-primary)]" />
-            <span>Risk Intelligence Model Governance & Registry</span>
+          <h1 className="text-xl md:text-2xl font-semibold text-[var(--foreground)] tracking-tight flex items-center gap-2.5">
+            <BarChart3 className="w-5 h-5 text-[#789DBB]" />
+            <span>Model Governance &amp; Registry</span>
           </h1>
           <p className="text-xs text-[var(--foreground-muted)] mt-1">
-            Model validation metrics, TreeSHAP feature importances, and continuous population stability index (PSI) drift tracking across 212k corpus
+            LightGBM &amp; Isolation Forest validation metrics, TreeSHAP feature importances, and continuous PSI drift surveillance
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
+            type="button"
             onClick={() => loadModelDetails(selectedModel)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold obsidian-card border border-[var(--card-border)] text-[var(--foreground)] hover:border-[var(--card-border-hover)] transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[9px] text-xs font-medium bg-[var(--background-secondary)] border border-[var(--card-border)] text-[var(--foreground)] hover:border-[#789DBB]/40 transition-colors cursor-pointer"
           >
-            <RefreshCw className={`w-3.5 h-3.5 text-[var(--accent-primary)] ${loading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`w-3.5 h-3.5 text-[#789DBB] ${loading ? "animate-spin" : ""}`} />
             <span>Refresh Telemetry</span>
           </button>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 font-mono text-xs font-bold shadow-xs">
-            <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            <span>GOVERNANCE STATUS: ALL MODELS VERIFIED</span>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[9px] bg-[#789DBB]/12 text-[#789DBB] border border-[#789DBB]/28 font-mono text-xs font-semibold">
+            <ShieldCheck className="w-4 h-4" />
+            <span>ALL MODELS VERIFIED</span>
           </span>
         </div>
       </div>
@@ -252,7 +253,7 @@ export default function ModelGovernancePage() {
               </span>
             </div>
             <p className="text-xs text-[var(--foreground-muted)] mt-1">
-              Impact weighting on model inference across 212k transactions
+              Impact weighting on model inference across 21.5M+ transactions
             </p>
 
             <div className="mt-4 w-full" style={{ height: 350, minHeight: 350 }}>
@@ -293,14 +294,14 @@ export default function ModelGovernancePage() {
                   />
                   <Bar
                     dataKey="importance"
-                    fill="#6366f1"
+                    fill="#789DBB"
                     radius={[0, 6, 6, 0]}
                     isAnimationActive={false}
                   >
                     {chartData.map((entry, index) => (
                       <Cell
                         key={`cell-${index}`}
-                        fill={index === 0 ? "#4f46e5" : "#6366f1"}
+                        fill={index === 0 ? "#789DBB" : "#9DA8B5"}
                         opacity={Math.max(0.45, 1 - index * 0.06)}
                       />
                     ))}
@@ -394,7 +395,7 @@ export default function ModelGovernancePage() {
             {/* Prediction Distribution Breakdown */}
             <div className="mt-4 pt-3 border-t border-[var(--card-border)]">
               <span className="text-[10px] uppercase font-bold text-[var(--foreground-muted)] tracking-wider block mb-1.5">
-                Inference Score Distribution (212k Corpus)
+                Inference Score Distribution (21.5M+ Corpus)
               </span>
               <div className="grid grid-cols-4 gap-2 text-center text-xs">
                 <div className="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20">

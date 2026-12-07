@@ -123,7 +123,7 @@ export default function WalletGuardPage() {
 
   const totalPages = pageSize === -1 ? 1 : Math.ceil(total / pageSize) || 1;
 
-  const skeletonLoading = useSkeletonDelay(1000, `${page}-${pageSize}-${statusFilter}-${sortBy}-${sortDir}`);
+  const skeletonLoading = useSkeletonDelay(350, `${page}-${pageSize}-${statusFilter}-${sortBy}-${sortDir}`);
 
   if (skeletonLoading) {
     return <UniversalDataSkeleton title="Surveillance Core: Behavioral ATO Interception..." rows={10} />;
@@ -145,20 +145,20 @@ export default function WalletGuardPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-6 max-w-7xl mx-auto pb-10">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
+      <div className="surface-card rounded-[14px] p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
-              <Fingerprint className="w-5 h-5 text-indigo-600" />
-              <span>{lang === "bn" ? "ওয়ালেটগার্ড এটিও ও শংসাপত্র নিরাপত্তা" : "WalletGuard ATO & Credential Intelligence"}</span>
+            <h1 className="text-xl font-semibold text-[var(--foreground)] tracking-tight flex items-center gap-2">
+              <Fingerprint className="w-5 h-5 text-[#789DBB]" />
+              <span>{lang === "bn" ? "ওয়ালেটগার্ড এটিও ও শংসাপত্র নিরাপত্তা" : "WalletGuard — Account Takeover Intelligence"}</span>
             </h1>
-            <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-red-100 text-red-800 border border-red-200">
+            <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-[6px] bg-[#C65357]/14 text-[#DF7A7D] border border-[#C65357]/28">
               {lang === "bn" ? "উচ্চ প্রতিরক্ষা স্তর" : "HIGH DEFENSE"}
             </span>
           </div>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-[var(--foreground-muted)] mt-1">
             {lang === "bn"
               ? "রিয়েল-টাইম অ্যাকাউন্ট টেকওভার (ATO), সিম সোয়াপ নজরদারি এবং মাল্টি-ডিভাইস ক্রেডেনশিয়াল স্টাফিং সনাক্তকরণ"
               : "Real-time Account Takeover (ATO) defense, SIM swap surveillance & multi-device credential stuffing detection"}
@@ -170,9 +170,9 @@ export default function WalletGuardPage() {
             type="button"
             onClick={loadData}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold obsidian-card border border-[var(--card-border)] text-[var(--foreground)] hover:border-[var(--card-border-hover)] shadow-xs transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[9px] text-xs font-medium bg-[var(--background-secondary)] border border-[var(--card-border)] text-[var(--foreground)] hover:border-[#789DBB]/40 transition-colors cursor-pointer"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`w-3.5 h-3.5 text-[#789DBB] ${loading ? "animate-spin" : ""}`} />
             <span>{lang === "bn" ? "রিফ্রেশ করুন" : "Refresh Signals"}</span>
           </button>
         </div>
@@ -203,7 +203,7 @@ export default function WalletGuardPage() {
         />
         <MetricCard
           title={lang === "bn" ? "সুরক্ষিত মোট ওয়ালেট" : "Protected Wallets"}
-          value={overview?.protected_wallets_count ? overview.protected_wallets_count.toLocaleString() : "20,000"}
+          value={overview?.protected_wallets_count ? overview.protected_wallets_count.toLocaleString() : "2,050,000"}
           status="success"
           subtitle={lang === "bn" ? "স্বয়ংক্রিয় স্টেপ-আপ / ব্লক" : "Automated step-up/blocks"}
           icon={<CheckCircle className="w-4 h-4 text-emerald-500" />}

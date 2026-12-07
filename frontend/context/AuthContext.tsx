@@ -1,6 +1,14 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import {
+  getCurrentUser,
+  loginUser,
+  logoutUser,
+  refreshAuthToken,
+  registerUser,
+  updateCurrentUser,
+} from "@/lib/api";
 
 export interface AuthUser {
   id: string;
@@ -16,177 +24,181 @@ export interface AuthUser {
   permissions: string[];
 }
 
+export type OperatorPreset = "reyazul" | "sadia" | "badol" | "rafi" | "manager";
+
 interface AuthContextType {
   user: AuthUser | null;
   token: string | null;
   isLoading: boolean;
-  login: (email: string, password?: string) => Promise<AuthUser>;
-  signup: (full_name: string, email: string, password?: string, company?: string) => Promise<AuthUser>;
-  logout: () => void;
+  login: (email: string, password: string) => Promise<AuthUser>;
+  signup: (full_name: string, email: string, password: string, company?: string) => Promise<AuthUser>;
+  logout: () => Promise<void>;
   updateProfile: (updatedData: Partial<AuthUser>) => Promise<AuthUser>;
-  quickLogin: (preset: "reyazul" | "sadia" | "badol" | "rafi") => Promise<AuthUser>;
-  switchAnalyst: (preset: "reyazul" | "sadia" | "badol" | "rafi") => Promise<AuthUser>;
+  quickLogin: (preset: OperatorPreset) => Promise<AuthUser>;
+  switchAnalyst: (preset: OperatorPreset) => Promise<AuthUser>;
+  hasPermission: (permission: string) => boolean;
+  hasRole: (role: string) => boolean;
   allAnalysts: AuthUser[];
 }
 
-export const PRESET_USERS: Record<string, AuthUser> = {
+export const PRESET_USERS: Record<OperatorPreset, AuthUser> = {
   reyazul: {
-    id: "usr_reyazul_001",
-    email: "reyazul.islam@nexusguard.io",
+    id: "preset_reyazul",
+    email: "reyazul.islam@sentinelflow.demo",
     full_name: "Reyazul Islam",
     role: "admin",
-    role_display_name: "Chief Risk Officer & Lead Forensic Architect",
+    role_display_name: "Administrator & Lead Forensic Architect",
     avatar: "RI",
     department: "Executive & Fraud Architecture",
-    phone: "+880 1711-002233",
-    created_at: "2026-01-15",
-    last_login: "Just now",
-    permissions: [
-      "dashboard:read",
-      "transactions:read",
-      "transactions:analyze",
-      "alerts:read",
-      "alerts:write",
-      "cases:read",
-      "cases:write",
-      "wallets:read",
-      "walletguard:read",
-      "network:read",
-      "investigations:ai",
-      "models:read",
-      "models:write",
-      "governance:admin",
-      "system:read",
-      "audit:read",
-      "circuit_breaker:override",
-    ],
+    permissions: ["*"],
   },
   sadia: {
-    id: "usr_sadia_002",
-    email: "sadia.jannat@nexusguard.io",
+    id: "preset_sadia",
+    email: "sadia.jannat@sentinelflow.demo",
     full_name: "Sadia Jannat",
-    role: "lead_investigator",
-    role_display_name: "Senior AML Forensic Investigator & SAR Lead",
+    role: "fraud_analyst",
+    role_display_name: "Senior Fraud Analyst",
     avatar: "SJ",
     department: "AML & Financial Crime Investigations",
-    phone: "+880 1819-445566",
-    created_at: "2026-02-01",
-    last_login: "5m ago",
-    permissions: [
-      "dashboard:read",
-      "transactions:read",
-      "transactions:analyze",
-      "alerts:read",
-      "alerts:write",
-      "cases:read",
-      "cases:write",
-      "walletguard:read",
-      "network:read",
-      "investigations:ai",
-      "reports:generate",
-      "audit:read",
-    ],
+    permissions: ["dashboard:read", "transactions:read", "alerts:read", "alerts:write", "cases:read", "cases:write"],
   },
   badol: {
-    id: "usr_badol_003",
-    email: "mohammad.badol@nexusguard.io",
+    id: "preset_badol",
+    email: "mohammad.badol@sentinelflow.demo",
     full_name: "Mohammad Badol",
-    role: "ml_graph_engineer",
-    role_display_name: "Principal ML & Graph Threat Intelligence Engineer",
+    role: "security_analyst",
+    role_display_name: "Security Analyst & Graph Forensics",
     avatar: "MB",
     department: "Applied AI & Graph Research",
-    phone: "+880 1912-778899",
-    created_at: "2026-02-15",
-    last_login: "12m ago",
-    permissions: [
-      "dashboard:read",
-      "transactions:read",
-      "models:read",
-      "models:write",
-      "network:read",
-      "evals:run",
-      "datasets:manage",
-      "governance:admin",
-      "traces:read",
-    ],
+    permissions: ["dashboard:read", "transactions:read", "walletguard:read", "network:read", "audit:read"],
   },
   rafi: {
-    id: "usr_rafi_004",
-    email: "rafi.mahmud@nexusguard.io",
+    id: "preset_rafi",
+    email: "rafi.mahmud@sentinelflow.demo",
     full_name: "Rafi Mahmud",
-    role: "risk_ops_analyst",
-    role_display_name: "Risk Operations Specialist & Compliance Auditor",
+    role: "fraud_analyst",
+    role_display_name: "Fraud & Risk Operations Analyst",
     avatar: "RM",
-    department: "Real-Time Surveillance & Audits",
-    phone: "+880 1612-332211",
-    created_at: "2026-03-01",
-    last_login: "25m ago",
-    permissions: [
-      "dashboard:read",
-      "transactions:read",
-      "transactions:analyze",
-      "alerts:read",
-      "alerts:write",
-      "cases:read",
-      "cases:write",
-      "walletguard:read",
-      "audit:read",
-    ],
+    department: "Real-Time Surveillance",
+    permissions: ["dashboard:read", "transactions:read", "alerts:read", "alerts:write", "cases:read", "cases:write"],
+  },
+  manager: {
+    id: "preset_manager",
+    email: "manager@sentinelflow.demo",
+    full_name: "Farzana Karim",
+    role: "ops_manager",
+    role_display_name: "Operations Manager (Read-Only)",
+    avatar: "FK",
+    department: "Compliance & Operations Oversight",
+    permissions: ["dashboard:read", "transactions:read", "alerts:read", "cases:read", "reports:read", "audit:read"],
   },
 };
+
+const DEMO_SEED_PASSCODE = "SentinelDemo#2026";
+
+function normalizeUser(raw: any): AuthUser {
+  const fullName: string = raw.full_name || raw.email || "Operator";
+  const initials = fullName
+    .split(" ")
+    .filter(Boolean)
+    .map((p: string) => p[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+  return {
+    id: String(raw.id),
+    email: raw.email,
+    full_name: fullName,
+    role: raw.role || "fraud_analyst",
+    role_display_name: raw.role_display_name || raw.role || "Operator",
+    department: raw.department || "Financial Crime Operations",
+    avatar: raw.avatar || initials || "OP",
+    created_at: raw.created_at,
+    last_login: raw.last_login_at || "Active session",
+    permissions: Array.isArray(raw.permissions) ? raw.permissions : [],
+  };
+}
+
+function persistSession(accessToken: string, refreshToken: string | undefined, user: AuthUser) {
+  localStorage.setItem("nexusguard_token", accessToken);
+  if (refreshToken) {
+    localStorage.setItem("nexusguard_refresh_token", refreshToken);
+  }
+  localStorage.setItem("nexusguard_user", JSON.stringify(user));
+}
+
+function clearSessionStorage() {
+  localStorage.removeItem("nexusguard_token");
+  localStorage.removeItem("nexusguard_refresh_token");
+  localStorage.removeItem("nexusguard_user");
+}
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<AuthUser | null>(PRESET_USERS.reyazul);
-  const [token, setToken] = useState<string | null>("nxg_live_token_2026");
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  useEffect(() => {
-    try {
-      const storedUser = localStorage.getItem("nexusguard_user");
-      const storedToken = localStorage.getItem("nexusguard_token");
-      if (storedUser && storedToken) {
-        setUser(JSON.parse(storedUser));
-        setToken(storedToken);
-      } else {
-        setUser(PRESET_USERS.reyazul);
-        setToken("nxg_live_token_2026");
-      }
-    } catch {
-      setUser(PRESET_USERS.reyazul);
-    } finally {
-      setIsLoading(false);
-    }
+  const clearLocalAuth = useCallback(() => {
+    clearSessionStorage();
+    setUser(null);
+    setToken(null);
   }, []);
 
-  const login = async (email: string): Promise<AuthUser> => {
+  useEffect(() => {
+    let active = true;
+    async function restoreSession() {
+      const storedToken = localStorage.getItem("nexusguard_token");
+      if (!storedToken) {
+        if (active) setIsLoading(false);
+        return;
+      }
+      try {
+        const me = await getCurrentUser();
+        if (!active) return;
+        const norm = normalizeUser(me);
+        setToken(storedToken);
+        setUser(norm);
+        localStorage.setItem("nexusguard_user", JSON.stringify(norm));
+      } catch {
+        // Attempt refresh token exchange before clearing session
+        const storedRefresh = localStorage.getItem("nexusguard_refresh_token") || undefined;
+        try {
+          const refreshed = await refreshAuthToken(storedRefresh);
+          if (!active) return;
+          const norm = normalizeUser(refreshed.user);
+          persistSession(refreshed.access_token, refreshed.refresh_token, norm);
+          setToken(refreshed.access_token);
+          setUser(norm);
+        } catch {
+          if (active) clearLocalAuth();
+        }
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    }
+    restoreSession();
+
+    const onUnauthorized = () => {
+      clearLocalAuth();
+    };
+    window.addEventListener("nexusguard:unauthorized", onUnauthorized);
+    return () => {
+      active = false;
+      window.removeEventListener("nexusguard:unauthorized", onUnauthorized);
+    };
+  }, [clearLocalAuth]);
+
+  const login = async (email: string, password: string): Promise<AuthUser> => {
     setIsLoading(true);
     try {
-      let matched = Object.values(PRESET_USERS).find(
-        (u) => u.email.toLowerCase() === email.toLowerCase() || u.full_name.toLowerCase() === email.toLowerCase()
-      );
-      if (!matched) {
-        matched = {
-          id: `usr_${Date.now().toString(16)}`,
-          email,
-          full_name: email.split("@")[0].replace(/[._-]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
-          role: "fraud_analyst",
-          role_display_name: "Fraud & Trust Analyst",
-          avatar: email.slice(0, 2).toUpperCase(),
-          department: "Operations",
-          created_at: new Date().toISOString().split("T")[0],
-          last_login: "Just now",
-          permissions: ["dashboard:read", "transactions:read", "cases:read", "cases:write"],
-        };
-      }
-
-      const generatedToken = `nxg_live_${Date.now()}`;
-      setToken(generatedToken);
-      setUser(matched);
-      localStorage.setItem("nexusguard_token", generatedToken);
-      localStorage.setItem("nexusguard_user", JSON.stringify(matched));
-      return matched;
+      const resp = await loginUser({ email: email.trim(), password });
+      const norm = normalizeUser(resp.user);
+      persistSession(resp.access_token, resp.refresh_token, norm);
+      setToken(resp.access_token);
+      setUser(norm);
+      return norm;
     } finally {
       setIsLoading(false);
     }
@@ -195,66 +207,70 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const signup = async (
     full_name: string,
     email: string,
-    password?: string,
+    password: string,
     company?: string
   ): Promise<AuthUser> => {
     setIsLoading(true);
     try {
-      const newUser: AuthUser = {
-        id: `usr_${Date.now().toString(16)}`,
-        email,
-        full_name,
-        role: "admin",
-        role_display_name: "Workspace Administrator",
-        avatar: full_name.slice(0, 2).toUpperCase(),
-        department: company || "Engineering",
-        created_at: new Date().toISOString().split("T")[0],
-        last_login: "Just now",
-        permissions: [
-          "dashboard:read",
-          "transactions:read",
-          "cases:read",
-          "cases:write",
-          "models:read",
-          "governance:admin",
-        ],
-      };
-
-      const generatedToken = `nxg_live_${Date.now()}`;
-      setToken(generatedToken);
-      setUser(newUser);
-      localStorage.setItem("nexusguard_token", generatedToken);
-      localStorage.setItem("nexusguard_user", JSON.stringify(newUser));
-      return newUser;
+      const resp = await registerUser({
+        full_name: full_name.trim(),
+        email: email.trim(),
+        password,
+        department: company?.trim() || "Financial Crime Operations",
+      });
+      const norm = normalizeUser(resp.user);
+      persistSession(resp.access_token, resp.refresh_token, norm);
+      setToken(resp.access_token);
+      setUser(norm);
+      return norm;
     } finally {
       setIsLoading(false);
     }
   };
 
-  const logout = () => {
-    setToken(null);
-    setUser(null);
-    localStorage.removeItem("nexusguard_token");
-    localStorage.removeItem("nexusguard_user");
+  const logout = async () => {
+    await logoutUser();
+    clearLocalAuth();
   };
 
   const updateProfile = async (updatedData: Partial<AuthUser>): Promise<AuthUser> => {
     if (!user) throw new Error("No authenticated user");
-    const updated = { ...user, ...updatedData };
-    setUser(updated);
-    localStorage.setItem("nexusguard_user", JSON.stringify(updated));
-    return updated;
+    const updated = await updateCurrentUser({
+      full_name: updatedData.full_name,
+      department: updatedData.department,
+    });
+    const norm = normalizeUser(updated);
+    setUser(norm);
+    localStorage.setItem("nexusguard_user", JSON.stringify(norm));
+    return norm;
   };
 
-  const quickLogin = async (preset: "reyazul" | "sadia" | "badol" | "rafi"): Promise<AuthUser> => {
+  const quickLogin = async (preset: OperatorPreset): Promise<AuthUser> => {
     const target = PRESET_USERS[preset];
-    if (!target) throw new Error("Unknown preset");
-    return login(target.email);
+    if (!target) throw new Error("Unknown operator preset");
+    return login(target.email, DEMO_SEED_PASSCODE);
   };
 
-  const switchAnalyst = async (preset: "reyazul" | "sadia" | "badol" | "rafi"): Promise<AuthUser> => {
+  const switchAnalyst = async (preset: OperatorPreset): Promise<AuthUser> => {
     return quickLogin(preset);
   };
+
+  const hasPermission = useCallback(
+    (permission: string): boolean => {
+      if (!user) return false;
+      if (user.role === "admin") return true;
+      return user.permissions.includes(permission) || user.permissions.includes("*");
+    },
+    [user]
+  );
+
+  const hasRole = useCallback(
+    (role: string): boolean => {
+      if (!user) return false;
+      return user.role === role || user.role === "admin";
+    },
+    [user]
+  );
 
   return (
     <AuthContext.Provider
@@ -268,6 +284,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         updateProfile,
         quickLogin,
         switchAnalyst,
+        hasPermission,
+        hasRole,
         allAnalysts: Object.values(PRESET_USERS),
       }}
     >

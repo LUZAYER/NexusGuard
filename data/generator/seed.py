@@ -57,9 +57,29 @@ def main() -> None:
     Base.metadata.create_all(engine)
     with session_scope() as db:
         seed_access_control(db)
-    ds = get_dataset(args.seed, args.small, args.regenerate)
-    counts = load_dataset(engine, ds)
-    print(counts)
+    if args.small:
+        ds = get_dataset(args.seed, True, args.regenerate)
+        counts = load_dataset(engine, ds)
+        print(counts)
+    else:
+        # Seed baseline 20k hero corpus in-memory, then expand streaming to 20.5 lakh+ users & 21.5M+ transactions
+        from backend.database.scale_2m_dataset import run_scale_up
+        ds = generate_dataset(
+            seed=args.seed,
+            as_of_local=get_settings().data_as_of.replace(tzinfo=None),
+            n_customers=20_000,
+            n_merchants=2_000,
+            n_agents=150,
+            target_baseline_txns=205_000,
+            n_ato=300,
+            n_mule=80,
+            n_velocity=150,
+            n_behavior=400,
+            n_device=40,
+        )
+        counts = load_dataset(engine, ds)
+        print("Initial hero corpus seeded:", counts)
+        run_scale_up()
     print("Seeded at", datetime.now().isoformat(timespec="seconds"))
 
 

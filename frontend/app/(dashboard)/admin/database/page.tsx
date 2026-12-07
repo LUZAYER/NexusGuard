@@ -152,7 +152,7 @@ export default function DatabaseExplorerPage() {
   const skeletonLoading = useSkeletonDelay(1000, selectedTable);
 
   if (skeletonLoading) {
-    return <UniversalDataSkeleton title="Connecting to PostgreSQL Database Pool (212,749 rows)..." rows={8} />;
+    return <UniversalDataSkeleton title="Connecting to PostgreSQL Database Pool (21,500,000+ rows)..." rows={8} />;
   }
 
   return (
@@ -225,7 +225,7 @@ export default function DatabaseExplorerPage() {
             {formatNumber(overview?.total_rows || "542,535")}
           </div>
           <div className="text-[11px] text-emerald-600 font-semibold mt-1">
-            <span>212k+ Financial Txns</span>
+            <span>21.5M+ Financial Txns</span>
           </div>
         </div>
 

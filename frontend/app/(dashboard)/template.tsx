@@ -15,7 +15,7 @@ export default function DashboardTemplate({
     setAnimating(true);
     const timer = setTimeout(() => {
       setAnimating(false);
-    }, 700);
+    }, 450);
 
     return () => clearTimeout(timer);
   }, [pathname]);

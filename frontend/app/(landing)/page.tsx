@@ -18,7 +18,7 @@ import {
 export const metadata: Metadata = {
   title: 'NexusGuard — Autonomous Financial Crime Intelligence & Real-Time AML Defense',
   description:
-    'The autonomous financial crime intelligence platform for Mobile Financial Services. Unifying sub-25ms LightGBM detection, multi-hop graph link forensics, and autonomous AI evidence dossiers across 212,749 transactions.',
+    'The autonomous financial crime intelligence platform for Mobile Financial Services. Unifying sub-25ms LightGBM detection, multi-hop graph link forensics, and autonomous AI evidence dossiers across 21,500,000 transactions and 20.5 Lakh+ users.',
   openGraph: {
     title: 'NexusGuard — Financial Crime Intelligence Platform',
     description: 'ML Assesses. Graphs Connect. AI Investigates. Humans Decide.',
@@ -91,7 +91,7 @@ export default function LandingPage() {
                 </h3>
                 <p className="text-xs sm:text-sm text-[var(--foreground-muted)] leading-relaxed mb-6">
                   Combines calibrated LightGBM classification for known MFS attack patterns with Isolation Forest 
-                  outlier detection on millisecond sliding windows across 212,749 transactions.
+                  outlier detection on millisecond sliding windows across 21,500,000 transactions.
                 </p>
               </div>
 
@@ -169,7 +169,7 @@ export default function LandingPage() {
               {[
                 { title: 'Zero-SQL Model Context Protocol (MCP)', desc: 'Safely exposes graph and risk intelligence to AI agents without direct SQL access.' },
                 { title: 'Millisecond Behavioral Biometrics (ATO)', desc: 'Flags account takeovers through keystroke cadence deviations and hardware fingerprint shifts.' },
-                { title: 'Visual Rules Engine with Shadow Mode', desc: 'Craft velocity rules and simulate false positive impact against 212,749 historical events.' },
+                { title: 'Visual Rules Engine with Shadow Mode', desc: 'Craft velocity rules and simulate false positive impact against 21,500,000 historical events.' },
                 { title: 'Deterministic 1-Click SAR Dossiers', desc: 'Pre-compiles FATF and central bank compliant suspicious activity reports in seconds.' },
               ].map((item, idx) => (
                 <div key={idx} className="flex items-start gap-3 p-3 rounded-xl border border-[var(--card-border)] obsidian-card">
@@ -285,7 +285,7 @@ export default function LandingPage() {
               Evaluation sandbox to sovereign enterprise
             </h2>
             <p className="mt-3 text-sm sm:text-base text-[var(--foreground-muted)] max-w-xl mx-auto">
-              Test with 212,749 synthetic transactions in sandbox or deploy full-throughput on sovereign banking clusters.
+              Test with 21,500,000 synthetic transactions in sandbox or deploy full-throughput on sovereign banking clusters.
             </p>
           </div>
           <PricingCards />
@@ -299,7 +299,7 @@ export default function LandingPage() {
             Protect your financial rails with connected intelligence
           </h2>
           <p className="mb-8 text-xs sm:text-sm md:text-base text-[var(--foreground-muted)] max-w-xl mx-auto leading-relaxed">
-            Experience the complete mission control with pre-seeded SentinelFlow dataset: 212,749 transactions, 20,000 verified accounts, and sub-25ms dual ML scoring.
+            Experience the complete mission control with pre-seeded SentinelFlow dataset: 21,500,000 transactions, 2,050,000 verified accounts, and sub-25ms dual ML scoring.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link

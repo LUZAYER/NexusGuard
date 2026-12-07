@@ -48,16 +48,16 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({ evidence, className 
   return (
     <div
       className={cn(
-        "rounded-lg border border-slate-200 bg-white p-4 shadow-2xs hover:border-slate-300 transition-all",
+        "rounded-[12px] border border-[var(--card-border)] bg-[var(--card-bg)] p-4 hover:border-[var(--card-border-hover)] transition-colors",
         className
       )}
     >
       <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-800 border border-slate-200">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-[6px] bg-[var(--background-secondary)] text-[var(--accent-secondary)] border border-[var(--card-border)] tabular-nums">
             {evidence.code}
           </span>
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 uppercase tracking-wider bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
+          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[var(--foreground-muted)] uppercase tracking-wider bg-[var(--surface-hover)] px-2 py-0.5 rounded-[6px] border border-[var(--card-border)]">
             {getSourceIcon(source)}
             {source}
           </span>
@@ -67,31 +67,31 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({ evidence, className 
       </div>
 
       <div className="mt-2.5">
-        <h4 className="text-sm font-semibold text-slate-900 leading-tight">
+        <h4 className="text-sm font-semibold text-[var(--foreground)] leading-snug">
           {title}
         </h4>
         {desc && (
-          <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+          <p className="mt-1 text-xs text-[var(--foreground-muted)] leading-relaxed">
             {desc}
           </p>
         )}
       </div>
 
       {(observed !== undefined || base !== undefined) && (
-        <div className="mt-3 grid grid-cols-2 gap-2 p-2 rounded bg-slate-50 border border-slate-200 text-xs">
+        <div className="mt-3 grid grid-cols-2 gap-2 p-2.5 rounded-[10px] bg-[var(--background-secondary)] border border-[var(--card-border)] text-xs">
           <div>
-            <span className="block text-[10px] uppercase tracking-wider font-semibold text-slate-400">
+            <span className="block text-[10px] uppercase tracking-wider font-semibold text-[var(--foreground-muted)]">
               Observed Value
             </span>
-            <span className="font-mono font-bold text-slate-900 truncate block">
+            <span className="font-mono font-semibold text-[var(--foreground)] tabular-nums truncate block mt-0.5">
               {observed ?? "N/A"}
             </span>
           </div>
           <div>
-            <span className="block text-[10px] uppercase tracking-wider font-semibold text-slate-400">
+            <span className="block text-[10px] uppercase tracking-wider font-semibold text-[var(--foreground-muted)]">
               Historical Baseline
             </span>
-            <span className="font-mono text-slate-600 truncate block">
+            <span className="font-mono text-[var(--foreground-muted)] tabular-nums truncate block mt-0.5">
               {base ?? "N/A"}
             </span>
           </div>
@@ -99,18 +99,18 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({ evidence, className 
       )}
 
       {Object.keys(details).length > 0 && (
-        <div className="mt-3 pt-2 border-t border-slate-100">
+        <div className="mt-3 pt-2.5 border-t border-[var(--card-border)]">
           <button
             type="button"
             onClick={() => setExpanded(!expanded)}
-            className="flex items-center justify-between w-full text-[11px] font-medium text-slate-500 hover:text-slate-800 transition-colors"
+            className="flex items-center justify-between w-full text-[11px] font-medium text-[var(--foreground-muted)] hover:text-[var(--foreground)] transition-colors cursor-pointer"
           >
             <span>{expanded ? "Hide Forensic Parameters" : "View Forensic Parameters"}</span>
             {expanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           </button>
 
           {expanded && (
-            <pre className="mt-2 p-2 rounded bg-slate-900 text-emerald-400 font-mono text-[11px] overflow-x-auto max-h-40">
+            <pre className="mt-2 p-2.5 rounded-[8px] bg-[#07090D] border border-[var(--card-border)] text-[#789DBB] font-mono text-[11px] overflow-x-auto max-h-40">
               {JSON.stringify(details, null, 2)}
             </pre>
           )}

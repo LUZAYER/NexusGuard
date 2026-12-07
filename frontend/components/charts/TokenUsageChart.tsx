@@ -66,12 +66,12 @@ export function TokenUsageChart({
         <AreaChart data={data} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
           <defs>
             <linearGradient id="promptGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#818cf8" stopOpacity={0.4} />
-              <stop offset="95%" stopColor="#818cf8" stopOpacity={0} />
+              <stop offset="5%" stopColor="#789DBB" stopOpacity={0.35} />
+              <stop offset="95%" stopColor="#789DBB" stopOpacity={0} />
             </linearGradient>
             <linearGradient id="completionGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#22d3ee" stopOpacity={0.4} />
-              <stop offset="95%" stopColor="#22d3ee" stopOpacity={0} />
+              <stop offset="5%" stopColor="#9DA8B5" stopOpacity={0.35} />
+              <stop offset="95%" stopColor="#9DA8B5" stopOpacity={0} />
             </linearGradient>
           </defs>
           <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
@@ -97,21 +97,21 @@ export function TokenUsageChart({
             type="monotone"
             dataKey="promptTokens"
             name="Prompt"
-            stroke="#818cf8"
+            stroke="#789DBB"
             strokeWidth={2}
             fill="url(#promptGrad)"
             dot={false}
-            activeDot={{ r: 4, fill: '#818cf8' }}
+            activeDot={{ r: 4, fill: '#789DBB' }}
           />
           <Area
             type="monotone"
             dataKey="completionTokens"
             name="Completion"
-            stroke="#22d3ee"
+            stroke="#9DA8B5"
             strokeWidth={2}
             fill="url(#completionGrad)"
             dot={false}
-            activeDot={{ r: 4, fill: '#22d3ee' }}
+            activeDot={{ r: 4, fill: '#9DA8B5' }}
           />
         </AreaChart>
       </ResponsiveContainer>

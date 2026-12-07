@@ -28,6 +28,7 @@ from backend.models import (
     Wallet,
 )
 from backend.schemas.system import HealthCheckResponse, SystemStatsResponse
+from backend.services.ml_scoring import latest_artifact
 from ml.config import ARTIFACT_DIR, default_config
 
 router = APIRouter(prefix="/system", tags=["System & Infrastructure"])
@@ -47,10 +48,13 @@ def health_check(db: Session = Depends(get_db)):
     except Exception as exc:
         db_status = f"UNHEALTHY: {exc}"
 
-    # 2. ML Artifacts check
-    txn_art = (ARTIFACT_DIR / "transaction_risk" / "txn_model_v1.2.0.joblib").exists()
-    anom_art = (ARTIFACT_DIR / "anomaly_detection" / "anomaly_model_v1.1.0.joblib").exists()
-    wg_art = (ARTIFACT_DIR / "walletguard" / "walletguard_v1.0.0.joblib").exists()
+    # 2. ML Artifacts check (dynamically finds latest trained version)
+    txn_path = latest_artifact("transaction_risk", "txn_model_v*.joblib")
+    anom_path = latest_artifact("anomaly_detection", "anomaly_model_v*.joblib")
+    wg_path = latest_artifact("walletguard", "walletguard_v*.joblib")
+    txn_art = txn_path is not None and txn_path.exists()
+    anom_art = anom_path is not None and anom_path.exists()
+    wg_art = wg_path is not None and wg_path.exists()
     ml_healthy = txn_art and anom_art and wg_art
     ml_info = {
         "status": "HEALTHY" if ml_healthy else "DEGRADED",
@@ -58,6 +62,11 @@ def health_check(db: Session = Depends(get_db)):
             "transaction_risk": txn_art,
             "anomaly_detection": anom_art,
             "walletguard": wg_art,
+        },
+        "active_artifacts": {
+            "transaction_risk": txn_path.name if txn_path else None,
+            "anomaly_detection": anom_path.name if anom_path else None,
+            "walletguard": wg_path.name if wg_path else None,
         },
     }
 
@@ -97,20 +106,31 @@ def health_check(db: Session = Depends(get_db)):
     )
 
 
+def _fast_count(db: Session, table_name: str) -> int:
+    """Return exact count for small tables and fast ANALYZE-backed estimate for 100k+ tables."""
+    est = db.scalar(
+        text("SELECT GREATEST(reltuples::bigint, 0) FROM pg_class WHERE relname = :t AND relkind = 'r'"),
+        {"t": table_name},
+    )
+    if est is not None and est >= 50_000:
+        return int(est)
+    return int(db.scalar(text(f"SELECT count(*) FROM {table_name}")) or 0)
+
+
 @router.get("/stats", response_model=SystemStatsResponse)
 def get_system_stats(
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_permission("system:read")),
     db: Session = Depends(get_db),
 ):
     """Return platform dataset volume and graph scale statistics."""
-    tx_count = db.scalar(select(func.count(Transaction.id))) or 0
-    w_count = db.scalar(select(func.count(Wallet.id))) or 0
-    c_count = db.scalar(select(func.count(Customer.id))) or 0
-    d_count = db.scalar(select(func.count(Device.id))) or 0
-    a_count = db.scalar(select(func.count(Alert.id))) or 0
-    case_count = db.scalar(select(func.count(Case.id))) or 0
-    node_count = db.scalar(select(func.count(NetworkNode.id))) or 0
-    edge_count = db.scalar(select(func.count(NetworkEdge.id))) or 0
+    tx_count = _fast_count(db, "transactions")
+    w_count = _fast_count(db, "wallets")
+    c_count = _fast_count(db, "customers")
+    d_count = _fast_count(db, "devices")
+    a_count = _fast_count(db, "alerts")
+    case_count = _fast_count(db, "cases")
+    node_count = _fast_count(db, "network_nodes")
+    edge_count = _fast_count(db, "network_edges")
 
     # Approximate database size
     size_res = db.execute(
@@ -132,7 +152,7 @@ def get_system_stats(
 
 @router.get("/config")
 def get_system_config(
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_permission("config:read")),
     db: Session = Depends(get_db),
 ):
     """Retrieve runtime risk engine weights and decision thresholds."""
@@ -146,7 +166,7 @@ def get_system_config(
 @router.put("/config")
 def update_system_config(
     new_config: dict[str, Any],
-    current_user: User = Depends(require_permission("system:config")),
+    current_user: User = Depends(require_permission("config:write")),
     db: Session = Depends(get_db),
 ):
     """Update risk engine thresholds or engine weights (requires admin permission)."""
@@ -185,18 +205,19 @@ def update_system_config(
 @router.get("/database/overview")
 def get_database_overview(
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_permission("system:db")),
 ):
-    """Retrieve all database tables, live row counts, and sizes on disk."""
+    """Retrieve all database tables, live row counts, and sizes on disk (admin-only)."""
     tables_sql = """
     SELECT 
         t.table_name,
-        COALESCE(s.n_live_tup, 0) as row_count,
+        GREATEST(COALESCE(NULLIF(s.n_live_tup, 0), c.reltuples::bigint, 0), 0) as row_count,
         pg_total_relation_size(quote_ident(t.table_name)) as size_bytes,
         pg_size_pretty(pg_total_relation_size(quote_ident(t.table_name))) as size_pretty,
-        (SELECT count(*) FROM information_schema.columns c WHERE c.table_name = t.table_name AND c.table_schema = 'public') as column_count
+        (SELECT count(*) FROM information_schema.columns col WHERE col.table_name = t.table_name AND col.table_schema = 'public') as column_count
     FROM information_schema.tables t
     LEFT JOIN pg_stat_user_tables s ON s.relname = t.table_name
+    LEFT JOIN pg_class c ON c.relname = t.table_name AND c.relkind = 'r'
     WHERE t.table_schema = 'public' AND t.table_type = 'BASE TABLE'
     ORDER BY row_count DESC;
     """
@@ -236,7 +257,7 @@ def get_table_data(
     page: int = 1,
     page_size: int = 25,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_permission("system:db")),
 ):
     """Retrieve column schema and paginated rows from a specific database table."""
     import math
@@ -262,9 +283,8 @@ def get_table_data(
         for c in col_rows
     ]
 
-    # Get row count
-    count_sql = f"SELECT count(*) FROM {table_name}"
-    total = db.execute(text(count_sql)).scalar() or 0
+    # Get fast row count
+    total = _fast_count(db, table_name)
 
     # Fetch rows
     offset = max(0, (page - 1) * page_size)
@@ -301,7 +321,7 @@ def get_table_data(
 def execute_readonly_query(
     payload: dict[str, str],
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_permission("system:db")),
 ):
     """Execute a read-only SQL query on the database and return the results."""
     import re

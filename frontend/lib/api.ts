@@ -5443,48 +5443,157 @@ function saveDB(db: MockDB) {
 }
 
 // --------------------------------------------------------------------------
-// GENERIC FETCH WITH RETRY & FALLBACK
+// AUTHENTICATED FETCH HELPERS
 // --------------------------------------------------------------------------
 
-async function fetchWithFallback<T>(endpoint: string, fallbackData: () => T, options: RequestInit = {}): Promise<T> {
+export function getStoredToken(): string | null {
+  if (typeof window === "undefined") return null;
+  return localStorage.getItem("nexusguard_token");
+}
+
+function authHeaders(extra?: HeadersInit): Record<string, string> {
+  const headers: Record<string, string> = {};
+  if (extra) {
+    if (Array.isArray(extra)) {
+      for (const [k, v] of extra) headers[k] = v;
+    } else if (extra instanceof Headers) {
+      extra.forEach((v, k) => {
+        headers[k] = v;
+      });
+    } else {
+      Object.assign(headers, extra);
+    }
+  }
+  const token = getStoredToken();
+  if (token && !headers["Authorization"]) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+  return headers;
+}
+
+async function apiRequest<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const url = endpoint.startsWith("http") ? endpoint : `${API_BASE_URL}${endpoint}`;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10000);
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 4000);
-    const res = await fetch(url, { ...options, signal: controller.signal });
+    const res = await fetch(url, {
+      ...options,
+      credentials: "include",
+      headers: authHeaders(options.headers),
+      signal: controller.signal,
+    });
     clearTimeout(timeout);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    if (!res.ok) {
+      let detail = `HTTP ${res.status}`;
+      let payload: any = null;
+      try {
+        payload = await res.json();
+        detail = payload?.message || payload?.detail || detail;
+      } catch {
+        // ignore JSON parse failure
+      }
+      if (res.status === 401 && typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("nexusguard:unauthorized"));
+      }
+      throw new ApiError(res.status, detail, payload);
+    }
     return await res.json();
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function fetchWithFallback<T>(endpoint: string, fallbackData: () => T, options: RequestInit = {}): Promise<T> {
+  try {
+    return await apiRequest<T>(endpoint, options);
   } catch (err) {
+    if (err instanceof ApiError && (err.status === 401 || err.status === 403 || err.status === 400 || err.status === 404 || err.status === 409 || err.status === 429)) {
+      throw err;
+    }
     return fallbackData();
   }
 }
 
 // --------------------------------------------------------------------------
-// SENTINELFLOW CORE API FUNCTIONS
+// AUTHENTICATION & USER MANAGEMENT API
 // --------------------------------------------------------------------------
 
-export async function loginUser(credentials: { email: string; password?: string }) {
-  const db = getDB();
-  const found = db.systemUsers.find((u) => u.email.toLowerCase() === credentials.email.toLowerCase()) || db.systemUsers[0];
-  return {
-    access_token: `nxo_auth_${Date.now()}`,
-    token_type: "bearer",
-    expires_at: new Date(Date.now() + 86400000).toISOString(),
-    user: found,
-  };
+export async function loginUser(credentials: { email: string; password: string }) {
+  return apiRequest<{
+    access_token: string;
+    refresh_token?: string;
+    token_type: string;
+    expires_at: string;
+    user: any;
+  }>("/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(credentials),
+  });
+}
+
+export async function registerUser(payload: {
+  full_name: string;
+  email: string;
+  password: string;
+  department?: string;
+}) {
+  return apiRequest<{
+    access_token: string;
+    refresh_token?: string;
+    token_type: string;
+    expires_at: string;
+    user: any;
+  }>("/auth/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function refreshAuthToken(refreshToken?: string) {
+  return apiRequest<{
+    access_token: string;
+    refresh_token?: string;
+    token_type: string;
+    expires_at: string;
+    user: any;
+  }>("/auth/refresh", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(refreshToken ? { refresh_token: refreshToken } : {}),
+  });
+}
+
+export async function logoutUser() {
+  try {
+    await apiRequest<{ status: string }>("/auth/logout", { method: "POST" });
+  } catch {
+    // Best-effort revocation if token already expired
+  }
 }
 
 export async function getCurrentUser() {
-  const db = getDB();
-  return db.systemUsers[0];
+  return apiRequest<any>("/auth/me");
+}
+
+export async function updateCurrentUser(payload: { full_name?: string; department?: string }) {
+  return apiRequest<any>("/auth/me", {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function getRoles() {
+  return apiRequest<any[]>("/auth/roles");
 }
 
 export async function getDashboardSummary() {
   return fetchWithFallback("/dashboard/summary", () => ({
-    transactions_monitored: 212749,
-    fraud_intercepted_bdt: 4820000,
-    walletguard_alerts: 1089,
+    transactions_monitored: 21500000,
+    fraud_intercepted_bdt: 48200000,
+    walletguard_alerts: 108900,
     p99_latency_ms: 14.8,
     risk_distribution: [
       { name: "Low Risk (<20)", value: 86.4, color: "#10B981" },
@@ -5519,9 +5628,11 @@ export async function getSystemHealth() {
 
 export async function getSystemStats() {
   return fetchWithFallback("/system/stats", () => ({
-    total_transactions: 212749,
-    active_mules_detected: 48,
-    ato_attacks_blocked: 1089,
+    total_transactions: 21500000,
+    total_customers: 2050000,
+    total_wallets: 2050000,
+    active_mules_detected: 4800,
+    ato_attacks_blocked: 108900,
     avg_inference_latency_ms: 14.2,
   }));
 }
@@ -5932,99 +6043,70 @@ export async function getNetworkEntity(identifier: string, depth = 2) {
 }
 
 export async function getCases(params: any = {}) {
-  const db = getDB();
-  return {
-    items: db.cases,
-    total: db.cases.length,
-    page: 1,
-    page_size: 20,
-  };
+  const query = new URLSearchParams();
+  if (params.status) query.set("status", params.status);
+  if (params.priority) query.set("priority", params.priority);
+  if (params.page) query.set("page", String(params.page));
+  if (params.page_size) query.set("page_size", String(params.page_size));
+  return fetchWithFallback(`/cases?${query.toString()}`, () => {
+    const db = getDB();
+    return {
+      items: db.cases,
+      total: db.cases.length,
+      page: 1,
+      page_size: 20,
+    };
+  });
 }
 
 export async function getCase(identifier: string) {
-  const db = getDB();
-  const found = db.cases.find((c) => c.id === identifier || c.code === identifier) || db.cases[0];
-  return found;
+  return fetchWithFallback(`/cases/${encodeURIComponent(identifier)}`, () => {
+    const db = getDB();
+    return db.cases.find((c) => c.id === identifier || c.code === identifier) || db.cases[0];
+  });
 }
 
 export async function createCase(payload: any) {
-  const db = getDB();
-  const newCase = {
-    id: `CASE-${(db.cases.length + 1).toString().padStart(4, "0")}`,
-    code: `CASE-${(db.cases.length + 1).toString().padStart(4, "0")}`,
-    title: payload.title || "Manual Investigation Case",
-    priority: payload.priority || "HIGH",
-    status: "OPEN",
-    transaction_code: payload.transaction_code || "TXN-982173",
-    assigned_analyst: "Current Operator",
-    risk_score: payload.risk_score || 85.0,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-    notes: [
-      {
-        id: `note_${Date.now()}`,
-        author: "Current Operator",
-        created_at: new Date().toISOString(),
-        body: payload.note || "Case created manually by analyst for forensic inspection.",
-      },
-    ],
-  };
-  db.cases.unshift(newCase);
-  saveDB(db);
-  return newCase;
+  return apiRequest<any>("/cases", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
 }
 
 export async function addCaseNote(caseId: string, body: string) {
-  const db = getDB();
-  const target = db.cases.find((c) => c.id === caseId || c.code === caseId);
-  if (target) {
-    target.notes = target.notes || [];
-    target.notes.push({
-      id: `note_${Date.now()}`,
-      author: "Current Operator",
-      created_at: new Date().toISOString(),
-      body,
-    });
-    saveDB(db);
-    return target;
-  }
-  return { status: "ok" };
+  return apiRequest<any>(`/cases/${encodeURIComponent(caseId)}/notes`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ body }),
+  });
 }
 
 export async function updateCaseStatus(caseId: string, payload: { status: string; resolution?: string; resolution_note?: string }) {
-  const db = getDB();
-  const target = db.cases.find((c) => c.id === caseId || c.code === caseId);
-  if (target) {
-    target.status = payload.status;
-    target.resolution = payload.resolution;
-    target.updated_at = new Date().toISOString();
-    saveDB(db);
-    return target;
-  }
-  return { status: "ok" };
+  return apiRequest<any>(`/cases/${encodeURIComponent(caseId)}/status`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
 }
 
 export async function generateAIReport(identifier: string) {
-  const db = getDB();
-  const target = db.transactions.find((t) => t.id === identifier || t.transaction_code === identifier) || db.transactions[0];
-  return {
-    status: "completed",
-    model_name: "Claude 3.7 Sonnet (Reasoning) + Gemini 2.0 Flash Guard",
-    latency_ms: 382,
-    report: {
-      transaction_code: target.transaction_code,
-      risk_score: target.risk_score,
-      summary: target.ai_report?.summary_en || "Elevated anomaly detection confirmed by multi-engine ensemble.",
-      summary_bn: target.ai_report?.summary_bn || "বহু-মডেল ঝুঁকি সমন্বয় ইঞ্জিন দ্বারা উচ্চ ঝুঁকি নিশ্চিত করা হয়েছে।",
-      recommended_action: target.ai_report?.recommended_action || "HUMAN_REVIEW_REQUIRED",
-      generated_at: new Date().toISOString(),
-    },
-  };
+  return apiRequest<any>(`/investigations/${encodeURIComponent(identifier)}/ai-report`, {
+    method: "POST",
+  });
 }
 
 export async function downloadReportPDF(transactionCode: string): Promise<Blob> {
-  const text = `SENTINELFLOW TRUST INTELLIGENCE REPORT\nTransaction Code: ${transactionCode}\nStatus: VERIFIED\nGenerated: ${new Date().toISOString()}`;
-  return new Blob([text], { type: "application/pdf" });
+  const res = await fetch(`${API_BASE_URL}/reports/export`, {
+    method: "POST",
+    credentials: "include",
+    headers: authHeaders({ "Content-Type": "application/json" }),
+    body: JSON.stringify({ transaction_code: transactionCode, format: "pdf" }),
+  });
+  if (!res.ok) {
+    throw new ApiError(res.status, `Report export failed (${res.status})`);
+  }
+  return await res.blob();
 }
 
 export async function getModels() {
@@ -6177,13 +6259,13 @@ export async function getModelDrift(modelId: string) {
 }
 
 export async function getAuditLogs(params: any = {}) {
-  const db = getDB();
-  return {
-    items: db.auditLogs,
-    total: db.auditLogs.length,
-    page: 1,
-    page_size: 25,
-  };
+  const query = new URLSearchParams();
+  if (params.page) query.set("page", String(params.page));
+  if (params.limit) query.set("limit", String(params.limit));
+  if (params.action) query.set("action", params.action);
+  if (params.resource_type) query.set("resource_type", params.resource_type);
+  if (params.actor_email) query.set("actor_email", params.actor_email);
+  return apiRequest<any>(`/audit?${query.toString()}`);
 }
 
 export async function getDemoScenarios() {
@@ -6321,40 +6403,11 @@ export async function getDemoScenarios() {
 
 export async function triggerDemoScenario(scenarioId: string) {
   const normId = scenarioId.toLowerCase();
-  try {
-    const res = await fetch(`${API_BASE_URL}/demo/trigger`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ scenario_id: normId }),
-    });
-    if (res.ok) {
-      return await res.json();
-    }
-  } catch (err) {
-    console.warn("Direct trigger demo failed, falling back", err);
-  }
-
-  // Graceful fallback simulation
-  const db = getDB();
-  const hero = db.transactions.find((t) => t.is_hero) || db.transactions[0];
-  hero.occurred_at = new Date().toISOString();
-  saveDB(db);
-
-  return {
-    scenario_id: normId,
-    label: normId.toUpperCase(),
-    title: `Executed Scenario ${normId}`,
-    transaction_code: hero.transaction_code,
-    risk_score: 94.3,
-    risk_level: "critical",
-    action_recommended: "AUTO_FREEZE",
-    engine_scores: {
-      transaction_risk: 94.3,
-      behavior_risk: 91.2,
-      ato_risk: 98.4,
-      network_risk: 95.0,
-    },
-  };
+  return apiRequest<any>("/demo/trigger", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ scenario_id: normId }),
+  });
 }
 
 export async function getCustomers(params: any = {}) {
@@ -6396,98 +6449,44 @@ export async function getCustomerProfile(identifier: string) {
 }
 
 export async function getSystemUsers(params: any = {}) {
-  const db = getDB();
-  return db.systemUsers;
+  const query = new URLSearchParams();
+  if (params.sort_by) query.set("sort_by", params.sort_by);
+  if (params.sort_dir) query.set("sort_dir", params.sort_dir);
+  return apiRequest<any[]>(`/auth/users?${query.toString()}`);
 }
 
 export async function createSystemUser(payload: any) {
-  const db = getDB();
-  const newUser = {
-    id: `usr_${Date.now()}`,
-    email: payload.email,
-    full_name: payload.full_name,
-    role: payload.role || "fraud_analyst",
-    role_display_name: payload.role === "admin" ? "Administrator" : "Fraud Analyst (L3)",
-    is_active: true,
-    created_at: new Date().toISOString().split("T")[0],
-    last_login: "Never",
-  };
-  db.systemUsers.push(newUser);
-  saveDB(db);
-  return newUser;
+  return apiRequest<any>("/auth/users", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateSystemUser(userId: string, payload: any) {
+  return apiRequest<any>(`/auth/users/${encodeURIComponent(userId)}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
 }
 
 export async function getDatabaseOverview() {
-  return {
-    database_name: "nexusops_fraud_shield",
-    engine: "PostgreSQL 16 + pgvector",
-    total_size_pretty: "142.8 MB",
-    tables: [
-      { name: "transactions", row_count: 212749, size_bytes: 88290099, size_pretty: "84.2 MB", column_count: 28 },
-      { name: "wallets", row_count: 54200, size_bytes: 23173529, size_pretty: "22.1 MB", column_count: 14 },
-      { name: "network_edges", row_count: 184200, size_bytes: 19293798, size_pretty: "18.4 MB", column_count: 8 },
-      { name: "cases", row_count: 1420, size_bytes: 5033164, size_pretty: "4.8 MB", column_count: 16 },
-      { name: "audit_ledger", row_count: 8104, size_bytes: 6501171, size_pretty: "6.2 MB", column_count: 12 },
-      { name: "prompt_traces", row_count: 48200, size_bytes: 7444889, size_pretty: "7.1 MB", column_count: 10 },
-    ],
-  };
+  return apiRequest<any>("/system/database/overview");
 }
 
 export async function getTableData(tableName: string, page = 1, pageSize = 25) {
-  const db = getDB();
-  let items: any[] = [];
-  if (tableName === "transactions") items = db.transactions;
-  else if (tableName === "cases") items = db.cases;
-  else if (tableName === "audit_ledger" || tableName === "audit") items = db.auditLogs;
-  else if (tableName === "users" || tableName === "systemUsers") items = db.systemUsers;
-  else items = db.customers;
-
-  const cols =
-    items.length > 0
-      ? Object.keys(items[0]).map((k) => ({
-          name: k,
-          type: typeof items[0][k] === "number" ? "numeric" : "text",
-          nullable: true,
-        }))
-      : [
-          { name: "id", type: "text", nullable: false },
-          { name: "created_at", type: "timestamp", nullable: false },
-        ];
-
-  return {
-    table_name: tableName,
-    total: items.length,
-    page,
-    page_size: pageSize,
-    total_pages: Math.max(1, Math.ceil(items.length / pageSize)),
-    columns: cols,
-    rows: items.slice((page - 1) * pageSize, page * pageSize),
-  };
+  return apiRequest<any>(
+    `/system/database/tables/${encodeURIComponent(tableName)}?page=${page}&page_size=${pageSize}`
+  );
 }
 
 export async function runDatabaseQuery(query: string) {
-  const q = query.trim().toUpperCase();
-  const db = getDB();
-  let result: any[] = [];
-  if (q.includes("TRANSACTIONS")) {
-    result = db.transactions.slice(0, 10);
-  } else if (q.includes("CASES")) {
-    result = db.cases;
-  } else if (q.includes("AUDIT")) {
-    result = db.auditLogs;
-  } else {
-    result = [
-      { execution_time_ms: 1.4, rows_affected: 0, query_status: "SUCCESS", notice: "Query parsed and executed on in-memory replica." },
-    ];
-  }
-
-  return {
-    query,
-    execution_time_ms: 2.4,
-    row_count: result.length,
-    columns: result.length > 0 ? Object.keys(result[0]) : ["status"],
-    rows: result,
-  };
+  return apiRequest<any>("/system/database/query", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ query }),
+  });
 }
 
 // --------------------------------------------------------------------------

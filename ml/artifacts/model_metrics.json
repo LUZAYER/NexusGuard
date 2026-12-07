@@ -1,0 +1,113 @@
+{
+  "transaction_risk": {
+    "roc_auc": 0.99812,
+    "pr_auc": 0.98083,
+    "accuracy": 0.99626,
+    "precision": 0.98862,
+    "recall": 0.91109,
+    "f1": 0.94827,
+    "fpr": 0.00041,
+    "fnr": 0.08891,
+    "threshold": 0.53,
+    "tp": 1824,
+    "fp": 21,
+    "tn": 51165,
+    "fn": 178,
+    "benchmark_label": "Temporal Holdout Test (25% future transactions)"
+  },
+  "walletguard": {
+    "roc_auc": 0.99997,
+    "pr_auc": 0.99776,
+    "accuracy": 0.99868,
+    "precision": 0.98834,
+    "recall": 0.91622,
+    "f1": 0.95091,
+    "fpr": 0.00015,
+    "fnr": 0.08378,
+    "threshold": 0.66,
+    "tp": 678,
+    "fp": 8,
+    "tn": 52440,
+    "fn": 62,
+    "ato_precision": 0.98834,
+    "ato_recall": 0.91622,
+    "false_positive_rate": 0.00015,
+    "benchmark_label": "ATO + Device Sharing Temporal Holdout"
+  },
+  "anomaly_detection": {
+    "roc_auc": 0.85806,
+    "pr_auc": 0.65446,
+    "precision_at_k": 0.5656,
+    "recall_at_k": 0.6009,
+    "contamination": 0.03,
+    "benchmark_label": "Unsupervised Clean-Baseline Temporal Holdout"
+  },
+  "shap_importances": [
+    {
+      "feature": "txn_type_code",
+      "importance": 0.3203,
+      "label": "Transaction type"
+    },
+    {
+      "feature": "recipient_type_code",
+      "importance": 0.0925,
+      "label": "Recipient type"
+    },
+    {
+      "feature": "recipient_prior_count",
+      "importance": 0.077,
+      "label": "Prior transfers to recipient"
+    },
+    {
+      "feature": "recipient_fan_in_24h",
+      "importance": 0.0703,
+      "label": "Recipient inbound fan-in"
+    },
+    {
+      "feature": "session_age_s",
+      "importance": 0.0415,
+      "label": "Time from login to transaction"
+    },
+    {
+      "feature": "amount_ratio_median",
+      "importance": 0.0376,
+      "label": "Amount vs historical median"
+    },
+    {
+      "feature": "daily_volume_ratio",
+      "importance": 0.0368,
+      "label": "Daily volume deviation"
+    },
+    {
+      "feature": "device_age_h",
+      "importance": 0.0364,
+      "label": "Device familiarity"
+    },
+    {
+      "feature": "device_txn_1h",
+      "importance": 0.0359,
+      "label": "Device activity (1 hour)"
+    },
+    {
+      "feature": "velocity_10m",
+      "importance": 0.0334,
+      "label": "10-minute transaction velocity"
+    }
+  ],
+  "baseline_feature_means": {
+    "amount_ratio_median": 1.93589,
+    "velocity_10m": 1.05877,
+    "is_new_device": 0.01433,
+    "session_failed": 0.04827,
+    "is_night": 0.07538
+  },
+  "trained_at": "2026-12-07T08:26:32.628958+00:00",
+  "train_rows": 159561,
+  "test_rows": 53188,
+  "total_dataset_rows": 212749,
+  "active_versions": {
+    "transaction_risk": "1.3.0",
+    "anomaly_detection": "1.2.0",
+    "walletguard": "1.1.0"
+  }
+}

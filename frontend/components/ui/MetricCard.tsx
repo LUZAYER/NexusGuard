@@ -27,39 +27,32 @@ export interface MetricCardProps {
 
 const accentMap = {
   indigo: {
-    icon: 'text-indigo-400 bg-indigo-500/10 border border-indigo-500/20',
-    glow: 'hover:shadow-indigo-500/10',
-    bar: 'bg-indigo-500',
+    icon: 'text-[#45BFE8] bg-[#45BFE8]/10 border border-[#45BFE8]/20',
+    bar: 'bg-[#45BFE8]',
   },
   cyan: {
-    icon: 'text-cyan-400 bg-cyan-500/10 border border-cyan-500/20',
-    glow: 'hover:shadow-cyan-500/10',
-    bar: 'bg-cyan-500',
+    icon: 'text-[#45BFE8] bg-[#45BFE8]/10 border border-[#45BFE8]/20',
+    bar: 'bg-[#45BFE8]',
   },
   violet: {
     icon: 'text-violet-400 bg-violet-500/10 border border-violet-500/20',
-    glow: 'hover:shadow-violet-500/10',
-    bar: 'bg-violet-500',
+    bar: 'bg-violet-400',
   },
   emerald: {
-    icon: 'text-emerald-400 bg-emerald-500/10 border border-emerald-500/20',
-    glow: 'hover:shadow-emerald-500/10',
-    bar: 'bg-emerald-500',
+    icon: 'text-[#38D9A9] bg-[#38D9A9]/10 border border-[#38D9A9]/20',
+    bar: 'bg-[#38D9A9]',
   },
   amber: {
-    icon: 'text-amber-400 bg-amber-500/10 border border-amber-500/20',
-    glow: 'hover:shadow-amber-500/10',
-    bar: 'bg-amber-500',
+    icon: 'text-[#E3B341] bg-[#E3B341]/10 border border-[#E3B341]/20',
+    bar: 'bg-[#E3B341]',
   },
   orange: {
-    icon: 'text-orange-400 bg-orange-500/10 border border-orange-500/20',
-    glow: 'hover:shadow-orange-500/10',
-    bar: 'bg-orange-500',
+    icon: 'text-[#E3B341] bg-[#E3B341]/10 border border-[#E3B341]/20',
+    bar: 'bg-[#E3B341]',
   },
   rose: {
-    icon: 'text-rose-400 bg-rose-500/10 border border-rose-500/20',
-    glow: 'hover:shadow-rose-500/10',
-    bar: 'bg-rose-500',
+    icon: 'text-[#E5534B] bg-[#E5534B]/10 border border-[#E5534B]/20',
+    bar: 'bg-[#E5534B]',
   },
 };
 
@@ -106,23 +99,19 @@ export function MetricCard({
   return (
     <div
       className={clsx(
-        'obsidian-card group relative overflow-hidden rounded-2xl p-4 md:p-5 transition-all duration-300',
-        accent.glow,
+        'surface-card group relative overflow-hidden rounded-[12px] p-4 md:p-5',
         className
       )}
     >
-      {/* Specular Edge Highlight */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
-
       {/* Top row */}
       <div className="flex items-start justify-between gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wider text-[var(--foreground-muted)]">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--foreground-muted)]">
           {title}
         </span>
         {icon && (
           <span
             className={clsx(
-              'flex h-8 w-8 items-center justify-center rounded-xl shrink-0 transition-transform group-hover:scale-105',
+              'flex h-7 w-7 items-center justify-center rounded-[10px] shrink-0 transition-colors',
               accent.icon
             )}
           >
@@ -134,14 +123,14 @@ export function MetricCard({
       {/* Value */}
       <div className="mt-2.5">
         {isLoading ? (
-          <div className="h-8 w-24 animate-pulse rounded-md bg-white/10" />
+          <div className="h-7 w-24 animate-pulse rounded-md bg-white/10" />
         ) : (
           <div className="flex items-baseline gap-1.5">
-            <span className="text-2xl md:text-3xl font-extrabold tracking-tight text-[var(--foreground)] font-mono-code">
+            <span className="text-2xl font-bold tracking-tight text-[var(--foreground)] font-mono-code tabular-nums">
               {typeof value === 'number' ? value.toLocaleString() : value}
             </span>
             {unit && (
-              <span className="text-xs font-semibold text-[var(--foreground-muted)] uppercase font-mono">
+              <span className="text-[11px] font-semibold text-[var(--foreground-muted)] uppercase font-mono">
                 {unit}
               </span>
             )}
@@ -157,9 +146,9 @@ export function MetricCard({
       {/* Trend */}
       {trend && (
         <div className={clsx('mt-2.5 flex items-center gap-1.5 text-xs font-medium', trendColor)}>
-          <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-white/5 border border-white/5">
+          <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[var(--surface-hover)] border border-[var(--card-border)]">
             <TrendIcon className="h-3 w-3" />
-            <span className="font-semibold text-[11px]">{trend.value}</span>
+            <span className="font-semibold text-[11px] tabular-nums">{trend.value}</span>
           </div>
           {trend.label && (
             <span className="text-[11px] text-[var(--foreground-muted)]">{trend.label}</span>
@@ -167,10 +156,10 @@ export function MetricCard({
         </div>
       )}
 
-      {/* Bottom accent glow bar */}
+      {/* Subtle hairline bottom indicator */}
       <div
         className={clsx(
-          'absolute bottom-0 inset-x-0 h-[2px] opacity-40 group-hover:opacity-100 transition-opacity',
+          'absolute bottom-0 inset-x-0 h-[1.5px] opacity-35 group-hover:opacity-85 transition-opacity',
           accent.bar
         )}
       />

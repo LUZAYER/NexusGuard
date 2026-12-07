@@ -35,7 +35,7 @@ router = APIRouter(prefix="/reports", tags=["Reports & Export"])
 @router.post("/export")
 def export_report(
     req: ExportReportRequest,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_permission("reports:generate")),
     db: Session = Depends(get_db),
 ):
     """Generate and export a formal investigation report in PDF or structured JSON format."""

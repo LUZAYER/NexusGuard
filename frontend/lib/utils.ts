@@ -74,32 +74,33 @@ export function getRiskBadgeClasses(level: string): {
   switch (norm) {
     case "critical":
       return {
-        bg: "bg-red-950/60",
-        text: "text-red-400",
-        border: "border-red-800/80",
-        dot: "bg-red-500",
+        bg: "bg-[#E5534B]/12",
+        text: "text-[#F47067]",
+        border: "border-[#E5534B]/30",
+        dot: "bg-[#E5534B]",
       };
     case "high":
       return {
-        bg: "bg-amber-950/60",
-        text: "text-amber-400",
-        border: "border-amber-800/80",
-        dot: "bg-amber-500",
+        bg: "bg-[#E3B341]/12",
+        text: "text-[#E3B341]",
+        border: "border-[#E3B341]/30",
+        dot: "bg-[#E3B341]",
       };
     case "moderate":
+    case "medium":
       return {
-        bg: "bg-yellow-950/60",
-        text: "text-yellow-400",
-        border: "border-yellow-800/80",
-        dot: "bg-yellow-500",
+        bg: "bg-[#45BFE8]/12",
+        text: "text-[#45BFE8]",
+        border: "border-[#45BFE8]/30",
+        dot: "bg-[#45BFE8]",
       };
     case "low":
     default:
       return {
-        bg: "bg-emerald-950/60",
-        text: "text-emerald-400",
-        border: "border-emerald-800/80",
-        dot: "bg-emerald-500",
+        bg: "bg-[#38D9A9]/12",
+        text: "text-[#38D9A9]",
+        border: "border-[#38D9A9]/28",
+        dot: "bg-[#38D9A9]",
       };
   }
 }

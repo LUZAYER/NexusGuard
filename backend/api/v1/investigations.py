@@ -24,8 +24,16 @@ async def generate_ai_report(
     db: Annotated[Session, Depends(get_db)],
 ):
     """Generate an advisory AI Investigation Report for a transaction or case using Ollama."""
-    # Find transaction by code or UUID or via case
-    txn_row = db.execute(text("""
+    import uuid
+    is_uuid = False
+    try:
+        uuid.UUID(identifier)
+        is_uuid = True
+    except ValueError:
+        is_uuid = False
+    where_ident = "t.id = CAST(:ident AS uuid)" if is_uuid else "t.code = :ident"
+
+    txn_row = db.execute(text(f"""
         SELECT 
             t.id, t.code, t.occurred_at, t.amount, t.currency, t.txn_type,
             c.id as cust_id, c.code as cust_code, c.display_name as cust_name, c.persona,
@@ -39,7 +47,7 @@ async def generate_ai_report(
         JOIN devices d ON t.device_id = d.id
         JOIN locations l ON t.location_id = l.id
         LEFT JOIN risk_scores rs ON t.id = rs.transaction_id
-        WHERE t.code = :ident OR t.id::text = :ident
+        WHERE {where_ident}
     """), {"ident": identifier}).fetchone()
 
     # If not found directly, check if it's a case code

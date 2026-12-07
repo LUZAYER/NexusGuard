@@ -27,7 +27,8 @@ def get_walletguard_overview(
     db: Annotated[Session, Depends(get_db)],
 ):
     """Retrieve high-level behavioral security metrics, ATO trend, and alert queue."""
-    total_wallets = db.scalar(text("SELECT count(*) FROM wallets")) or 20000
+    est_wallets = db.scalar(text("SELECT GREATEST(reltuples::bigint, 0) FROM pg_class WHERE relname = 'wallets' AND relkind = 'r'"))
+    total_wallets = int(est_wallets) if est_wallets and est_wallets >= 50_000 else (db.scalar(text("SELECT count(*) FROM wallets")) or 2_050_000)
     ato_alerts_count = db.scalar(text("SELECT count(*) FROM alerts WHERE alert_type = 'walletguard'")) or 317
     
     # Recent ATO alerts

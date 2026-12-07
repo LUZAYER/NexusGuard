@@ -1,14 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
-import { useAuth, PRESET_USERS } from '@/context/AuthContext';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useAuth, OperatorPreset } from '@/context/AuthContext';
 import { Shield, Sparkles, UserCheck, ArrowRight, Lock, Mail, AlertCircle, CheckCircle2 } from 'lucide-react';
 
-export default function LoginPage() {
+function LoginContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextPath = searchParams.get('next') || '/dashboard';
   const { login, quickLogin } = useAuth();
 
   const [email, setEmail] = useState('');
@@ -22,21 +24,21 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await login(email, password);
-      router.push('/dashboard');
+      router.push(nextPath.startsWith('/') ? nextPath : '/dashboard');
     } catch (err: any) {
       setError(err?.message || 'Authentication failed. Please verify credentials.');
       setLoading(false);
     }
   };
 
-  const handleQuickLogin = async (key: 'reyazul' | 'sadia' | 'badol' | 'rafi') => {
+  const handleQuickLogin = async (key: OperatorPreset) => {
     setError(null);
     setLoading(true);
     try {
       await quickLogin(key);
-      router.push('/dashboard');
+      router.push(nextPath.startsWith('/') ? nextPath : '/dashboard');
     } catch (err: any) {
-      setError('Quick login failed');
+      setError(err?.message || 'Quick login failed');
       setLoading(false);
     }
   };
@@ -180,7 +182,7 @@ export default function LoginPage() {
                   Security Passcode
                 </label>
                 <span className="text-[11px] text-indigo-400 font-mono">
-                  Default: any valid key
+                  Seeded Demo: SentinelDemo#2026
                 </span>
               </div>
               <div className="relative">
@@ -237,5 +239,13 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-slate-950" />}>
+      <LoginContent />
+    </Suspense>
   );
 }

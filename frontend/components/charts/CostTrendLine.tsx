@@ -69,8 +69,8 @@ export function CostTrendLine({
         <LineChart data={data} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
           <defs>
             <linearGradient id="costLineGrad" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#a855f7" />
-              <stop offset="100%" stopColor="#22d3ee" />
+              <stop offset="0%" stopColor="#789DBB" />
+              <stop offset="100%" stopColor="#9DA8B5" />
             </linearGradient>
           </defs>
           <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />

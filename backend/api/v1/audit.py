@@ -22,7 +22,7 @@ def list_audit_logs(
     action: str | None = None,
     resource_type: str | None = None,
     actor_email: str | None = None,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_permission("audit:read")),
     db: Session = Depends(get_db),
 ):
     """Retrieve immutable audit trail with filtering and pagination."""
@@ -68,7 +68,7 @@ def list_audit_logs(
 
 @router.get("/actions", response_model=list[str])
 def get_audit_actions(
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_permission("audit:read")),
     db: Session = Depends(get_db),
 ):
     """List distinct audit action categories for filtering."""

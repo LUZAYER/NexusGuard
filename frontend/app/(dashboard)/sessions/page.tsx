@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Search, Filter, ChevronLeft, ChevronRight, Download } from 'lucide-react';
 import { StatusBadge, FrameworkBadge } from '@/components/ui/Badge';
 import { MetricCard } from '@/components/ui/MetricCard';
+import { AgentOpsNav } from '@/components/layout/AgentOpsNav';
 import { mockSessions } from '@/lib/mock-data';
 
 export const metadata: Metadata = {
@@ -55,18 +56,23 @@ export default function SessionsPage({
   const totalCost = mockSessions.reduce((acc, s) => acc + s.cost, 0);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 max-w-7xl mx-auto pb-10">
+      <AgentOpsNav />
+
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="surface-card rounded-[14px] p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-white">Sessions</h1>
-          <p className="mt-0.5 text-sm text-slate-500">
-            {mockSessions.length.toLocaleString()} total sessions
+          <h1 className="text-xl font-semibold text-[var(--foreground)]">AgentOps Sessions</h1>
+          <p className="mt-0.5 text-xs text-[var(--foreground-muted)]">
+            {mockSessions.length.toLocaleString()} execution runs · trace replay, token accounting &amp; error telemetry (synthetic benchmark)
           </p>
         </div>
-        <button className="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-300 hover:bg-slate-800 transition-colors">
-          <Download className="h-4 w-4" />
-          Export
+        <button
+          type="button"
+          className="flex items-center gap-2 rounded-[9px] border border-[var(--card-border)] bg-[var(--background-secondary)] px-3 py-2 text-xs font-medium text-[var(--foreground)] hover:border-[#789DBB]/40 transition-colors cursor-pointer"
+        >
+          <Download className="h-3.5 w-3.5 text-[#789DBB]" />
+          Export Runs
         </button>
       </div>
 

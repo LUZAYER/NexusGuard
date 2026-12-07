@@ -24,9 +24,13 @@ class WalletGuardModel(RiskModel):
         model=None,
         version: str = "1.0.0",
         metrics: dict[str, Any] | None = None,
+        threshold: float = 0.5,
+        ensemble_components: list[tuple[str, Any, float]] | None = None,
     ):
         self.model = model
         self.version = version
+        self.threshold = float(threshold)
+        self.ensemble_components = ensemble_components
         self.metrics_data = metrics or {
             "ato_recall": 0.942,
             "ato_precision": 0.918,
@@ -45,7 +49,13 @@ class WalletGuardModel(RiskModel):
         rule_points_cfg = wg_cfg.get("rule_points", {})
 
         # 1. Model score
-        if self.model is None:
+        if self.ensemble_components:
+            proba = np.zeros(len(X), dtype=np.float64)
+            total_w = sum(w for _, _, w in self.ensemble_components) or 1.0
+            for _, est, w in self.ensemble_components:
+                proba += (w / total_w) * est.predict_proba(X)[:, 1]
+            model_scores = proba * 100.0
+        elif self.model is None:
             model_scores = self._heuristic_model(X)
         else:
             proba = self.model.predict_proba(X)[:, 1]
@@ -273,9 +283,23 @@ class WalletGuardModel(RiskModel):
 
     @classmethod
     def load(cls, path: Path) -> "WalletGuardModel":
-        data = joblib.load(path)
-        return cls(
+        import sys
+        import warnings
+        try:
+            from sklearn._loss import _loss as _sk_loss
+            sys.modules.setdefault("_loss", _sk_loss)
+        except Exception:
+            pass
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            data = joblib.load(path)
+        inst = cls(
             model=data.get("model"),
             version=data.get("version", "1.0.0"),
             metrics=data.get("metrics"),
+            threshold=float(data.get("threshold", 0.5)),
+            ensemble_components=data.get("ensemble_components"),
         )
+        if data.get("feature_names"):
+            inst.feature_names = list(data["feature_names"])
+        return inst

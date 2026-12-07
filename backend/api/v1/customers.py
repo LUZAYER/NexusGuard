@@ -24,6 +24,8 @@ router = APIRouter(prefix="/customers", tags=["Customers"])
 
 @router.get("", response_model=CustomerListResponse)
 def list_customers(
+    user: Annotated[User, Depends(require_permission("customers:read"))],
+    db: Annotated[Session, Depends(get_db)],
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
     limit: int | None = Query(None, ge=1, le=100),
@@ -32,8 +34,6 @@ def list_customers(
     search: str | None = None,
     persona: str | None = None,
     kyc_level: str | None = None,
-    user: Annotated[User, Depends(require_permission("customers:read"))] = None,
-    db: Annotated[Session, Depends(get_db)] = None,
 ):
     """List registered MFS wallet users and customers with search, persona filter, risk scoring, and sorting."""
     eff_size = limit or page_size
@@ -41,10 +41,22 @@ def list_customers(
 
     where_clauses = ["1=1"]
     params: dict[str, Any] = {"limit": eff_size, "offset": offset}
+    has_join_filter = False
 
     if search and search.strip():
-        params["search"] = f"%{search.strip()}%"
-        where_clauses.append("(c.code ILIKE :search OR c.display_name ILIKE :search OR w.code ILIKE :search OR l.name ILIKE :search)")
+        s_clean = search.strip()
+        upper_s = s_clean.upper()
+        if upper_s.startswith("CUST-"):
+            params["cust_prefix"] = f"{upper_s}%"
+            where_clauses.append("c.code LIKE :cust_prefix")
+        elif upper_s.startswith("WAL-"):
+            has_join_filter = True
+            params["wal_prefix"] = f"{upper_s}%"
+            where_clauses.append("EXISTS (SELECT 1 FROM wallets w WHERE w.customer_id = c.id AND w.code LIKE :wal_prefix)")
+        else:
+            has_join_filter = True
+            params["search"] = f"%{s_clean}%"
+            where_clauses.append("(c.code ILIKE :search OR c.display_name ILIKE :search OR l.name ILIKE :search)")
 
     if persona and persona != "all":
         params["persona"] = persona
@@ -56,14 +68,12 @@ def list_customers(
 
     where_sql = " AND ".join(where_clauses)
 
-    total_query = f"""
-        SELECT count(DISTINCT c.id)
-        FROM customers c
-        JOIN locations l ON c.home_location_id = l.id
-        LEFT JOIN wallets w ON w.customer_id = c.id
-        WHERE {where_sql}
-    """
-    total = db.scalar(text(total_query), params) or 0
+    if len(where_clauses) == 1:
+        est = db.scalar(text("SELECT GREATEST(reltuples::bigint, 0) FROM pg_class WHERE relname = 'customers' AND relkind = 'r'"))
+        total = int(est) if est and est >= 50_000 else int(db.scalar(text("SELECT count(*) FROM customers")) or 0)
+    else:
+        join_loc = "JOIN locations l ON c.home_location_id = l.id" if has_join_filter else ""
+        total = int(db.scalar(text(f"SELECT count(*) FROM customers c {join_loc} WHERE {where_sql}"), params) or 0)
 
     sort_map = {
         "opened_at": "c.opened_at",
@@ -72,35 +82,35 @@ def list_customers(
         "name": "c.display_name",
         "display_name": "c.display_name",
         "code": "c.code",
-        "risk_score": "avg_risk",
-        "risk": "avg_risk",
         "kyc_level": "c.kyc_level",
         "persona": "c.persona",
-        "alert_count": "alert_count",
     }
     order_col = sort_map.get(sort_by.lower(), "c.opened_at")
     order_dir = "ASC" if sort_dir.lower() == "asc" else "DESC"
 
     items_query = f"""
-        SELECT 
-            c.id, c.code, c.display_name, c.persona, c.kyc_level, l.name as loc_name, c.opened_at,
-            (SELECT w2.code FROM wallets w2 WHERE w2.customer_id = c.id LIMIT 1) as wallet_code,
-            (SELECT w2.wallet_type FROM wallets w2 WHERE w2.customer_id = c.id LIMIT 1) as wallet_type,
-            (SELECT w2.status FROM wallets w2 WHERE w2.customer_id = c.id LIMIT 1) as wallet_status,
+        WITH page_cust AS (
+            SELECT c.id, c.code, c.display_name, c.persona, c.kyc_level, l.name as loc_name, c.opened_at
+            FROM customers c
+            JOIN locations l ON c.home_location_id = l.id
+            WHERE {where_sql}
+            ORDER BY {order_col} {order_dir}, c.id DESC
+            LIMIT :limit OFFSET :offset
+        )
+        SELECT
+            pc.id, pc.code, pc.display_name, pc.persona, pc.kyc_level, pc.loc_name, pc.opened_at,
+            (SELECT w2.code FROM wallets w2 WHERE w2.customer_id = pc.id LIMIT 1) as wallet_code,
+            (SELECT w2.wallet_type FROM wallets w2 WHERE w2.customer_id = pc.id LIMIT 1) as wallet_type,
+            (SELECT w2.status FROM wallets w2 WHERE w2.customer_id = pc.id LIMIT 1) as wallet_status,
             COALESCE((
                 SELECT AVG(rs.overall_risk)
                 FROM transactions t
                 JOIN risk_scores rs ON t.id = rs.transaction_id
-                WHERE t.customer_id = c.id
+                WHERE t.customer_id = pc.id
             ), 10.0) as avg_risk,
-            (SELECT count(*) FROM alerts a WHERE a.customer_id = c.id) as alert_count
-        FROM customers c
-        JOIN locations l ON c.home_location_id = l.id
-        LEFT JOIN wallets w ON w.customer_id = c.id
-        WHERE {where_sql}
-        GROUP BY c.id, c.code, c.display_name, c.persona, c.kyc_level, l.name, c.opened_at
-        ORDER BY {order_col} {order_dir}, c.id DESC
-        LIMIT :limit OFFSET :offset
+            (SELECT count(*) FROM alerts a WHERE a.customer_id = pc.id) as alert_count
+        FROM page_cust pc
+        ORDER BY {order_col.replace('c.', 'pc.')} {order_dir}, pc.id DESC
     """
     rows = db.execute(text(items_query), params).all()
 
@@ -141,7 +151,16 @@ def get_customer_profile(
     db: Annotated[Session, Depends(get_db)],
 ):
     """Retrieve deep customer intelligence, behavioral baselines, known devices, and recent transactions."""
-    row = db.execute(text("""
+    import uuid
+    is_uuid = False
+    try:
+        uuid.UUID(identifier)
+        is_uuid = True
+    except ValueError:
+        is_uuid = False
+    where_ident = "c.id = CAST(:ident AS uuid)" if is_uuid else "c.code = :ident"
+
+    row = db.execute(text(f"""
         SELECT 
             c.id, c.code, c.display_name, c.persona, c.kyc_level, c.opened_at,
             l.name as loc_name,
@@ -149,7 +168,7 @@ def get_customer_profile(
         FROM customers c
         JOIN locations l ON c.home_location_id = l.id
         LEFT JOIN customer_behavior_profiles cbp ON c.id = cbp.customer_id
-        WHERE c.code = :ident OR c.id::text = :ident
+        WHERE {where_ident}
     """), {"ident": identifier}).fetchone()
 
     if not row:

@@ -10,6 +10,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { mockSystemHealth } from '@/lib/mock-data';
+import { AgentOpsNav } from '@/components/layout/AgentOpsNav';
 
 export default function ObservabilityPage() {
   const redMetrics = [
@@ -21,11 +22,15 @@ export default function ObservabilityPage() {
   ];
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto p-4 md:p-6 text-slate-100">
+    <div className="space-y-5 max-w-7xl mx-auto pb-10">
+      <AgentOpsNav />
+
       {/* Header */}
-      <div className="border-b border-slate-800 pb-5">
-        <h1 className="text-2xl font-black text-white tracking-tight">OpenTelemetry & Service Observability</h1>
-        <p className="text-xs text-slate-400 mt-1">
+      <div className="surface-card rounded-[14px] p-5">
+        <h1 className="text-xl font-semibold text-[var(--foreground)] tracking-tight">
+          OpenTelemetry &amp; Service Observability
+        </h1>
+        <p className="text-xs text-[var(--foreground-muted)] mt-1">
           RED metrics (Rate, Errors, Duration), distributed span correlations, and system health status.
         </p>
       </div>

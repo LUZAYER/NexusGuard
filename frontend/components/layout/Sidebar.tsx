@@ -1,44 +1,39 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { clsx } from 'clsx';
 import {
-  LayoutDashboard,
   Activity,
-  GitBranch,
-  Bot,
-  FlaskConical,
-  Database,
-  FileText,
-  CheckSquare,
   Bell,
-  DollarSign,
-  Cpu,
-  Plug,
-  Shield,
-  Eye,
-  Settings,
-  Users,
-  Key,
-  CreditCard,
+  Bot,
+  Briefcase,
+  Calendar,
   ChevronDown,
   ChevronRight,
-  X,
-  Hexagon,
-  ShieldAlert,
+  Cpu,
+  Database,
+  FileSearch,
+  GitBranch,
   Layers,
+  LayoutDashboard,
   Lock,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Scale,
+  Search,
+  Settings,
+  ShieldAlert,
+  ShieldCheck,
   UserCheck,
-  Languages,
+  Users,
+  X,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
-
-// ── Types ─────────────────────────────────────────────────────────────────────
 
 interface NavItem {
   label: string;
@@ -46,280 +41,422 @@ interface NavItem {
   href: string;
   icon: React.ElementType;
   badge?: string;
-  badgeColor?: 'red' | 'indigo' | 'emerald';
+  badgeTone?: 'mint' | 'cyan' | 'red' | 'amber';
+  requiredPermission?: string;
+  matchPrefixes?: string[];
 }
 
-interface NavGroup {
-  title: string;
-  titleBn?: string;
-  items: NavItem[];
-  defaultOpen?: boolean;
-}
-
-// ── Nav definition ────────────────────────────────────────────────────────────
-
-const navGroups: NavGroup[] = [
+const PRIMARY_NAV: NavItem[] = [
   {
-    title: 'Overview',
-    titleBn: 'সাধারণ তথ্য',
-    defaultOpen: true,
-    items: [
-      { label: 'Dashboard', labelBn: 'ড্যাশবোর্ড', href: '/dashboard', icon: LayoutDashboard },
-    ],
+    label: 'Command Center',
+    labelBn: 'কমান্ড সেন্টার',
+    href: '/dashboard',
+    icon: LayoutDashboard,
+    badge: 'Live',
+    badgeTone: 'mint',
   },
   {
-    title: 'FinTech Trust & FraudShield',
-    titleBn: 'ফিনটেক নজরদারি ও ফ্রডশিল্ড',
-    defaultOpen: true,
-    items: [
-      { label: 'Transactions Stream', labelBn: 'লেনদেন স্ট্রিম', href: '/monitoring/transactions', icon: Activity },
-      { label: 'WalletGuard ATO', labelBn: 'ওয়ালেটগার্ড এটিও', href: '/intelligence/walletguard', icon: ShieldAlert, badge: '94.3', badgeColor: 'red' },
-      { label: 'ScamShield Network', labelBn: 'মিউল নেটওয়ার্ক গ্রাফ', href: '/intelligence/network', icon: GitBranch },
-      { label: 'Cases & Workflows', labelBn: 'মামলা ও তদন্ত', href: '/investigations/cases', icon: CheckSquare, badge: 'Active', badgeColor: 'indigo' },
-      { label: 'Model Governance', labelBn: 'মডেল ও ড্রিফট', href: '/analytics/models', icon: Cpu },
-    ],
+    label: 'Transaction Intelligence',
+    labelBn: 'লেনদেন গোয়েন্দা',
+    href: '/monitoring/transactions',
+    icon: Activity,
+    matchPrefixes: ['/monitoring/transactions'],
   },
   {
-    title: 'AgentOps & Observability',
-    titleBn: 'এজেন্টঅপ্স ও নজরদারি',
-    defaultOpen: true,
-    items: [
-      { label: 'Agent Sessions', labelBn: 'এজেন্ট সেশনস', href: '/sessions', icon: Activity },
-      { label: 'Distributed Traces', labelBn: 'ডিস্ট্রিবিউটেড ট্রেস', href: '/traces', icon: GitBranch },
-      { label: 'Autonomous Agents', labelBn: 'এআই এজেন্টস', href: '/agents', icon: Bot },
-      { label: 'Service Map (OTel)', labelBn: 'সার্ভিস ম্যাপ', href: '/observability', icon: Eye },
-    ],
+    label: 'WalletGuard — Account Takeover',
+    labelBn: 'ওয়ালেটগার্ড এটিও',
+    href: '/intelligence/walletguard',
+    icon: ShieldCheck,
+    badge: 'ATO',
+    badgeTone: 'red',
   },
   {
-    title: 'Developer & Evaluation',
-    titleBn: 'ডেভেলপার ও পরীক্ষণ',
-    defaultOpen: false,
-    items: [
-      { label: 'Prompt Playground', labelBn: 'প্রম্পট প্লেগ্রাউন্ড', href: '/playground', icon: FlaskConical },
-      { label: 'Datasets Catalog', labelBn: 'ডেটাবেস ক্যাটালগ', href: '/datasets', icon: Database },
-      { label: 'Prompt Versioning', labelBn: 'প্রম্পট ভার্সনিং', href: '/prompts', icon: FileText },
-      { label: 'Evaluation Suites', labelBn: 'ইভ্যালুয়েশন স্যুটস', href: '/evals', icon: CheckSquare },
-    ],
+    label: 'ScamShield — Network Intelligence',
+    labelBn: 'স্ক্যামশিল্ড ইন্টেলিজেন্স',
+    href: '/intelligence/unified',
+    icon: ShieldAlert,
+    badge: 'FRAML',
+    badgeTone: 'cyan',
   },
   {
-    title: 'Operations & Platform',
-    titleBn: 'অপারেশনস ও প্ল্যাটফর্ম',
-    defaultOpen: false,
-    items: [
-      { label: 'Circuit Breakers', labelBn: 'সার্কিট ব্রেকার', href: '/alerts', icon: Bell, badge: '3', badgeColor: 'red' },
-      { label: 'Token Costs', labelBn: 'টোকেন খরচ', href: '/costs', icon: DollarSign },
-      { label: 'Model Registry', labelBn: 'মডেল রেজিস্ট্রি', href: '/models', icon: Cpu },
-      { label: 'Integrations & MCP', labelBn: 'ইন্টিগ্রেশন ও এমসিপি', href: '/integrations', icon: Plug },
-      { label: 'NIST AI Governance', labelBn: 'এনআইএসটি সুশাসন', href: '/governance', icon: Shield },
-    ],
+    label: 'Graph Forensics',
+    labelBn: 'গ্রাফ ফরেনসিক্স',
+    href: '/intelligence/network',
+    icon: GitBranch,
   },
   {
-    title: 'Compliance & Database',
-    titleBn: 'কমপ্লায়েন্স ও ডেটাবেস',
-    defaultOpen: false,
-    items: [
-      { label: 'Signed Audit Ledger', labelBn: 'স্বাক্ষরিত অডিট লেজার', href: '/admin/audit', icon: Lock },
-      { label: 'Database Explorer', labelBn: 'ডেটাবেস এক্সপ্লোরার', href: '/admin/database', icon: Database },
-      { label: 'System Operators', labelBn: 'সিস্টেম অপারেটর', href: '/admin/users', icon: Users },
-    ],
+    label: 'AI Investigation Workspace',
+    labelBn: 'এআই তদন্ত ওয়ার্কস্পেস',
+    href: '/investigations',
+    icon: FileSearch,
+    matchPrefixes: ['/investigations'],
+    // Note: /investigations/cases matches Cases below
   },
   {
-    title: 'Documentation & Architecture',
-    titleBn: 'নথিপত্র ও আর্কিটেকচার',
-    defaultOpen: false,
-    items: [
-      { label: 'System Architecture', labelBn: 'সিস্টেম আর্কিটেকচার', href: '/docs', icon: FileText },
-    ],
+    label: 'Cases & Workflows',
+    labelBn: 'কেস ও ওয়ার্কফ্লো',
+    href: '/investigations/cases',
+    icon: Briefcase,
+    matchPrefixes: ['/investigations/cases'],
   },
   {
-    title: 'Account & Settings',
-    titleBn: 'অ্যাকাউন্ট ও সেটিংস',
-    defaultOpen: false,
-    items: [
-      { label: 'Operator Profile', labelBn: 'অপারেটর প্রোফাইল', href: '/profile', icon: UserCheck },
-      { label: 'Settings', labelBn: 'সেটিংস', href: '/settings', icon: Settings },
-      { label: 'Team', labelBn: 'টিম', href: '/settings/team', icon: Users },
-      { label: 'API Keys', labelBn: 'এপিআই চাবি', href: '/settings/api-keys', icon: Key },
-      { label: 'Billing', labelBn: 'বিলিং', href: '/settings/billing', icon: CreditCard },
-    ],
+    label: 'Model Governance',
+    labelBn: 'মডেল গভর্নেন্স',
+    href: '/analytics/models',
+    icon: Cpu,
+    requiredPermission: 'models:read',
+    matchPrefixes: ['/analytics/models', '/governance'],
+  },
+  {
+    label: 'AgentOps & Observability',
+    labelBn: 'এজেন্টঅপস ও ট্রেস',
+    href: '/sessions',
+    icon: Bot,
+    matchPrefixes: ['/sessions', '/traces', '/agents', '/observability', '/evals', '/costs', '/integrations'],
+  },
+  {
+    label: 'Audit Trail',
+    labelBn: 'অডিট ট্রেইল',
+    href: '/admin/audit',
+    icon: Lock,
+    requiredPermission: 'audit:read',
+  },
+  {
+    label: 'System Settings',
+    labelBn: 'সিস্টেম সেটিংস',
+    href: '/settings',
+    icon: Settings,
+    matchPrefixes: ['/settings'],
   },
 ];
 
-// ── NavGroup component ────────────────────────────────────────────────────────
+const SECONDARY_NAV: NavItem[] = [
+  { label: 'Customer 360° CRM', labelBn: 'গ্রাহক ৩৬০°', href: '/intelligence/customers', icon: UserCheck },
+  { label: 'Alert Triage Queue', labelBn: 'সতর্কতা সারি', href: '/alerts', icon: Bell },
+  { label: 'Sanctions & PEP', labelBn: 'নিষেধাজ্ঞা ও পিইপি', href: '/compliance/sanctions', icon: Search },
+  { label: 'KYC & Identity', labelBn: 'কেওয়াইসি', href: '/compliance/kyc', icon: UserCheck },
+  { label: 'Regulatory Calendar', labelBn: 'বিএফআইইউ ক্যালেন্ডার', href: '/compliance/regulatory-calendar', icon: Calendar },
+  { label: 'Risk Register', labelBn: 'ঝুঁকি রেজিস্টার', href: '/governance/risk-register', icon: Scale, requiredPermission: 'audit:read' },
+  { label: 'Operators & RBAC', labelBn: 'অপারেটর ও ভূমিকা', href: '/admin/users', icon: Users, requiredPermission: 'users:manage' },
+  { label: 'Database Explorer', labelBn: 'ডেটাবেস এক্সপ্লোরার', href: '/admin/database', icon: Database, requiredPermission: 'system:db' },
+  { label: 'Banking Connectors', labelBn: 'কানেক্টরস', href: '/admin/integrations', icon: Layers, requiredPermission: 'users:manage' },
+];
 
-function SidebarGroup({
-  group,
-  pathname,
-  lang,
-}: {
-  group: NavGroup;
-  pathname: string;
-  lang: string;
-}) {
-  const [open, setOpen] = useState(group.defaultOpen ?? false);
-
-  return (
-    <div>
-      <button
-        onClick={() => setOpen((x) => !x)}
-        className="flex w-full items-center justify-between px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500 hover:text-slate-400 transition-colors"
-      >
-        <span>{lang === 'bn' && group.titleBn ? group.titleBn : group.title}</span>
-        {open ? (
-          <ChevronDown className="h-3 w-3" />
-        ) : (
-          <ChevronRight className="h-3 w-3" />
-        )}
-      </button>
-
-      {open && (
-        <ul className="mt-0.5 space-y-0.5">
-          {group.items.map((item) => {
-            const Icon = item.icon;
-            const active = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
-            const badgeBg =
-              item.badgeColor === 'red'
-                ? 'bg-red-500/20 text-red-400 border border-red-500/30'
-                : item.badgeColor === 'emerald'
-                ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                : 'bg-indigo-500/20 text-indigo-400 border border-indigo-500/30';
-
-            return (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className={clsx(
-                    'flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium transition-all',
-                    active
-                      ? 'bg-indigo-500/15 text-indigo-300 font-semibold shadow-xs border border-indigo-500/20'
-                      : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'
-                  )}
-                >
-                  <Icon
-                    className={clsx(
-                      'h-4 w-4 shrink-0',
-                      active ? 'text-indigo-400' : 'text-slate-500'
-                    )}
-                  />
-                  <span className="flex-1 truncate">
-                    {lang === 'bn' && item.labelBn ? item.labelBn : item.label}
-                  </span>
-                  {item.badge && (
-                    <span className={clsx('rounded-full px-1.5 py-0.5 text-[9px] font-bold', badgeBg)}>
-                      {item.badge}
-                    </span>
-                  )}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </div>
-  );
+function isItemActive(item: NavItem, pathname: string): boolean {
+  if (item.href === '/investigations') {
+    return pathname === '/investigations';
+  }
+  if (item.href === '/dashboard') {
+    return pathname === '/dashboard';
+  }
+  if (item.matchPrefixes) {
+    return item.matchPrefixes.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  }
+  return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
 
-// ── Sidebar ───────────────────────────────────────────────────────────────────
+function badgeClasses(tone?: NavItem['badgeTone']) {
+  switch (tone) {
+    case 'red':
+      return 'bg-[#E5534B]/14 text-[#F47067] border border-[#E5534B]/28';
+    case 'amber':
+      return 'bg-[#E3B341]/14 text-[#E3B341] border border-[#E3B341]/28';
+    case 'cyan':
+      return 'bg-[#45BFE8]/14 text-[#45BFE8] border border-[#45BFE8]/28';
+    case 'mint':
+    default:
+      return 'bg-[#38D9A9]/14 text-[#38D9A9] border border-[#38D9A9]/28';
+  }
+}
 
-interface SidebarProps {
+export interface SidebarProps {
   mobileOpen?: boolean;
   onMobileClose?: () => void;
 }
 
 export function Sidebar({ mobileOpen = false, onMobileClose }: SidebarProps) {
   const pathname = usePathname();
-  const { user } = useAuth();
-  const { lang, setLang } = useLanguage();
+  const { user, hasPermission } = useAuth();
+  const { lang } = useLanguage();
+  const [collapsed, setCollapsed] = useState(false);
+  const [enterpriseOpen, setEnterpriseOpen] = useState(false);
 
-  const content = (
-    <div className="flex h-full flex-col bg-[var(--background-secondary)] border-r border-[var(--card-border)] transition-colors">
-      {/* Brand Header */}
-      <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-[var(--card-border)] px-4">
-        <Link href="/" className="flex items-center gap-2.5" title="NexusGuard Homepage">
-          <div className="relative flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--card-bg)] border border-[var(--card-border)] p-1 shadow-xs shrink-0">
-            <Image
-              src="/logo.png"
-              alt="NexusGuard Logo"
-              width={26}
-              height={26}
-              className="object-contain"
-              priority
-            />
-          </div>
-          <div>
-            <div className="flex items-center gap-1.5">
-              <span className="text-sm font-extrabold tracking-tight text-[var(--foreground)]">
-                Nexus<span className="text-[var(--accent-primary)]">Guard</span>
-              </span>
-              <span className="rounded bg-[var(--accent-primary)]/15 px-1 py-0.2 text-[9px] font-bold text-[var(--accent-primary)] border border-[var(--accent-primary)]/25">
-                PRO
-              </span>
-            </div>
-            <p className="text-[9px] font-medium text-[var(--foreground-muted)]">MFS Trust & AgentOps</p>
-          </div>
-        </Link>
-        {/* Mobile close */}
-        <button
-          onClick={onMobileClose}
-          className="ml-auto text-slate-500 hover:text-slate-300 lg:hidden"
-        >
-          <X className="h-5 w-5" />
-        </button>
-      </div>
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('nexusguard_sidebar_collapsed');
+      if (saved === 'true') setCollapsed(true);
+    } catch {
+      // Ignore storage failures
+    }
+  }, []);
 
-      {/* Nav groups */}
-      <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-3 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-slate-800">
-        {navGroups.map((group) => (
-          <SidebarGroup
-            key={group.title}
-            group={group}
-            pathname={pathname}
-            lang={lang}
-          />
-        ))}
-      </nav>
+  const toggleCollapsed = () => {
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('nexusguard_sidebar_collapsed', String(next));
+      } catch {
+        // Ignore storage failures
+      }
+      return next;
+    });
+  };
 
-      {/* Operator profile footer */}
-      <div className="shrink-0 border-t border-[var(--card-border)] p-3 space-y-2">
-        <ThemeToggle variant="full" />
-        <Link
-          href="/profile"
-          className="flex items-center gap-2.5 rounded-lg p-2 hover:bg-slate-800/50 transition-colors"
-        >
-          {/* Avatar with initials */}
-          <div className="h-8 w-8 shrink-0 rounded-full bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center text-xs font-bold text-white shadow-xs">
-            {user?.avatar || (user?.full_name ? user.full_name.substring(0, 2).toUpperCase() : 'OP')}
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="truncate text-xs font-semibold text-slate-200">
-              {user?.full_name || 'Reyazul Islam'}
-            </div>
-            <div className="truncate text-[10px] text-slate-400">
-              {user?.role_display_name || user?.role || 'Administrator'}
-            </div>
-          </div>
-          <UserCheck className="h-4 w-4 shrink-0 text-slate-500 hover:text-indigo-400 transition-colors" />
-        </Link>
-      </div>
-    </div>
+  const visiblePrimary = PRIMARY_NAV.filter(
+    (item) => !item.requiredPermission || hasPermission(item.requiredPermission)
   );
+  const visibleSecondary = SECONDARY_NAV.filter(
+    (item) => !item.requiredPermission || hasPermission(item.requiredPermission)
+  );
+
+  // Auto-open secondary drawer if currently on a secondary route
+  useEffect(() => {
+    if (visibleSecondary.some((item) => isItemActive(item, pathname))) {
+      setEnterpriseOpen(true);
+    }
+  }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const renderSidebarBody = (isMobile: boolean) => {
+    const isCompact = !isMobile && collapsed;
+
+    return (
+      <div className="flex h-full w-full flex-col bg-[var(--background-secondary)] border-r border-[var(--card-border)] transition-all duration-200 select-none">
+        {/* Brand Header */}
+        <div
+          className={clsx(
+            'flex h-14 shrink-0 items-center border-b border-[var(--card-border)]',
+            isCompact ? 'justify-center px-2' : 'justify-between px-4'
+          )}
+        >
+          <Link
+            href="/dashboard"
+            onClick={isMobile ? onMobileClose : undefined}
+            className="flex items-center gap-2.5 min-w-0"
+            title="NexusGuard Command Center"
+          >
+            <div className="relative flex h-8 w-8 items-center justify-center rounded-[10px] bg-[var(--card-bg)] border border-[var(--card-border)] p-1 shrink-0">
+              <Image
+                src="/logo.png"
+                alt="NexusGuard"
+                width={24}
+                height={24}
+                className="object-contain"
+                priority
+              />
+            </div>
+            {!isCompact && (
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-sm font-semibold tracking-tight text-[var(--foreground)]">
+                    Nexus<span className="text-[#38D9A9]">Guard</span>
+                  </span>
+                  <span className="rounded-[5px] bg-[#38D9A9]/12 px-1.5 py-0.5 text-[9px] font-mono font-semibold text-[#38D9A9] border border-[#38D9A9]/25">
+                    INTEL
+                  </span>
+                </div>
+                <p className="text-[10px] text-[var(--foreground-muted)] truncate">
+                  Financial Crime Command
+                </p>
+              </div>
+            )}
+          </Link>
+
+          {!isMobile && !isCompact && (
+            <button
+              type="button"
+              onClick={toggleCollapsed}
+              title="Collapse sidebar"
+              aria-label="Collapse sidebar"
+              className="p-1.5 rounded-[8px] text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+            >
+              <PanelLeftClose className="h-4 w-4" />
+            </button>
+          )}
+
+          {isMobile && (
+            <button
+              type="button"
+              onClick={onMobileClose}
+              aria-label="Close navigation menu"
+              className="p-1.5 rounded-[8px] text-[var(--foreground-muted)] hover:text-[var(--foreground)] cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+
+        {/* Expand button when collapsed */}
+        {isCompact && (
+          <div className="px-2 pt-2.5 flex justify-center">
+            <button
+              type="button"
+              onClick={toggleCollapsed}
+              title="Expand sidebar"
+              aria-label="Expand sidebar"
+              className="w-full flex items-center justify-center py-1.5 rounded-[8px] border border-[var(--card-border)] bg-[var(--card-bg)] text-[var(--foreground-muted)] hover:text-[#38D9A9] hover:border-[#38D9A9]/30 transition-colors cursor-pointer"
+            >
+              <PanelLeftOpen className="h-4 w-4" />
+            </button>
+          </div>
+        )}
+
+        {/* Navigation Links */}
+        <nav className="flex-1 overflow-y-auto px-2.5 py-3 space-y-4">
+          <div>
+            {!isCompact && (
+              <div className="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--foreground-muted)]">
+                Intelligence Command
+              </div>
+            )}
+            <ul className="space-y-0.5">
+              {visiblePrimary.map((item) => {
+                const Icon = item.icon;
+                const active = isItemActive(item, pathname);
+                const label = lang === 'bn' && item.labelBn ? item.labelBn : item.label;
+
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      onClick={isMobile ? onMobileClose : undefined}
+                      title={label}
+                      className={clsx(
+                        'group flex items-center rounded-[10px] text-xs font-medium transition-colors border',
+                        isCompact ? 'justify-center p-2.5' : 'justify-between gap-2.5 px-2.5 py-2',
+                        active
+                          ? 'bg-[#38D9A9]/10 text-[#38D9A9] border-[#38D9A9]/25 font-semibold'
+                          : 'text-[var(--foreground-muted)] border-transparent hover:bg-[var(--surface-hover)] hover:text-[var(--foreground)]'
+                      )}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <Icon
+                          className={clsx(
+                            'h-4 w-4 shrink-0 transition-colors',
+                            active
+                              ? 'text-[#38D9A9]'
+                              : 'text-[var(--foreground-muted)] group-hover:text-[var(--foreground)]'
+                          )}
+                        />
+                        {!isCompact && <span className="truncate">{label}</span>}
+                      </div>
+                      {!isCompact && item.badge && (
+                        <span
+                          className={clsx(
+                            'shrink-0 rounded-[5px] px-1.5 py-0.5 text-[9px] font-mono font-semibold',
+                            badgeClasses(item.badgeTone)
+                          )}
+                        >
+                          {item.badge}
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+
+          {/* Enterprise & Compliance Drawer */}
+          {!isCompact && visibleSecondary.length > 0 && (
+            <div className="pt-2 border-t border-[var(--card-border)]">
+              <button
+                type="button"
+                onClick={() => setEnterpriseOpen((x) => !x)}
+                className="flex w-full items-center justify-between px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--foreground-muted)] hover:text-[var(--foreground)] transition-colors cursor-pointer"
+              >
+                <span>Compliance &amp; Admin</span>
+                {enterpriseOpen ? (
+                  <ChevronDown className="h-3.5 w-3.5" />
+                ) : (
+                  <ChevronRight className="h-3.5 w-3.5" />
+                )}
+              </button>
+
+              {enterpriseOpen && (
+                <ul className="mt-1 space-y-0.5">
+                  {visibleSecondary.map((item) => {
+                    const Icon = item.icon;
+                    const active = isItemActive(item, pathname);
+                    const label = lang === 'bn' && item.labelBn ? item.labelBn : item.label;
+                    return (
+                      <li key={item.href}>
+                        <Link
+                          href={item.href}
+                          onClick={isMobile ? onMobileClose : undefined}
+                          className={clsx(
+                            'flex items-center gap-2.5 rounded-[9px] px-2.5 py-1.5 text-xs font-medium transition-colors border',
+                            active
+                              ? 'bg-[#45BFE8]/10 text-[#45BFE8] border-[#45BFE8]/25 font-semibold'
+                              : 'text-[var(--foreground-muted)] border-transparent hover:bg-[var(--surface-hover)] hover:text-[var(--foreground)]'
+                          )}
+                        >
+                          <Icon className="h-3.5 w-3.5 shrink-0" />
+                          <span className="truncate">{label}</span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          )}
+        </nav>
+
+        {/* Operator Profile Footer */}
+        <div className="shrink-0 border-t border-[var(--card-border)] p-2.5 space-y-2">
+          {!isCompact && <ThemeToggle variant="full" />}
+          <Link
+            href="/profile"
+            onClick={isMobile ? onMobileClose : undefined}
+            title={user?.full_name || 'Operator Profile'}
+            className={clsx(
+              'flex items-center rounded-[10px] hover:bg-[var(--surface-hover)] transition-colors border border-transparent hover:border-[var(--card-border)]',
+              isCompact ? 'justify-center p-1.5' : 'gap-2.5 p-2'
+            )}
+          >
+            <div className="h-8 w-8 shrink-0 rounded-[9px] bg-[#38D9A9]/15 border border-[#38D9A9]/30 flex items-center justify-center text-xs font-semibold text-[#38D9A9] font-mono">
+              {user?.avatar || (user?.full_name ? user.full_name.substring(0, 2).toUpperCase() : 'OP')}
+            </div>
+            {!isCompact && (
+              <>
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-xs font-semibold text-[var(--foreground)]">
+                    {user?.full_name || 'Operator'}
+                  </div>
+                  <div className="truncate text-[10px] text-[var(--foreground-muted)] font-mono">
+                    {user?.role_display_name || user?.role || 'Administrator'}
+                  </div>
+                </div>
+                <UserCheck className="h-3.5 w-3.5 shrink-0 text-[var(--foreground-muted)]" />
+              </>
+            )}
+          </Link>
+        </div>
+      </div>
+    );
+  };
 
   return (
     <>
-      {/* Desktop sidebar */}
-      <aside className="hidden lg:flex lg:w-64 xl:w-72 shrink-0">
-        {content}
+      {/* Desktop persistent collapsible rail */}
+      <aside
+        className={clsx(
+          'hidden lg:flex shrink-0 transition-[width] duration-200',
+          collapsed ? 'lg:w-[68px]' : 'lg:w-[260px]'
+        )}
+      >
+        {renderSidebarBody(false)}
       </aside>
 
-      {/* Mobile overlay */}
+      {/* Mobile slide-over */}
       {mobileOpen && (
         <>
           <div
-            className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
+            className="fixed inset-0 z-40 bg-black/65 backdrop-blur-[2px] lg:hidden"
             onClick={onMobileClose}
           />
-          <aside className="fixed inset-y-0 left-0 z-50 w-64 lg:hidden">
-            {content}
+          <aside className="fixed inset-y-0 left-0 z-50 w-[268px] lg:hidden">
+            {renderSidebarBody(true)}
           </aside>
         </>
       )}

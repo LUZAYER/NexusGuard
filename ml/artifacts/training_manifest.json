@@ -1,0 +1,11 @@
+{
+  "pipeline": "NexusGuard Kaggle High-Accuracy Training",
+  "elapsed_seconds": 480.18,
+  "gpu_used": true,
+  "artifacts": [
+    "transaction_risk/txn_model_v1.3.0.joblib",
+    "anomaly_detection/anomaly_model_v1.2.0.joblib",
+    "walletguard/walletguard_v1.1.0.joblib",
+    "model_metrics.json"
+  ]
+}

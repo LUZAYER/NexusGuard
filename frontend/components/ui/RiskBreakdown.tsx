@@ -56,14 +56,14 @@ export const RiskBreakdown: React.FC<RiskBreakdownProps> = ({
   const corroboratingCount = engines.filter((e) => e.score >= 70).length;
 
   return (
-    <div className={`bg-white rounded-lg border border-slate-200 p-5 shadow-xs ${className || ""}`}>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+    <div className={`surface-card rounded-[12px] p-5 ${className || ""}`}>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--card-border)] pb-4">
         <div>
-          <span className="text-xs uppercase tracking-wider font-bold text-slate-500">
+          <span className="text-[11px] uppercase tracking-[0.06em] font-semibold text-[var(--foreground-muted)]">
             Ensemble Decision
           </span>
           <div className="flex items-center gap-3 mt-1">
-            <span className="font-mono text-3xl font-extrabold text-slate-900">
+            <span className="font-mono text-3xl font-bold text-[var(--foreground)] tabular-nums">
               {(overallScore ?? 0).toFixed(1)}
             </span>
             <RiskBadge level={overallLevel} />
@@ -71,15 +71,15 @@ export const RiskBreakdown: React.FC<RiskBreakdownProps> = ({
         </div>
 
         <div className="text-right">
-          <span className="text-xs uppercase tracking-wider font-semibold text-slate-400">
+          <span className="text-[11px] uppercase tracking-[0.06em] font-semibold text-[var(--foreground-muted)]">
             Corroboration
           </span>
           <div className="mt-1 flex items-center justify-end gap-1.5">
             <span
-              className={`font-mono text-sm font-bold px-2 py-0.5 rounded border ${
+              className={`font-mono text-xs font-semibold px-2.5 py-1 rounded-[8px] border tabular-nums ${
                 corroboratingCount >= 2
-                  ? "bg-red-50 text-red-700 border-red-200"
-                  : "bg-slate-100 text-slate-700 border-slate-200"
+                  ? "bg-[#C65357]/12 text-[#DF7A7D] border-[#C65357]/30"
+                  : "bg-[var(--background-secondary)] text-[var(--foreground-muted)] border-[var(--card-border)]"
               }`}
             >
               {corroboratingCount} of 4 Engines High
@@ -88,25 +88,25 @@ export const RiskBreakdown: React.FC<RiskBreakdownProps> = ({
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3.5">
         {engines.map((eng) => (
           <div
             key={eng.name}
-            className="p-3 rounded-lg border border-slate-100 bg-slate-50 flex flex-col justify-between"
+            className="p-3.5 rounded-[10px] border border-[var(--card-border)] bg-[var(--background-secondary)] flex flex-col justify-between"
           >
             <div>
               <div className="flex justify-between items-center text-xs">
-                <span className="font-bold text-slate-900">{eng.name}</span>
-                <span className="text-slate-500 font-mono text-[11px]">wt: {eng.weight}</span>
+                <span className="font-semibold text-[var(--foreground)]">{eng.name}</span>
+                <span className="text-[var(--foreground-muted)] font-mono text-[11px] tabular-nums">wt: {eng.weight}</span>
               </div>
-              <div className="text-[11px] text-slate-500">{eng.algorithm}</div>
+              <div className="text-[11px] text-[var(--accent-secondary)] font-mono mt-0.5">{eng.algorithm}</div>
             </div>
 
             <div className="mt-3">
               <RiskScoreBar score={eng.score} size="sm" showLabels={true} />
             </div>
 
-            <p className="mt-2 text-[11px] text-slate-500 truncate">
+            <p className="mt-2 text-[11px] text-[var(--foreground-muted)] truncate">
               {eng.description}
             </p>
           </div>

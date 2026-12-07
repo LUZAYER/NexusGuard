@@ -118,9 +118,9 @@ def get_featured_targets(
 
 @router.get("/search", response_model=list[dict[str, Any]])
 def search_network_entities(
+    user: Annotated[User, Depends(require_permission("network:read"))],
+    db: Annotated[Session, Depends(get_db)],
     q: str = Query(..., min_length=2),
-    user: Annotated[User, Depends(require_permission("network:read"))] = None,
-    db: Annotated[Session, Depends(get_db)] = None,
 ):
     """Live search across wallets, customers, and devices for graph centering."""
     search_term = f"%{q.strip()}%"

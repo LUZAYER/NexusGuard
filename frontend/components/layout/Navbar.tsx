@@ -8,13 +8,14 @@ import { cn } from '@/lib/utils';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 
 const PLATFORM_SUBMENU = [
-  { label: 'Executive SOC Command', href: '/dashboard', desc: 'Real-time financial crime metrics & KPIs' },
-  { label: 'Live Streaming Radar', href: '/monitoring/transactions', desc: 'Sub-25ms transaction risk surveillance' },
+  { label: 'Executive FCMS Command', href: '/dashboard', desc: 'Real-time financial crime metrics & KPIs' },
+  { label: 'Unified Crime Intelligence', href: '/intelligence/unified', desc: 'Consolidated fraud, ATO & network dossier' },
+  { label: 'Live Streaming Surveillance', href: '/monitoring/transactions', desc: 'Sub-25ms transaction risk surveillance' },
+  { label: 'Customer 360° Intelligence', href: '/intelligence/customers', desc: 'Unified identity, KYC & risk timeline' },
+  { label: 'Sanctions & PEP Screening', href: '/compliance/sanctions', desc: 'Watchlist matching & false-positive resolution' },
   { label: 'Graph Link Intelligence', href: '/intelligence/network', desc: 'Money mule & circular ring forensics' },
-  { label: 'Behavioral Biometrics (ATO)', href: '/monitoring/walletguard', desc: 'Keystroke & mouse trajectory deviations' },
   { label: 'Autonomous AI Cases & SAR', href: '/investigations/cases', desc: 'Evidence dossiers & regulatory reports' },
-  { label: 'No-Code Rules & Shadow Mode', href: '/governance', desc: 'Backtest logic against historical txns' },
-  { label: 'MLOps & SHAP Governance', href: '/models', desc: 'Feature attribution & drift monitoring' },
+  { label: 'Regulatory Filing Calendar', href: '/compliance/regulatory-calendar', desc: 'BFIU compliance deadlines & STR tracking' },
 ];
 
 export default function Navbar() {
@@ -142,7 +143,7 @@ export default function Navbar() {
               className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-[var(--accent-primary)] hover:opacity-90 rounded-xl shadow-xs transition-all"
             >
               <ShieldAlert className="w-3.5 h-3.5 text-white" />
-              <span>Open SOC Dashboard</span>
+              <span>Open FCMS Console</span>
             </Link>
           </div>
 
@@ -203,7 +204,7 @@ export default function Navbar() {
                   onClick={() => setMobileOpen(false)}
                   className="w-full text-center py-2.5 rounded-lg bg-cyan-600 text-white font-bold text-sm"
                 >
-                  Open SOC Dashboard
+                  Open FCMS Console
                 </Link>
                 <Link
                   href="/login"

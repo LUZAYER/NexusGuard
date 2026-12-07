@@ -28,19 +28,19 @@ export default function GovernancePage() {
   ];
 
   return (
-    <div className="space-y-8 max-w-7xl mx-auto p-4 md:p-6 text-slate-100">
+    <div className="space-y-6 max-w-7xl mx-auto pb-10">
       {/* Header */}
-      <div className="border-b border-slate-800 pb-5">
-        <h1 className="text-2xl font-black text-white tracking-tight">Agent Governance & Policies</h1>
-        <p className="text-xs text-slate-400 mt-1">
+      <div className="surface-card rounded-[14px] p-5">
+        <h1 className="text-xl font-semibold text-[var(--foreground)] tracking-tight">Agent Governance &amp; Policies</h1>
+        <p className="text-xs text-[var(--foreground-muted)] mt-1">
           NIST AI RMF compliance verification, role-based access control (RBAC), and deterministic guardrail enforcement.
         </p>
       </div>
 
       {/* Active Policies Table */}
-      <div className="p-5 rounded-2xl border border-slate-800 bg-slate-900/50 space-y-4">
-        <h3 className="text-base font-bold text-white flex items-center gap-2">
-          <Lock className="w-4 h-4 text-indigo-400" />
+      <div className="surface-card p-5 rounded-[14px] space-y-4">
+        <h3 className="text-sm font-semibold text-[var(--foreground)] flex items-center gap-2">
+          <Lock className="w-4 h-4 text-[#789DBB]" />
           Active Deterministic Policies
         </h3>
 

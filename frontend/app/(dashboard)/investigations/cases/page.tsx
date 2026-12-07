@@ -46,7 +46,7 @@ export default function CasesListPage() {
     loadData();
   }, [page, statusFilter, priorityFilter]);
 
-  const skeletonLoading = useSkeletonDelay(1000, `${page}-${statusFilter}-${priorityFilter}`);
+  const skeletonLoading = useSkeletonDelay(350, `${page}-${statusFilter}-${priorityFilter}`);
 
   if (skeletonLoading) {
     return <UniversalDataSkeleton title="Retrieving Autonomous Case Files..." rows={6} />;

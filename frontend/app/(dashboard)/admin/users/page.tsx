@@ -62,7 +62,7 @@ interface SystemUserItem {
 export default function RegisteredUsersPage() {
   const { t, formatNumber, lang } = useLanguage();
 
-  // Active Tab: "mfs" (20,000 customers) or "soc" (platform analysts)
+  // Active Tab: "mfs" (2,050,000+ customers) or "soc" (platform analysts)
   const [activeTab, setActiveTab] = useState<"mfs" | "soc">("mfs");
 
   // MFS Customers State
@@ -93,7 +93,7 @@ export default function RegisteredUsersPage() {
   const [newFullName, setNewFullName] = useState<string>("");
   const [newEmail, setNewEmail] = useState<string>("");
   const [newPassword, setNewPassword] = useState<string>("");
-  const [newRole, setNewRole] = useState<string>("fraud_analyst_l1");
+  const [newRole, setNewRole] = useState<string>("fraud_analyst");
   const [createSubmitting, setCreateSubmitting] = useState<boolean>(false);
   const [createError, setCreateError] = useState<string>("");
   const [createSuccess, setCreateSuccess] = useState<string>("");
@@ -249,25 +249,24 @@ export default function RegisteredUsersPage() {
 
   const getRoleBadge = (role: string) => {
     switch (role) {
-      case "lead_investigator":
       case "admin":
         return {
-          label: lang === "bn" ? "প্রধান তদন্তকারী (L3)" : "Lead Investigator (L3)",
+          label: lang === "bn" ? "অ্যাডমিনিস্ট্রেটর" : "Administrator",
           className: "bg-purple-100 text-purple-800 border-purple-300 font-bold",
         };
-      case "fraud_analyst_l2":
+      case "security_analyst":
         return {
-          label: lang === "bn" ? "সিনিয়র বিশ্লেষক (L2)" : "Senior Fraud Analyst (L2)",
+          label: lang === "bn" ? "সিকিউরিটি বিশ্লেষক" : "Security Analyst",
           className: "bg-indigo-100 text-indigo-800 border-indigo-300 font-medium",
         };
-      case "compliance_officer":
+      case "ops_manager":
         return {
-          label: lang === "bn" ? "কমপ্লায়েন্স অফিসার" : "Compliance Officer",
+          label: lang === "bn" ? "অপারেশনস ম্যানেজার" : "Operations Manager",
           className: "bg-emerald-100 text-emerald-800 border-emerald-300 font-medium",
         };
       default:
         return {
-          label: lang === "bn" ? "বিশ্লেষক (L1)" : "Fraud Analyst (L1)",
+          label: lang === "bn" ? "ফ্রড বিশ্লেষক" : "Fraud Analyst",
           className: "bg-blue-100 text-blue-800 border-blue-300 font-medium",
         };
     }
@@ -286,7 +285,7 @@ export default function RegisteredUsersPage() {
               <h1 className="text-xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
                 <span>{t("usersTitle")}</span>
                 <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">
-                  {formatNumber(20004)} {lang === "bn" ? "নিবন্ধিত রেকর্ড" : "Total Registered"}
+                  {formatNumber(totalCustomers > 0 ? totalCustomers + socUsers.length : 2050008)} {lang === "bn" ? "নিবন্ধিত রেকর্ড" : "Total Registered"}
                 </span>
               </h1>
               <p className="text-xs text-slate-500 mt-1">{t("usersSubtitle")}</p>
@@ -308,7 +307,7 @@ export default function RegisteredUsersPage() {
             <Wallet className="w-3.5 h-3.5" />
             <span>{t("mfsCustomersTab")}</span>
             <span className="px-1.5 py-0.2 rounded text-[10px] bg-slate-200 text-slate-700 font-mono">
-              {formatNumber("20,000")}
+              {formatNumber((totalCustomers > 0 ? totalCustomers : 2050000).toLocaleString())}
             </span>
           </button>
           <button
@@ -336,7 +335,7 @@ export default function RegisteredUsersPage() {
             {t("totalCustomers")}
           </div>
           <div className="text-2xl font-black text-slate-900 mt-1 font-mono">
-            {formatNumber("20,000")}
+            {formatNumber((totalCustomers > 0 ? totalCustomers : 2050000).toLocaleString())}
           </div>
           <div className="text-[11px] text-slate-500 mt-1 flex items-center gap-1">
             <span className="text-emerald-600 font-bold">100%</span>
@@ -349,7 +348,7 @@ export default function RegisteredUsersPage() {
             {t("monitoredWallets")}
           </div>
           <div className="text-2xl font-black text-slate-900 mt-1 font-mono">
-            {formatNumber("20,000")}
+            {formatNumber((totalCustomers > 0 ? totalCustomers : 2050000).toLocaleString())}
           </div>
           <div className="text-[11px] text-slate-500 mt-1">
             <span>bKash, Nagad, Upay & Rocket</span>
@@ -382,7 +381,7 @@ export default function RegisteredUsersPage() {
       </div>
 
       {/* ========================================================================= */}
-      {/* TAB 1: MFS REGISTERED CUSTOMERS (20,000 Directory)                         */}
+      {/* TAB 1: MFS REGISTERED CUSTOMERS (2,050,000+ Directory)                     */}
       {/* ========================================================================= */}
       {activeTab === "mfs" && (
         <div className="space-y-4">
@@ -1104,10 +1103,10 @@ export default function RegisteredUsersPage() {
                   onChange={(e) => setNewRole(e.target.value)}
                   className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 text-slate-800 font-medium"
                 >
-                  <option value="fraud_analyst_l1">Fraud Analyst (L1 - Triage)</option>
-                  <option value="fraud_analyst_l2">Senior Fraud Analyst (L2 - Escalation)</option>
-                  <option value="lead_investigator">Lead Investigator (L3 - Executive)</option>
-                  <option value="compliance_officer">Compliance Officer (Bangladesh Bank)</option>
+                  <option value="fraud_analyst">Fraud Analyst (Investigations &amp; Cases)</option>
+                  <option value="security_analyst">Security Analyst (ATO &amp; Audits)</option>
+                  <option value="ops_manager">Operations Manager (Read-Only KPIs)</option>
+                  <option value="admin">Administrator (Full RBAC Clearance)</option>
                 </select>
               </div>
 

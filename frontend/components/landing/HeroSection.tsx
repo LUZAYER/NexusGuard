@@ -16,8 +16,8 @@ import {
 } from 'lucide-react';
 
 const stats = [
-  { label: 'Dataset Scale', value: '212,749', sub: 'MFS Transactions Evaluated' },
-  { label: 'Client Accounts', value: '20,000', sub: 'Verified Mobile Wallets' },
+  { label: 'Dataset Scale', value: '21,500,000', sub: 'MFS Transactions Evaluated' },
+  { label: 'Client Accounts', value: '2,050,000+', sub: 'Verified Mobile Wallets (20.5L+)' },
   { label: 'Decision Latency', value: '<25ms', sub: 'Dual ML Ensemble Inference' },
   { label: 'False Positive Drop', value: '-94.8%', sub: 'SHAP & Calibrated Thresholds' },
 ];
@@ -66,9 +66,9 @@ export default function HeroSection() {
         {/* Minimal Event Header Pill */}
         <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--card-border)] bg-[var(--card-bg)] px-3.5 py-1 text-xs font-medium text-[var(--foreground-muted)] shadow-xs">
           <span className="flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="font-semibold text-[var(--foreground)]">NexusGuard SOC v4.0</span>
+          <span className="font-semibold text-[var(--foreground)]">NexusGuard FCMS v4.0</span>
           <span className="opacity-40">|</span>
-          <span>Financial Crime Intelligence & AML Defense</span>
+          <span>Enterprise Financial Crime Management System &amp; AML Defense</span>
         </div>
 
         {/* Minimal Authoritative Headline */}
@@ -83,8 +83,8 @@ export default function HeroSection() {
 
         {/* Minimal Sub-headline */}
         <p className="mx-auto mb-9 max-w-2xl text-xs sm:text-sm md:text-base text-[var(--foreground-muted)] leading-relaxed">
-          The autonomous financial crime intelligence platform for Mobile Financial Services.
-          Unifying sub-25ms LightGBM detection, multi-hop graph topology forensics, and autonomous AI evidence dossiers across <strong className="text-[var(--foreground)] font-mono">212,749</strong> transactions.
+          The enterprise financial crime management system for Banks and Mobile Financial Services.
+          Unifying sub-25ms LightGBM detection, multi-hop graph topology forensics, and autonomous AI evidence dossiers across <strong className="text-[var(--foreground)] font-mono">21,500,000</strong> transactions and <strong className="text-[var(--foreground)] font-mono">20.5 Lakh+</strong> users.
         </p>
 
         {/* Primary CTA Buttons */}
@@ -94,7 +94,7 @@ export default function HeroSection() {
             className="flex items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-7 py-3 text-sm font-bold text-white shadow-md hover:opacity-90 transition-all group"
           >
             <ShieldAlert className="h-4 w-4 text-white" />
-            <span>Open SOC Command Center</span>
+            <span>Open FCMS Command Center</span>
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </Link>
           <Link

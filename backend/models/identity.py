@@ -4,7 +4,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Boolean, Column, ForeignKey, String, Table
+from sqlalchemy import Boolean, Column, ForeignKey, Integer, String, Table
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -52,6 +52,8 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(128))
     role_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("roles.id"), index=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    token_version: Mapped[int] = mapped_column(Integer, default=0)
+    department: Mapped[str] = mapped_column(String(96), default="Financial Crime Operations")
     last_login_at: Mapped[datetime | None] = timestamp(default_now=False, nullable=True)
     created_at: Mapped[datetime] = timestamp()
 

@@ -1,38 +1,56 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { clsx } from 'clsx';
 import {
-  Bell,
-  Search,
-  ChevronRight,
-  Menu,
-  X,
-  Settings,
-  LogOut,
-  User,
-  HelpCircle,
-  Zap,
-  Globe,
-  ShieldCheck,
-  Check,
   ArrowRight,
-  ShieldAlert,
+  Bell,
+  Check,
+  ChevronRight,
+  Globe,
+  HelpCircle,
+  LogOut,
+  Menu,
+  Search,
+  Settings,
   SlidersHorizontal,
+  User,
 } from 'lucide-react';
-import { useAuth, PRESET_USERS } from '@/context/AuthContext';
+import { useAuth, PRESET_USERS, OperatorPreset } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
+import { getTransactions } from '@/lib/api';
 
 interface BreadcrumbSegment {
   label: string;
   href?: string;
 }
 
+const ROUTE_TITLES: Record<string, string> = {
+  '/dashboard': 'Command Center',
+  '/monitoring/transactions': 'Transaction Intelligence',
+  '/intelligence/walletguard': 'WalletGuard — Account Takeover',
+  '/intelligence/unified': 'ScamShield — Network Intelligence',
+  '/intelligence/network': 'Graph Forensics',
+  '/investigations': 'AI Investigation Workspace',
+  '/investigations/cases': 'Cases & Workflows',
+  '/analytics/models': 'Model Governance',
+  '/sessions': 'AgentOps & Observability',
+  '/admin/audit': 'Audit Trail',
+  '/settings': 'System Settings',
+};
+
 function useBreadcrumbs(): BreadcrumbSegment[] {
   const pathname = usePathname();
+  if (ROUTE_TITLES[pathname]) {
+    return [
+      { label: 'NexusGuard', href: '/dashboard' },
+      { label: ROUTE_TITLES[pathname], href: pathname },
+    ];
+  }
+
   const segments = pathname.split('/').filter(Boolean);
   const crumbs: BreadcrumbSegment[] = [{ label: 'NexusGuard', href: '/dashboard' }];
   let path = '';
@@ -55,37 +73,10 @@ interface AlertItem {
   href: string;
 }
 
-const mockAlerts: AlertItem[] = [
-  {
-    id: '1',
-    title: 'Critical ATO Alert: Arif Hossain (TXN-982173)',
-    subtitle: '৳ 18,700 transfer, new device DEV-8821 at 02:13 AM (94.3 Risk)',
-    severity: 'critical',
-    time: '2m ago',
-    href: '/monitoring/transactions/TXN-982173',
-  },
-  {
-    id: '2',
-    title: 'Mule Ring Detected: Layering Hub WALLET-X',
-    subtitle: 'Rapid fan-out to 3 mule wallets (৳ 18,300 total flow)',
-    severity: 'high',
-    time: '14m ago',
-    href: '/intelligence/network?target=WALLET-X',
-  },
-  {
-    id: '3',
-    title: 'Circuit Breaker: Tool Call Frequency Throttle',
-    subtitle: 'Agent FraudInvestigator-V3 tripped 15 calls/min limit',
-    severity: 'medium',
-    time: '1h ago',
-    href: '/alerts',
-  },
-];
-
 const severityDot: Record<AlertItem['severity'], string> = {
-  critical: 'bg-red-500 ring-2 ring-red-500/20',
-  high: 'bg-orange-500 ring-2 ring-orange-500/20',
-  medium: 'bg-amber-500 ring-2 ring-amber-500/20',
+  critical: 'bg-[#E5534B]',
+  high: 'bg-[#E3B341]',
+  medium: 'bg-[#45BFE8]',
 };
 
 interface AppShellProps {
@@ -96,15 +87,13 @@ export function AppShell({ onMenuClick }: AppShellProps) {
   const router = useRouter();
   const crumbs = useBreadcrumbs();
   const { user, logout, quickLogin } = useAuth();
-  const { lang, setLang, t } = useLanguage();
+  const { lang, setLang } = useLanguage();
 
   const [alertsOpen, setAlertsOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [operatorSwitchOpen, setOperatorSwitchOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [alerts, setAlerts] = useState<AlertItem[]>([]);
 
-  // Close dropdowns on outside click
   useEffect(() => {
     const handler = () => {
       setAlertsOpen(false);
@@ -115,291 +104,323 @@ export function AppShell({ onMenuClick }: AppShellProps) {
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!searchQuery.trim()) return;
-    const q = searchQuery.trim();
-    if (q.toUpperCase().startsWith('TXN-')) {
-      router.push(`/monitoring/transactions/${q.toUpperCase()}`);
-    } else if (q.toUpperCase().startsWith('WAL-') || q.toUpperCase().startsWith('WALLET')) {
-      router.push(`/intelligence/network?target=${encodeURIComponent(q.toUpperCase())}`);
-    } else {
-      router.push(`/monitoring/transactions?search=${encodeURIComponent(q)}`);
-    }
-    setSearchOpen(false);
-    setSearchQuery('');
+  useEffect(() => {
+    let cancelled = false;
+    getTransactions({ risk_level: 'critical', limit: 4 })
+      .then((res) => {
+        if (cancelled) return;
+        const items = res?.items || [];
+        if (items.length > 0) {
+          setAlerts(
+            items.slice(0, 4).map((tx: any) => {
+              const code = tx.code || tx.transaction_code || tx.id;
+              const score = tx.risk_score ?? tx.overall_risk ?? 0;
+              const ts = tx.occurred_at || tx.timestamp;
+              return {
+                id: code,
+                title: `${code} · Risk ${Number(score).toFixed(1)}`,
+                subtitle: `৳${Number(tx.amount || 0).toLocaleString()} · ${tx.primary_signal || tx.txn_type || 'MFS Rail'}`,
+                severity: Number(score) >= 85 ? 'critical' : 'high',
+                time: ts ? new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Recent',
+                href: `/monitoring/transactions/${code}`,
+              };
+            })
+          );
+        }
+      })
+      .catch(() => {
+        // Keep empty alert state silently if request fails
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const openCommandPalette = () => {
+    window.dispatchEvent(new CustomEvent('nexusguard:open-command-palette'));
   };
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     router.push('/login');
   };
 
-  const handleOperatorSwitch = (preset: 'reyazul' | 'sadia' | 'badol' | 'rafi') => {
-    quickLogin(preset);
+  const handleOperatorSwitch = async (preset: OperatorPreset) => {
+    await quickLogin(preset);
     setOperatorSwitchOpen(false);
     setUserMenuOpen(false);
   };
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-3 border-b border-[var(--card-border)] bg-[var(--card-bg)]/85 px-4 backdrop-blur-xl z-30 transition-colors">
-      {/* Mobile hamburger */}
-      <button
-        onClick={onMenuClick}
-        className="text-slate-400 hover:text-slate-200 lg:hidden"
-        aria-label="Open sidebar"
-      >
-        <Menu className="h-5 w-5" />
-      </button>
+    <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[var(--card-border)] bg-[var(--background-secondary)]/95 px-4 md:px-6 backdrop-blur-md z-30 transition-colors">
+      {/* Left: mobile menu + breadcrumbs */}
+      <div className="flex items-center gap-3 min-w-0">
+        <button
+          type="button"
+          onClick={onMenuClick}
+          className="p-1.5 rounded-[8px] text-[var(--foreground-muted)] hover:text-[var(--foreground)] lg:hidden cursor-pointer"
+          aria-label="Open sidebar"
+        >
+          <Menu className="h-5 w-5" />
+        </button>
 
-      {/* Breadcrumbs */}
-      <nav className="flex min-w-0 flex-1 items-center gap-1 text-sm">
-        {crumbs.map((crumb, i) => (
-          <React.Fragment key={crumb.href ?? i}>
-            {i > 0 && <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-700" />}
-            {crumb.href && i < crumbs.length - 1 ? (
-              <Link
-                href={crumb.href}
-                className="truncate text-slate-500 hover:text-slate-300 transition-colors text-xs md:text-sm"
-              >
-                {crumb.label}
-              </Link>
-            ) : (
-              <span className="truncate font-medium text-slate-200 text-xs md:text-sm">
-                {crumb.label}
-              </span>
-            )}
-          </React.Fragment>
-        ))}
-      </nav>
+        <nav className="flex min-w-0 items-center gap-1.5 text-xs md:text-sm" aria-label="Breadcrumb">
+          {crumbs.map((crumb, i) => (
+            <React.Fragment key={crumb.href ?? i}>
+              {i > 0 && <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[var(--foreground-muted)]/60" />}
+              {crumb.href && i < crumbs.length - 1 ? (
+                <Link
+                  href={crumb.href}
+                  className="truncate text-[var(--foreground-muted)] hover:text-[var(--foreground)] transition-colors"
+                >
+                  {crumb.label}
+                </Link>
+              ) : (
+                <span className="truncate font-semibold text-[var(--foreground)]">
+                  {crumb.label}
+                </span>
+              )}
+            </React.Fragment>
+          ))}
+        </nav>
+      </div>
 
-      {/* Right-side controls */}
+      {/* Right: Command Palette search trigger, status, notifications, user menu */}
       <div className="flex shrink-0 items-center gap-2">
-        {/* Search */}
-        <div className="relative">
-          {searchOpen ? (
-            <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 rounded-lg border border-indigo-500/50 bg-slate-900 px-3 py-1.5 shadow-lg shadow-indigo-500/10">
-              <Search className="h-3.5 w-3.5 text-indigo-400" />
-              <input
-                autoFocus
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="TXN-982173, WALLET-X, Arif..."
-                className="w-48 md:w-64 bg-transparent text-xs md:text-sm text-slate-200 placeholder:text-slate-500 outline-none"
-              />
-              <button type="button" onClick={() => { setSearchOpen(false); setSearchQuery(''); }}>
-                <X className="h-3.5 w-3.5 text-slate-500 hover:text-slate-300" />
-              </button>
-            </form>
-          ) : (
-            <button
-              onClick={() => setSearchOpen(true)}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-colors"
-              title="Search transactions, wallets, traces..."
-            >
-              <Search className="h-4 w-4" />
-            </button>
-          )}
+        <button
+          type="button"
+          onClick={openCommandPalette}
+          className="hidden sm:flex items-center gap-3 rounded-[10px] border border-[var(--card-border)] bg-[var(--background-tertiary)] px-3 py-1.5 text-xs text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:border-[var(--card-border-hover)] transition-colors cursor-pointer"
+          aria-label="Open global command palette"
+        >
+          <Search className="h-3.5 w-3.5 text-[#38D9A9]" />
+          <span className="hidden md:inline">Search transactions, wallets, modules...</span>
+          <span className="md:hidden">Search...</span>
+          <kbd className="rounded-[5px] border border-[var(--card-border)] bg-[var(--background-secondary)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--foreground-muted)]">
+            ⌘K
+          </kbd>
+        </button>
+
+        <button
+          type="button"
+          onClick={openCommandPalette}
+          className="sm:hidden p-2 rounded-[9px] border border-[var(--card-border)] bg-[var(--background-tertiary)] text-[var(--foreground-muted)] hover:text-[var(--foreground)] cursor-pointer"
+          aria-label="Search"
+        >
+          <Search className="h-4 w-4" />
+        </button>
+
+        <ThemeToggle variant="icon" />
+
+        <button
+          type="button"
+          onClick={() => setLang(lang === 'en' ? 'bn' : 'en')}
+          className="hidden md:inline-flex items-center gap-1.5 rounded-[9px] border border-[var(--card-border)] bg-[var(--background-tertiary)] px-2.5 py-1.5 text-xs font-medium text-[var(--foreground-muted)] hover:text-[var(--foreground)] transition-colors cursor-pointer"
+          title="Toggle English / বাংলা"
+        >
+          <Globe className="h-3.5 w-3.5 text-[#45BFE8]" />
+          <span className="font-mono text-[11px]">{lang === 'en' ? 'EN' : 'বাং'}</span>
+        </button>
+
+        <div className="hidden xl:flex items-center gap-1.5 rounded-[9px] border border-[#38D9A9]/25 bg-[#38D9A9]/10 px-2.5 py-1 text-[11px] font-mono text-[#38D9A9]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#38D9A9]" />
+          LIVE TELEMETRY
         </div>
 
-        {/* Theme Toggle with Circular Wipe Transition */}
-        <ThemeToggle variant="pill" />
-
-        {/* Language Switcher Toggle */}
-        <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900/80 p-0.5 text-xs font-semibold">
-          <button
-            onClick={() => setLang('en')}
-            className={clsx(
-              'px-2 py-1 rounded transition-colors',
-              lang === 'en'
-                ? 'bg-indigo-600 text-white shadow-xs'
-                : 'text-slate-400 hover:text-slate-200'
-            )}
-            title="English"
-          >
-            EN
-          </button>
-          <button
-            onClick={() => setLang('bn')}
-            className={clsx(
-              'px-2 py-1 rounded transition-colors',
-              lang === 'bn'
-                ? 'bg-indigo-600 text-white shadow-xs'
-                : 'text-slate-400 hover:text-slate-200'
-            )}
-            title="বাংলা (Bengali)"
-          >
-            বাংলা
-          </button>
-        </div>
-
-        {/* Live SOC Status indicator */}
-        <div className="hidden items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 md:flex">
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-          </span>
-          <span className="text-[10px] font-bold text-emerald-400 tracking-wider">
-            {lang === 'bn' ? 'সক্রিয় মিশন কন্ট্রোল' : 'SOC LIVE'}
-          </span>
-        </div>
-
-        {/* Notifications / Alerts Popover */}
+        {/* Notifications */}
         <div className="relative" onMouseDown={(e) => e.stopPropagation()}>
           <button
-            onClick={() => { setAlertsOpen((x) => !x); setUserMenuOpen(false); setOperatorSwitchOpen(false); }}
-            className="relative flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-colors"
-            title="Active Security Alerts"
+            type="button"
+            onClick={() => {
+              setAlertsOpen((x) => !x);
+              setUserMenuOpen(false);
+            }}
+            aria-label="Notification center"
+            className="relative p-2 rounded-[9px] border border-[var(--card-border)] bg-[var(--background-tertiary)] text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:border-[var(--card-border-hover)] transition-colors cursor-pointer"
           >
             <Bell className="h-4 w-4" />
-            <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-red-500 animate-pulse" />
+            {alerts.length > 0 && (
+              <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[#E5534B]" />
+            )}
           </button>
 
           {alertsOpen && (
-            <div className="absolute right-0 top-10 z-50 w-84 md:w-96 rounded-xl border border-slate-800 bg-slate-900 shadow-2xl p-1">
-              <div className="flex items-center justify-between border-b border-slate-800 px-4 py-3">
-                <div className="flex items-center gap-2">
-                  <ShieldAlert className="h-4 w-4 text-red-400" />
-                  <span className="text-xs font-bold text-white uppercase tracking-wider">
-                    {lang === 'bn' ? 'সক্রিয় নিরাপত্তা সতর্কতা' : 'Active Security Alerts'}
-                  </span>
-                </div>
-                <span className="rounded-full bg-red-500/20 px-2 py-0.5 text-[10px] font-bold text-red-400">
-                  {mockAlerts.length} Critical
+            <div className="absolute right-0 top-11 z-50 w-80 sm:w-96 rounded-[12px] border border-[var(--card-border)] bg-[#0D1118] shadow-2xl overflow-hidden">
+              <div className="px-4 py-3 border-b border-[var(--card-border)] bg-[#121923] flex items-center justify-between">
+                <span className="text-xs font-semibold text-[var(--foreground)]">
+                  Priority Risk Alerts
+                </span>
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#E5534B]/15 text-[#F47067] border border-[#E5534B]/25">
+                  {alerts.length} Critical
                 </span>
               </div>
-              <ul className="divide-y divide-slate-800/60 max-h-80 overflow-y-auto">
-                {mockAlerts.map((alert) => (
-                  <li key={alert.id}>
+
+              <div className="divide-y divide-[var(--card-border)] max-h-80 overflow-y-auto">
+                {alerts.length === 0 ? (
+                  <div className="p-6 text-center text-xs text-[var(--foreground-muted)]">
+                    No active critical queue alerts right now.
+                  </div>
+                ) : (
+                  alerts.map((alert) => (
                     <Link
+                      key={alert.id}
                       href={alert.href}
                       onClick={() => setAlertsOpen(false)}
-                      className="flex items-start gap-3 px-4 py-3 hover:bg-slate-800/60 transition-colors group"
+                      className="flex items-start gap-3 px-4 py-3 hover:bg-white/[0.04] transition-colors"
                     >
-                      <span className={clsx('mt-1.5 h-2 w-2 shrink-0 rounded-full', severityDot[alert.severity])} />
+                      <span
+                        className={clsx(
+                          'mt-1.5 h-2 w-2 rounded-full shrink-0',
+                          severityDot[alert.severity]
+                        )}
+                      />
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs font-medium text-slate-200 group-hover:text-indigo-300 transition-colors">{alert.title}</p>
-                        <p className="text-[11px] text-slate-400 line-clamp-1">{alert.subtitle}</p>
-                        <p className="text-[10px] text-slate-500 mt-1">{alert.time}</p>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-semibold text-[var(--foreground)] font-mono truncate">
+                            {alert.title}
+                          </span>
+                          <span className="text-[10px] font-mono text-[var(--foreground-muted)] shrink-0">
+                            {alert.time}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-[var(--foreground-muted)] mt-0.5 truncate">
+                          {alert.subtitle}
+                        </p>
                       </div>
-                      <ChevronRight className="h-3.5 w-3.5 text-slate-600 group-hover:text-slate-300 mt-1" />
                     </Link>
-                  </li>
-                ))}
-              </ul>
-              <div className="border-t border-slate-800 px-4 py-2.5 flex justify-between items-center bg-slate-950/40 rounded-b-lg">
+                  ))
+                )}
+              </div>
+
+              <div className="px-4 py-2.5 border-t border-[var(--card-border)] bg-[#080B10] flex items-center justify-between">
                 <Link
                   href="/alerts"
                   onClick={() => setAlertsOpen(false)}
-                  className="text-xs font-medium text-indigo-400 hover:text-indigo-300"
+                  className="text-xs font-medium text-[#38D9A9] hover:underline flex items-center gap-1"
                 >
-                  {lang === 'bn' ? 'সকল অ্যালার্ট দেখুন →' : 'View all alerts & rules →'}
+                  Open Alert Triage Queue
+                  <ArrowRight className="h-3 w-3" />
                 </Link>
                 <Link
-                  href="/monitoring/transactions"
+                  href="/monitoring/transactions?risk_level=critical"
                   onClick={() => setAlertsOpen(false)}
-                  className="text-xs font-medium text-slate-400 hover:text-slate-200"
+                  className="text-[11px] text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
                 >
-                  {lang === 'bn' ? 'লেনদেন প্রবাহ' : 'Stream'}
+                  View all
                 </Link>
               </div>
             </div>
           )}
         </div>
 
-        {/* User Menu & Operator Switcher */}
+        {/* User Profile & Operator Switcher */}
         <div className="relative" onMouseDown={(e) => e.stopPropagation()}>
           <button
-            onClick={() => { setUserMenuOpen((x) => !x); setAlertsOpen(false); setOperatorSwitchOpen(false); }}
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-cyan-500 text-xs font-bold text-white hover:opacity-90 transition-opacity ring-2 ring-indigo-500/20"
-            title="User Account & Switch Operator"
+            type="button"
+            onClick={() => {
+              setUserMenuOpen((x) => !x);
+              setAlertsOpen(false);
+              setOperatorSwitchOpen(false);
+            }}
+            aria-label="User profile and operator switcher"
+            className="flex items-center gap-2 rounded-[9px] border border-[var(--card-border)] bg-[var(--background-tertiary)] pl-1.5 pr-2.5 py-1 hover:border-[var(--card-border-hover)] transition-colors cursor-pointer"
           >
-            {user?.avatar || (user?.full_name ? user.full_name.substring(0, 2).toUpperCase() : 'RI')}
+            <div className="flex h-6 w-6 items-center justify-center rounded-[7px] bg-[#38D9A9]/15 border border-[#38D9A9]/30 text-[11px] font-semibold text-[#38D9A9] font-mono">
+              {user?.avatar || (user?.full_name ? user.full_name.substring(0, 2).toUpperCase() : 'OP')}
+            </div>
+            <span className="hidden md:inline text-xs font-medium text-[var(--foreground)] max-w-[110px] truncate">
+              {user?.full_name || 'Operator'}
+            </span>
           </button>
 
           {userMenuOpen && (
-            <div className="absolute right-0 top-10 z-50 w-72 rounded-xl border border-slate-800 bg-slate-900 shadow-2xl">
-              {/* Profile Card Header */}
-              <div className="border-b border-slate-800 px-4 py-3 bg-slate-950/60 rounded-t-xl">
+            <div className="absolute right-0 top-11 z-50 w-72 rounded-[12px] border border-[var(--card-border)] bg-[#0D1118] shadow-2xl overflow-hidden">
+              <div className="border-b border-[var(--card-border)] px-4 py-3 bg-[#121923]">
                 <div className="flex items-center gap-3">
-                  <div className="h-9 w-9 rounded-full bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center text-xs font-bold text-white">
-                    {user?.avatar || 'RI'}
+                  <div className="h-9 w-9 rounded-[9px] bg-[#38D9A9]/15 border border-[#38D9A9]/30 flex items-center justify-center text-xs font-semibold text-[#38D9A9] font-mono">
+                    {user?.avatar || 'OP'}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-bold text-white truncate">{user?.full_name || 'Reyazul Islam'}</p>
-                    <p className="text-[10px] text-slate-400 truncate">{user?.email || 'reyazul.islam@nexusops.demo'}</p>
-                    <span className="inline-block mt-0.5 rounded bg-indigo-500/20 px-1.5 py-0.2 text-[9px] font-semibold text-indigo-300">
+                    <p className="text-xs font-semibold text-[var(--foreground)] truncate">
+                      {user?.full_name || 'Operator'}
+                    </p>
+                    <p className="text-[10px] text-[var(--foreground-muted)] truncate">
+                      {user?.email || 'operator@nexusguard.local'}
+                    </p>
+                    <span className="inline-block mt-1 rounded-[5px] bg-[#45BFE8]/12 border border-[#45BFE8]/25 px-1.5 py-0.5 text-[9px] font-mono font-semibold text-[#45BFE8]">
                       {user?.role_display_name || user?.role || 'Administrator'}
                     </span>
                   </div>
                 </div>
               </div>
 
-              {/* Operator Switcher toggle button */}
-              <div className="px-3 pt-2">
+              <div className="px-3 pt-2.5">
                 <button
+                  type="button"
                   onClick={() => setOperatorSwitchOpen((x) => !x)}
-                  className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-xs font-medium text-indigo-300 hover:bg-indigo-500/20 transition-all"
+                  className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-[9px] bg-[#121923] border border-[var(--card-border)] text-xs font-medium text-[var(--foreground)] hover:border-[#38D9A9]/40 transition-colors cursor-pointer"
                 >
                   <span className="flex items-center gap-2">
-                    <SlidersHorizontal className="h-3.5 w-3.5 text-indigo-400" />
+                    <SlidersHorizontal className="h-3.5 w-3.5 text-[#38D9A9]" />
                     {lang === 'bn' ? 'অপারেটর পরিবর্তন করুন' : 'Switch Active Operator'}
                   </span>
-                  <ChevronRight className={clsx('h-3.5 w-3.5 transition-transform', operatorSwitchOpen && 'rotate-90')} />
+                  <ChevronRight
+                    className={clsx('h-3.5 w-3.5 transition-transform', operatorSwitchOpen && 'rotate-90')}
+                  />
                 </button>
               </div>
 
-              {/* Submenu: Operator Choices */}
               {operatorSwitchOpen && (
-                <div className="p-2 space-y-1 bg-slate-950/80 mx-2 mt-1 rounded-lg border border-slate-800">
+                <div className="p-2 space-y-1 bg-[#080B10] mx-3 mt-1.5 rounded-[9px] border border-[var(--card-border)]">
                   {Object.entries(PRESET_USERS).map(([key, u]) => (
                     <button
                       key={key}
-                      onClick={() => handleOperatorSwitch(key as any)}
+                      type="button"
+                      onClick={() => handleOperatorSwitch(key as OperatorPreset)}
                       className={clsx(
-                        'w-full flex items-center justify-between px-2.5 py-1.5 rounded text-left text-xs transition-colors',
+                        'w-full flex items-center justify-between px-2.5 py-1.5 rounded-[7px] text-left text-xs transition-colors cursor-pointer',
                         user?.email === u.email
-                          ? 'bg-indigo-600/30 text-white font-semibold'
-                          : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
+                          ? 'bg-[#38D9A9]/15 text-[#38D9A9] font-semibold'
+                          : 'text-[var(--foreground-muted)] hover:bg-white/[0.04] hover:text-[var(--foreground)]'
                       )}
                     >
                       <div className="min-w-0">
                         <p className="truncate text-xs font-medium">{u.full_name}</p>
-                        <p className="truncate text-[10px] text-slate-500">{u.role_display_name}</p>
+                        <p className="truncate text-[10px] opacity-75">{u.role_display_name}</p>
                       </div>
                       {user?.email === u.email && (
-                        <Check className="h-3.5 w-3.5 text-indigo-400 shrink-0" />
+                        <Check className="h-3.5 w-3.5 text-[#38D9A9] shrink-0" />
                       )}
                     </button>
                   ))}
                 </div>
               )}
 
-              {/* Navigation Items */}
-              <ul className="p-1 mt-1">
+              <ul className="p-1.5 mt-1">
                 {[
                   { icon: User, label: lang === 'bn' ? 'অপারেটর প্রোফাইল' : 'Operator Profile', href: '/profile' },
-                  { icon: Settings, label: lang === 'bn' ? 'ওয়ার্কস্পেস সেটিংস' : 'Workspace Settings', href: '/settings' },
-                  { icon: HelpCircle, label: lang === 'bn' ? 'পিচ ডেক ও নির্দেশিকা' : 'Pitch Deck & Documentation', href: '/docs' },
+                  { icon: Settings, label: lang === 'bn' ? 'সিস্টেম সেটিংস' : 'System Settings', href: '/settings' },
+                  { icon: HelpCircle, label: lang === 'bn' ? 'ডকুমেন্টেশন' : 'Documentation', href: '/docs' },
                 ].map((item) => (
                   <li key={item.label}>
                     <Link
                       href={item.href}
                       onClick={() => setUserMenuOpen(false)}
-                      className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
+                      className="flex items-center gap-2.5 rounded-[8px] px-3 py-2 text-xs font-medium text-[var(--foreground-muted)] hover:bg-white/[0.04] hover:text-[var(--foreground)] transition-colors"
                     >
-                      <item.icon className="h-4 w-4 text-slate-500" />
+                      <item.icon className="h-3.5 w-3.5" />
                       {item.label}
                     </Link>
                   </li>
                 ))}
-                <li className="mt-1 border-t border-slate-800 pt-1">
+                <li className="mt-1 border-t border-[var(--card-border)] pt-1">
                   <button
+                    type="button"
                     onClick={handleLogout}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-red-400 hover:bg-red-500/10 transition-colors"
+                    className="flex w-full items-center gap-2.5 rounded-[8px] px-3 py-2 text-xs font-medium text-[#F47067] hover:bg-[#E5534B]/10 transition-colors cursor-pointer"
                   >
-                    <LogOut className="h-4 w-4 text-red-400" />
-                    {lang === 'bn' ? 'লগআউট করুন' : 'Sign out'}
+                    <LogOut className="h-3.5 w-3.5" />
+                    {lang === 'bn' ? 'সাইন আউট' : 'Sign out'}
                   </button>
                 </li>
               </ul>

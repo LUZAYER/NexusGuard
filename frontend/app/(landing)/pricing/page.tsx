@@ -9,27 +9,20 @@ import { Check, X, ChevronDown, ChevronUp } from 'lucide-react'
 // export const metadata: Metadata = { ... }
 
 const comparisonRows = [
-  { feature: 'Events per month', starter: '1M', pro: '10M', enterprise: 'Unlimited' },
-  { feature: 'Data retention', starter: '7 days', pro: '90 days', enterprise: 'Unlimited' },
-  { feature: 'Session replay', starter: '100/mo', pro: 'Unlimited', enterprise: 'Unlimited' },
-  { feature: 'Distributed tracing', starter: 'Basic', pro: 'Full', enterprise: 'Full + custom' },
-  { feature: 'Cost analytics', starter: false, pro: true, enterprise: true },
-  { feature: 'Prompt versioning', starter: false, pro: true, enterprise: true },
-  { feature: 'Eval suites', starter: '3 suites', pro: 'Unlimited', enterprise: 'Unlimited + custom' },
-  { feature: 'Circuit breakers', starter: false, pro: true, enterprise: true },
-  { feature: 'Agent registry', starter: '5 agents', pro: '100 agents', enterprise: 'Unlimited' },
-  { feature: 'Real-time alerts', starter: '5', pro: 'Unlimited', enterprise: 'Unlimited' },
-  { feature: 'Governance & RBAC', starter: false, pro: 'Basic', enterprise: 'Advanced' },
-  { feature: 'SSO / SAML', starter: false, pro: false, enterprise: true },
-  { feature: 'Audit logs', starter: false, pro: '30 days', enterprise: 'Unlimited' },
-  { feature: 'API rate limit', starter: '1k req/min', pro: '10k req/min', enterprise: 'Unlimited' },
-  { feature: 'Webhooks', starter: '1', pro: '20', enterprise: 'Unlimited' },
-  { feature: 'Team seats', starter: '1', pro: '10', enterprise: 'Unlimited' },
-  { feature: 'Support', starter: 'Community', pro: 'Priority email', enterprise: 'Dedicated CSM' },
-  { feature: 'SLA', starter: false, pro: '99.9%', enterprise: 'Custom' },
-  { feature: 'On-prem / VPC', starter: false, pro: false, enterprise: true },
-  { feature: 'SOC2 Type II report', starter: false, pro: false, enterprise: true },
-  { feature: 'Custom integrations', starter: false, pro: false, enterprise: true },
+  { feature: 'Transactions per month', starter: '50,000', pro: '500,000', enterprise: 'Unlimited (15k+ TPS)' },
+  { feature: 'Dual ML Scoring (<25ms)', starter: true, pro: true, enterprise: true },
+  { feature: 'Customer 360° & Risk Timeline', starter: 'Basic', pro: 'Full CRM', enterprise: 'Full + Multi-Entity' },
+  { feature: 'Sanctions, PEP & Adverse Media', starter: false, pro: true, enterprise: true },
+  { feature: 'NetworkX Multi-Hop Mule Graph', starter: '2-hop', pro: '4-hop cycle detection', enterprise: 'Custom GNN cluster' },
+  { feature: 'WalletGuard Biometric ATO', starter: true, pro: true, enterprise: true },
+  { feature: 'Maker-Checker 4-Eyes Case Approvals', starter: false, pro: true, enterprise: true },
+  { feature: 'Autonomous LangGraph SAR Generation', starter: false, pro: true, enterprise: true },
+  { feature: 'BFIU Regulatory Compliance Calendar', starter: false, pro: true, enterprise: true },
+  { feature: 'Tamper-Evident SHA-256 Audit Ledger', starter: '30 days', pro: '1 Year Retention', enterprise: 'Permanent Sovereign' },
+  { feature: 'Data residency & Air-Gapped On-Prem', starter: false, pro: false, enterprise: true },
+  { feature: 'Core Banking Connectors (Finacle/Temenos)', starter: false, pro: 'Standard Webhooks', enterprise: 'Native Connectors' },
+  { feature: 'SLA Guarantee', starter: '99.5%', pro: '99.95%', enterprise: '99.99% Enterprise' },
+  { feature: 'Dedicated Financial Crime Pod', starter: false, pro: 'Priority Email', enterprise: '24/7 Dedicated' },
 ]
 
 const faqs = [
@@ -151,13 +144,13 @@ export default function PricingPage() {
                     Feature
                   </th>
                   <th className="px-6 py-4 text-center text-sm font-semibold text-white">
-                    Starter
+                    FinTech Pilot ($499)
                   </th>
                   <th className="px-6 py-4 text-center text-sm font-semibold text-indigo-400">
-                    Pro
+                    Enterprise Core ($4,500)
                   </th>
                   <th className="px-6 py-4 text-center text-sm font-semibold text-white">
-                    Enterprise
+                    Tier-1 Bank (Custom)
                   </th>
                 </tr>
               </thead>

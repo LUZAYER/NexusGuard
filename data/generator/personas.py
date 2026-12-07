@@ -74,7 +74,7 @@ PERSONAS: dict[str, Persona] = {
     ),
 }
 
-# Customers that own merchant / agent wallets (they are part of the 20,000 customers).
+# Customers that own merchant / agent wallets (they are part of the 2,050,000+ customers).
 MERCHANT_PERSONA = Persona(
     "merchant", 0.0, 0.06, 5000, 0.9, [(14, 3.0, 1.0)],
     {"wallet_transfer": 0.6, "cash_out": 0.3, "bill_payment": 0.1}, (4, 10), 0.05, 0.3,

@@ -21,36 +21,36 @@ export const RiskScoreBar: React.FC<RiskScoreBarProps> = ({
   const getBarColor = (lvl: string) => {
     switch (lvl) {
       case "critical":
-        return "bg-red-600";
+        return "bg-[#E5534B]";
       case "high":
-        return "bg-orange-500";
+        return "bg-[#E3B341]";
       case "moderate":
-        return "bg-amber-500";
+        return "bg-[#45BFE8]";
       case "low":
       default:
-        return "bg-emerald-500";
+        return "bg-[#38D9A9]";
     }
   };
 
   const heights = {
     sm: "h-1.5",
-    md: "h-2.5",
-    lg: "h-3.5",
+    md: "h-2",
+    lg: "h-3",
   };
 
   return (
     <div className={cn("w-full flex flex-col gap-1", className)}>
       {showLabels && (
         <div className="flex justify-between items-center text-xs">
-          <span className="font-semibold text-slate-700 uppercase tracking-wider">
+          <span className="font-semibold text-[var(--foreground-muted)] uppercase tracking-wider text-[11px]">
             Risk Score
           </span>
-          <span className="font-mono font-bold text-slate-900">
-            {clamped.toFixed(1)} <span className="text-slate-400 font-normal">/ 100</span>
+          <span className="font-mono font-semibold text-[var(--foreground)] tabular-nums">
+            {clamped.toFixed(1)} <span className="text-[var(--foreground-muted)] font-normal">/ 100</span>
           </span>
         </div>
       )}
-      <div className={cn("w-full bg-slate-200 rounded-full overflow-hidden flex", heights[size])}>
+      <div className={cn("w-full bg-[var(--background-secondary)] border border-[var(--card-border)] rounded-full overflow-hidden flex", heights[size])}>
         <div
           className={cn("transition-all duration-500 rounded-full", getBarColor(level))}
           style={{ width: `${clamped}%` }}

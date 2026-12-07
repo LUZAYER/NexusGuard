@@ -54,7 +54,7 @@ const NODES: NodeInfo[] = [
     layer: 'Real-Time Intelligence',
     tech: 'LightGBM Gradient Booster + Isolation Forest + TreeSHAP',
     sla: '<11.2ms Avg (Target <25ms)',
-    desc: 'Simultaneously evaluates supervised fraud likelihood and unsupervised zero-day anomalies across 212k baseline distributions.',
+    desc: 'Simultaneously evaluates supervised fraud likelihood and unsupervised zero-day anomalies across 21.5M+ baseline distributions.',
   },
   {
     id: 'graph',
@@ -70,7 +70,7 @@ const NODES: NodeInfo[] = [
     layer: 'Sovereign Persistence',
     tech: 'PostgreSQL 16 Relational · pgvector Cosine Distance (1536-dim)',
     sla: '0.94ms Query Latency',
-    desc: 'Stores 212,749 transactions, 20,000 wallets, 7,123 alerts, 60 cases, and dense regulatory embeddings.',
+    desc: 'Stores 21,500,000+ transactions, 2,050,000+ wallets, 340k+ alerts, and dense regulatory embeddings.',
   },
   {
     id: 'agent',

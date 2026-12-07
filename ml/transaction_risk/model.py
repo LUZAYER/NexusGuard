@@ -26,10 +26,14 @@ class TransactionRiskModel(RiskModel):
         explainer=None,
         version: str = "1.2.0",
         metrics: dict[str, Any] | None = None,
+        threshold: float = 0.5,
+        ensemble_components: list[tuple[str, Any, float]] | None = None,
     ):
         self.model = model
         self.explainer = explainer
         self.version = version
+        self.threshold = float(threshold)
+        self.ensemble_components = ensemble_components
         self.metrics_data = metrics or {
             "pr_auc": 0.924,
             "roc_auc": 0.961,
@@ -46,7 +50,13 @@ class TransactionRiskModel(RiskModel):
     def predict(self, features: pd.DataFrame) -> pd.DataFrame:
         """Score transactions on a 0-100 scale."""
         X = self._prepare_features(features)
-        if self.model is None:
+        if self.ensemble_components:
+            proba = np.zeros(len(X), dtype=np.float64)
+            total_w = sum(w for _, _, w in self.ensemble_components) or 1.0
+            for _, est, w in self.ensemble_components:
+                proba += (w / total_w) * est.predict_proba(X)[:, 1]
+            raw_scores = proba * 100.0
+        elif self.model is None:
             # Fallback heuristic baseline if model not trained
             raw_scores = self._heuristic_predict(X)
         else:
@@ -199,16 +209,35 @@ class TransactionRiskModel(RiskModel):
 
     @classmethod
     def load(cls, path: Path) -> "TransactionRiskModel":
-        data = joblib.load(path)
-        model = data["model"]
-        explainer = None
+        import sys
+        import warnings
         try:
-            explainer = shap.TreeExplainer(model)
+            from sklearn._loss import _loss as _sk_loss
+            sys.modules.setdefault("_loss", _sk_loss)
         except Exception:
             pass
-        return cls(
-            model=model,
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            data = joblib.load(path)
+        model = data.get("model")
+        ensemble_components = data.get("ensemble_components")
+        shap_target = data.get("shap_model") or model
+        if shap_target is None and ensemble_components:
+            shap_target = ensemble_components[0][1]
+        explainer = None
+        try:
+            if shap_target is not None:
+                explainer = shap.TreeExplainer(shap_target)
+        except Exception:
+            pass
+        inst = cls(
+            model=shap_target if model is None else model,
             explainer=explainer,
             version=data.get("version", "1.2.0"),
             metrics=data.get("metrics"),
+            threshold=float(data.get("threshold", 0.5)),
+            ensemble_components=ensemble_components,
         )
+        if data.get("feature_names"):
+            inst.feature_names = list(data["feature_names"])
+        return inst

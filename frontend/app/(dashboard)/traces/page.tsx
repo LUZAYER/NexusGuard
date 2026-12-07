@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Search, Filter, ChevronRight, X, Clock, Layers, AlertCircle, CheckCircle, Activity } from 'lucide-react';
 import { mockTraces } from '@/lib/mock-data';
+import { AgentOpsNav } from '@/components/layout/AgentOpsNav';
 
 const statusColors: Record<string, string> = {
   ok: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
@@ -52,17 +53,18 @@ export default function TracesPage() {
   });
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
+    <div className="space-y-5 max-w-7xl mx-auto pb-10">
+      <AgentOpsNav />
+      <div className="space-y-5">
         {/* Header */}
-        <div className="flex items-center justify-between">
+        <div className="surface-card rounded-[14px] p-5 flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-white">Distributed Traces</h1>
-            <p className="text-slate-400 mt-1">OpenTelemetry-compatible trace explorer</p>
+            <h1 className="text-xl font-semibold text-[var(--foreground)]">Distributed Traces</h1>
+            <p className="text-xs text-[var(--foreground-muted)] mt-1">OpenTelemetry-compatible trace &amp; flamegraph explorer</p>
           </div>
           <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1 text-sm text-slate-400 bg-slate-800 px-3 py-1.5 rounded-lg">
-              <Activity className="w-4 h-4 text-emerald-400" />
+            <div className="flex items-center gap-1.5 text-xs font-mono text-[#789DBB] bg-[#789DBB]/10 border border-[#789DBB]/25 px-3 py-1.5 rounded-[9px]">
+              <Activity className="w-3.5 h-3.5" />
               <span>Live</span>
             </div>
           </div>

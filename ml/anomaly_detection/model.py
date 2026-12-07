@@ -217,7 +217,10 @@ class BehaviorAnomalyModel(RiskModel):
 
     @classmethod
     def load(cls, path: Path) -> "BehaviorAnomalyModel":
-        data = joblib.load(path)
+        import warnings
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            data = joblib.load(path)
         return cls(
             model=data.get("model"),
             version=data.get("version", "1.1.0"),

@@ -66,6 +66,7 @@ interface NetworkGraphProps {
   indicators?: string[];
   muleClusterDetected?: boolean;
   highlightMuleRing?: boolean;
+  hideInspector?: boolean;
   className?: string;
 }
 
@@ -80,6 +81,7 @@ export const NetworkGraph: React.FC<NetworkGraphProps> = ({
   indicators = [],
   muleClusterDetected = true,
   highlightMuleRing = true,
+  hideInspector = false,
   className,
 }) => {
   const { isDark } = useTheme();
@@ -381,18 +383,18 @@ export const NetworkGraph: React.FC<NetworkGraphProps> = ({
   };
 
   const getNodeColor = (type: string, risk: number) => {
-    if (risk >= 80) return "#ef4444"; // Crimson Red
+    if (risk >= 80) return "#C65357";
     switch (type) {
       case "customer":
-        return "#3b82f6"; // Blue
+        return "#9DA8B5";
       case "wallet":
-        return "#10b981"; // Emerald
+        return "#789DBB";
       case "device":
-        return "#8b5cf6"; // Violet
+        return "#A17C52";
       case "merchant":
-        return "#f59e0b"; // Amber
+        return "#9DA8B5";
       default:
-        return "#64748b";
+        return "#8B97A8";
     }
   };
 
@@ -547,14 +549,14 @@ export const NetworkGraph: React.FC<NetworkGraphProps> = ({
       {/* ── Main Canvas Area ── */}
       <div className="flex-1 flex overflow-hidden relative">
         <div className="flex-1 relative overflow-hidden select-none cursor-grab active:cursor-grabbing bg-[var(--card-bg)]">
-          {/* Subtle Grid Backdrop */}
+          {/* Subtle Forensic Grid Backdrop */}
           <div
-            className="absolute inset-0 opacity-[0.035] pointer-events-none"
+            className="absolute inset-0 opacity-[0.05] pointer-events-none"
             style={{
               backgroundImage: isDark
-                ? "radial-gradient(#ef4444 1.5px, transparent 1.5px)"
-                : "radial-gradient(#dc2626 1.5px, transparent 1.5px)",
-              backgroundSize: "28px 28px",
+                ? "radial-gradient(#9DA8B5 1px, transparent 1px)"
+                : "radial-gradient(#64748b 1px, transparent 1px)",
+              backgroundSize: "24px 24px",
             }}
           />
 
@@ -717,21 +719,18 @@ export const NetworkGraph: React.FC<NetworkGraphProps> = ({
                   onMouseDown={() => handleMouseDown(node.id)}
                   className="cursor-pointer group"
                 >
-                  {/* Mule Ring Pulse Animation */}
+                  {/* High-risk subtle outer indicator ring */}
                   {showMulePulse && isHighRisk && (
-                    <circle r="32" fill="none" stroke="#ef4444" strokeWidth="1.5" opacity="0.6">
-                      <animate attributeName="r" values="22;38;22" dur="2s" repeatCount="indefinite" />
-                      <animate attributeName="opacity" values="0.7;0;0.7" dur="2s" repeatCount="indefinite" />
-                    </circle>
+                    <circle r="25" fill="none" stroke="#C65357" strokeWidth="1" strokeDasharray="3,3" opacity="0.55" />
                   )}
 
-                  {/* Selection Glow Indicator */}
+                  {/* Selection Indicator */}
                   {isSelected && (
                     <circle
-                      r="26"
+                      r="27"
                       fill="none"
-                      stroke="var(--accent-primary, #6366f1)"
-                      strokeWidth="2.5"
+                      stroke="#789DBB"
+                      strokeWidth="2"
                       strokeDasharray="4,2"
                     />
                   )}
@@ -739,10 +738,9 @@ export const NetworkGraph: React.FC<NetworkGraphProps> = ({
                   {/* Main Node Circle */}
                   <circle
                     r="19"
-                    fill={isDark ? "#0f172a" : "#ffffff"}
+                    fill={isDark ? "#0B0E14" : "#ffffff"}
                     stroke={color}
-                    strokeWidth={isSelected ? 3.5 : isHighRisk ? 3 : 2}
-                    filter={isHighRisk ? "url(#mule-glow)" : "none"}
+                    strokeWidth={isSelected ? 3 : isHighRisk ? 2.5 : 1.75}
                   />
 
                   {/* Centered Node Icon Representation */}
@@ -826,7 +824,7 @@ export const NetworkGraph: React.FC<NetworkGraphProps> = ({
         </div>
 
         {/* ── Right Inspection Side-Drawer ── */}
-        {selectedNode && (
+        {!hideInspector && selectedNode && (
           <div
             className={`w-72 sm:w-84 border-l p-4 flex flex-col justify-between overflow-y-auto shrink-0 transition-colors ${
               isDark ? "bg-slate-900/90 border-[var(--card-border)]" : "bg-slate-50/95 border-[var(--card-border)]"

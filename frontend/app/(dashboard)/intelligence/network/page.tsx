@@ -172,68 +172,95 @@ function NetworkGraphContent() {
     }
   };
 
-  const skeletonLoading = useSkeletonDelay(1000, selectedTarget);
+  const skeletonLoading = useSkeletonDelay(350, selectedTarget);
 
   if (skeletonLoading) {
     return <NetworkGraphSkeleton />;
   }
 
+  const activeNodes = graphData.nodes.length > 0 ? graphData.nodes : DEFAULT_NODES;
+  const activeEdges = graphData.edges.length > 0 ? graphData.edges : DEFAULT_EDGES;
+  const focusedNode = activeNodes.find((n) => n.code === selectedTarget || n.id === selectedTarget) || activeNodes[0];
+  const connectedEdges = activeEdges.filter(
+    (e) => e.source === selectedTarget || e.target === selectedTarget
+  );
+
   return (
-    <div className="space-y-6 max-w-7xl mx-auto h-full flex flex-col transition-colors">
+    <div className="space-y-5 max-w-[1600px] mx-auto h-full flex flex-col transition-colors pb-8">
       {/* Top Banner Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[var(--card-border)] pb-5">
+      <div className="surface-card rounded-[14px] p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="rounded-md border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-rose-400">
+          <div className="flex items-center gap-2 mb-1.5">
+            <span className="rounded-[6px] border border-[#45BFE8]/30 bg-[#45BFE8]/10 px-2 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-[#45BFE8]">
               NetworkX Graph Forensics
             </span>
-            <span className="text-[10px] text-emerald-400 font-semibold flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              Topological Engine Active
+            <span className="text-[11px] font-mono text-[#38D9A9] flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#38D9A9]" />
+              {activeNodes.length} Nodes · {activeEdges.length} Edges ({depth}-Hop)
             </span>
           </div>
-          <h1 className="text-xl md:text-2xl font-bold text-[var(--foreground)] tracking-tight flex items-center gap-2.5">
-            <GitBranch className="w-6 h-6 text-rose-500" />
-            Financial Relationship & Money Mule Network Forensics
+          <h1 className="text-xl md:text-2xl font-semibold text-[var(--foreground)] tracking-tight flex items-center gap-2.5">
+            <GitBranch className="w-5 h-5 text-[#38D9A9]" />
+            Graph Forensics &amp; Transaction Pathways
           </h1>
           <p className="text-xs text-[var(--foreground-muted)] max-w-3xl mt-1">
-            Uncover multi-hop money mule syndicates, rapid fund split-layering, and circular wash transactions (A → B → C → A) across Mobile Financial Services.
+            Interactive multi-hop wallet topology, split-layering funnels, and circular wash ring exploration across MFS &amp; banking entities.
           </p>
         </div>
 
-        {/* Quick Search Input */}
-        <div className="relative w-full md:w-80" ref={dropdownRef}>
-          <form onSubmit={handleSearchSubmit}>
-            <Search className="w-4 h-4 absolute left-3 top-3 text-[var(--foreground-muted)]" />
-            <input
-              type="text"
-              placeholder="Search wallet, customer, device..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full obsidian-card border border-[var(--card-border)] text-[var(--foreground)] rounded-xl pl-9 pr-4 py-2.5 text-xs outline-none focus:border-[var(--accent-primary)] transition-colors"
-            />
-          </form>
+        {/* Multi-Hop Controls + Entity Search */}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex items-center gap-1 rounded-[10px] border border-[var(--card-border)] bg-[#0D1118] p-1">
+            {[1, 2, 3].map((d) => (
+              <button
+                key={d}
+                type="button"
+                onClick={() => setDepth(d)}
+                className={`px-2.5 py-1.5 rounded-[7px] text-xs font-mono font-semibold transition-colors cursor-pointer ${
+                  depth === d
+                    ? "bg-[#38D9A9] text-[#07130F]"
+                    : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
+                }`}
+              >
+                {d} Hop{d > 1 ? "s" : ""}
+              </button>
+            ))}
+          </div>
 
-          {showDropdown && searchResults.length > 0 && (
-            <div className="absolute top-full left-0 right-0 mt-1.5 rounded-xl border border-[var(--card-border)] obsidian-card shadow-2xl p-2 z-50 space-y-1">
-              {searchResults.map((res: any) => {
-                const entityCode = res.code || res.id;
-                return (
-                  <button
-                    key={entityCode}
-                    onClick={() => handleSelectTarget(entityCode)}
-                    className="w-full flex items-center justify-between p-2 rounded-lg hover:bg-rose-500/10 text-left text-xs transition-colors cursor-pointer"
-                  >
-                    <div>
-                      <span className="font-bold text-[var(--foreground)] block">{entityCode}</span>
-                      <span className="text-[10px] text-[var(--foreground-muted)]">{res.label}</span>
-                    </div>
-                    <RiskBadge score={res.risk || res.risk_score || 85} />
-                  </button>
-                );
-              })}
-            </div>
-          )}
+          <div className="relative w-full sm:w-72" ref={dropdownRef}>
+            <form onSubmit={handleSearchSubmit}>
+              <Search className="w-4 h-4 absolute left-3 top-3 text-[var(--foreground-muted)]" />
+              <input
+                type="text"
+                placeholder="Search wallet, customer, device..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full bg-[#0D1118] border border-[var(--card-border)] text-[var(--foreground)] rounded-[10px] pl-9 pr-4 py-2.5 text-xs outline-none focus:border-[#38D9A9] transition-colors"
+              />
+            </form>
+
+            {showDropdown && searchResults.length > 0 && (
+              <div className="absolute top-full left-0 right-0 mt-1.5 rounded-[12px] border border-[var(--card-border)] bg-[#0D1118] shadow-2xl p-2 z-50 space-y-1">
+                {searchResults.map((res: any) => {
+                  const entityCode = res.code || res.id;
+                  return (
+                    <button
+                      key={entityCode}
+                      type="button"
+                      onClick={() => handleSelectTarget(entityCode)}
+                      className="w-full flex items-center justify-between p-2 rounded-[8px] hover:bg-[#38D9A9]/10 text-left text-xs transition-colors cursor-pointer"
+                    >
+                      <div>
+                        <span className="font-semibold font-mono text-[var(--foreground)] block">{entityCode}</span>
+                        <span className="text-[10px] text-[var(--foreground-muted)]">{res.label}</span>
+                      </div>
+                      <RiskBadge score={res.risk || res.risk_score || 85} />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -244,36 +271,104 @@ function NetworkGraphContent() {
           return (
             <button
               key={scen.code}
+              type="button"
               onClick={() => handleSelectTarget(scen.code)}
-              className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
+              className={`p-3.5 rounded-[12px] border text-left transition-colors cursor-pointer ${
                 isSelected
-                  ? "border-rose-500 bg-rose-500/15 shadow-md shadow-rose-950/20 ring-1 ring-rose-500/30"
-                  : "obsidian-card border-[var(--card-border)] hover:border-[var(--card-border-hover)]"
+                  ? "border-[#38D9A9]/50 bg-[#38D9A9]/10"
+                  : "surface-card hover:border-[var(--card-border-hover)]"
               }`}
             >
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-rose-500/10 text-rose-400 border border-rose-500/20 font-bold">
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-[6px] bg-[#E5534B]/12 text-[#F47067] border border-[#E5534B]/25 font-semibold">
                   {scen.type}
                 </span>
-                <span className="text-xs font-bold text-rose-400">{scen.risk} Risk</span>
+                <span className="text-xs font-mono font-semibold text-[#E3B341] tabular-nums">
+                  {scen.risk} Risk
+                </span>
               </div>
-              <h4 className="text-xs font-bold text-[var(--foreground)] truncate">{scen.label}</h4>
+              <h4 className="text-xs font-semibold text-[var(--foreground)] truncate">{scen.label}</h4>
               <p className="text-[11px] text-[var(--foreground-muted)] mt-0.5">{scen.desc}</p>
             </button>
           );
         })}
       </div>
 
-      {/* Interactive Network Graph Component */}
-      <div className="flex-1">
-        <NetworkGraph
-          initialNodes={graphData.nodes}
-          initialEdges={graphData.edges}
-          centerEntity={selectedTarget}
-          indicators={graphData.indicators}
-          muleClusterDetected={graphData.muleClusterDetected}
-          onSelectEntity={(code) => setSelectedTarget(code)}
-        />
+      {/* Main Graph + Entity & Edge Analysis Split */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 flex-1 items-start">
+        <div className="xl:col-span-9">
+          <NetworkGraph
+            initialNodes={activeNodes}
+            initialEdges={activeEdges}
+            centerEntity={selectedTarget}
+            indicators={graphData.indicators}
+            muleClusterDetected={graphData.muleClusterDetected}
+            onSelectEntity={(code) => handleSelectTarget(code)}
+          />
+        </div>
+
+        {/* Entity Selection & Edge Pathway Analysis Panel */}
+        <div className="xl:col-span-3 space-y-4">
+          <div className="surface-card rounded-[14px] p-4 space-y-3">
+            <div className="flex items-center justify-between border-b border-[var(--card-border)] pb-2.5">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--foreground)]">
+                Entity Inspector
+              </span>
+              {focusedNode && <RiskBadge score={focusedNode.risk_score} />}
+            </div>
+
+            {focusedNode && (
+              <div className="space-y-2 text-xs">
+                <div className="p-3 rounded-[10px] bg-[#0D1118] border border-[var(--card-border)]">
+                  <div className="font-mono font-semibold text-[#38D9A9] text-sm">{focusedNode.code}</div>
+                  <div className="text-[var(--foreground)] font-medium mt-0.5">{focusedNode.label}</div>
+                  <div className="text-[10px] font-mono text-[var(--foreground-muted)] uppercase mt-1">
+                    Node Type: {focusedNode.type} {focusedNode.group ? `· Role: ${focusedNode.group}` : ""}
+                  </div>
+                </div>
+
+                <Link
+                  href={`/investigations?txn=TXN-982173`}
+                  className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-[9px] bg-[#38D9A9] text-[#07130F] text-xs font-semibold hover:opacity-90 transition-opacity"
+                >
+                  Pivot to AI Investigation Workspace
+                </Link>
+              </div>
+            )}
+          </div>
+
+          <div className="surface-card rounded-[14px] p-4 space-y-3">
+            <div className="flex items-center justify-between border-b border-[var(--card-border)] pb-2.5">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--foreground)]">
+                Edge &amp; Pathway Analysis
+              </span>
+              <span className="text-[10px] font-mono text-[#45BFE8]">
+                {connectedEdges.length} Direct
+              </span>
+            </div>
+
+            <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+              {(connectedEdges.length > 0 ? connectedEdges : activeEdges.slice(0, 6)).map((edge, idx) => (
+                <div
+                  key={`${edge.source}-${edge.target}-${idx}`}
+                  className="p-2.5 rounded-[9px] bg-[#0D1118] border border-[var(--card-border)] text-[11px] space-y-1"
+                >
+                  <div className="flex items-center justify-between font-mono">
+                    <span className="text-[#45BFE8] truncate">{edge.source}</span>
+                    <ArrowRight className="w-3 h-3 text-[var(--foreground-muted)] shrink-0 mx-1" />
+                    <span className="text-[#38D9A9] truncate">{edge.target}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-[10px] font-mono text-[var(--foreground-muted)]">
+                    <span className="uppercase">{edge.type}</span>
+                    <span className="text-[var(--foreground)] font-semibold tabular-nums">
+                      {edge.amount ? formatBDT(edge.amount) : edge.label || `wt ${edge.weight}`}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

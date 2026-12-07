@@ -6,31 +6,31 @@ const FOOTER_COLUMNS = [
   {
     title: 'Platform',
     links: [
-      { label: 'SOC Command Center', href: '/dashboard' },
-      { label: 'Transaction Surveillance', href: '/monitoring/transactions' },
-      { label: 'Graph Forensics', href: '/intelligence/network' },
-      { label: 'WalletGuard (ATO)', href: '/monitoring/walletguard' },
-      { label: 'Autonomous AI Cases', href: '/investigations/cases' },
+      { label: 'FCMS Command Center', href: '/dashboard' },
+      { label: 'Unified Crime Intelligence', href: '/intelligence/unified' },
+      { label: 'Customer 360° CRM', href: '/intelligence/customers' },
+      { label: 'Sanctions & PEP Screening', href: '/compliance/sanctions' },
+      { label: 'Cases & Maker-Checker', href: '/investigations/cases' },
     ],
   },
   {
     title: 'Architecture',
     links: [
       { label: 'Sub-25ms Dual ML', href: '/models' },
-      { label: 'Shadow Backtesting', href: '/governance' },
-      { label: 'AgentOps Observability', href: '/agentops/traces' },
-      { label: 'FATF & BFIU Standards', href: '/docs' },
-      { label: 'Model Context Protocol', href: '/docs' },
+      { label: 'Graph Forensics', href: '/intelligence/network' },
+      { label: 'AgentOps Observability', href: '/traces' },
+      { label: 'BFIU & FATF Compliance', href: '/compliance/regulatory-calendar' },
+      { label: 'Model Context Protocol', href: '/integrations' },
     ],
   },
   {
     title: 'Resources',
     links: [
       { label: 'System Documentation', href: '/docs' },
-      { label: 'Architecture Specifications', href: '/docs' },
+      { label: 'Interactive Pitch Deck', href: '/docs#pitch-deck' },
       { label: 'Controlled ATO Demo', href: '/monitoring/transactions/TXN-982173' },
-      { label: 'API Reference', href: 'http://localhost:8000/docs' },
-      { label: 'Health Status', href: 'http://localhost:8000/api/v1/system/health' },
+      { label: 'API Reference', href: '/docs#api-reference' },
+      { label: 'Evaluation Manifest', href: '/evals' },
     ],
   },
   {
@@ -39,8 +39,8 @@ const FOOTER_COLUMNS = [
       { label: 'About Platform', href: '/about' },
       { label: 'Pricing Plans', href: '/pricing' },
       { label: 'Air-Gapped Sovereign Ops', href: '/about' },
-      { label: 'Audit Trail Ledger', href: '/admin/audit' },
-      { label: 'Contact Solutions', href: '/about' },
+      { label: 'Signed Audit Ledger', href: '/admin/audit' },
+      { label: 'Risk Register & Governance', href: '/governance/risk-register' },
     ],
   },
 ];
@@ -68,11 +68,11 @@ export default function Footer() {
               </span>
             </Link>
             <p className="text-xs text-[var(--foreground-muted)] leading-relaxed">
-              Financial crime intelligence operating system. Sub-25ms ML scoring, multi-hop graph forensics, and autonomous AI dossiers across 212,749 transactions.
+              Financial crime intelligence operating system. Sub-25ms ML scoring, multi-hop graph forensics, and autonomous AI dossiers across 21,500,000 transactions &amp; 2,050,000+ wallets.
             </p>
             <div className="flex items-center gap-2 text-xs font-mono text-[var(--foreground-muted)] mt-2">
               <span className="w-2 h-2 rounded-full bg-emerald-400" />
-              <span>SOC Live · v4.0</span>
+              <span>FCMS Live · v4.0</span>
             </div>
           </div>
 

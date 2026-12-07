@@ -6,12 +6,15 @@ from datetime import datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+import pandas as pd
+from pydantic import BaseModel, Field
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from backend.api.deps import get_current_user, record_audit, require_permission
 from backend.database.session import get_db
 from backend.models import Transaction, User
+from backend.services.ml_scoring import get_registry
 from backend.schemas.transactions import (
     BehaviorMetricComparison,
     EvidenceItem,
@@ -49,15 +52,30 @@ def list_transactions(
     }
 
     if search:
-        conditions.append("""(
-            t.code ILIKE :search OR 
-            c.code ILIKE :search OR 
-            c.display_name ILIKE :search OR 
-            w.code ILIKE :search OR 
-            d.code ILIKE :search OR 
-            rw.code ILIKE :search
-        )""")
-        params["search"] = f"%{search}%"
+        s_clean = search.strip()
+        upper_s = s_clean.upper()
+        if upper_s.startswith("TXN-"):
+            conditions.append("t.code LIKE :txn_prefix")
+            params["txn_prefix"] = f"{upper_s}%"
+        elif upper_s.startswith("CUST-"):
+            conditions.append("c.code LIKE :cust_prefix")
+            params["cust_prefix"] = f"{upper_s}%"
+        elif upper_s.startswith("WAL-"):
+            conditions.append("(w.code LIKE :wal_prefix OR rw.code LIKE :wal_prefix)")
+            params["wal_prefix"] = f"{upper_s}%"
+        elif upper_s.startswith("DEV-"):
+            conditions.append("d.code LIKE :dev_prefix")
+            params["dev_prefix"] = f"{upper_s}%"
+        else:
+            conditions.append("""(
+                t.code ILIKE :search OR 
+                c.code ILIKE :search OR 
+                c.display_name ILIKE :search OR 
+                w.code ILIKE :search OR 
+                d.code ILIKE :search OR 
+                rw.code ILIKE :search
+            )""")
+            params["search"] = f"%{s_clean}%"
 
     if risk_level:
         conditions.append("rs.risk_level = :risk_level")
@@ -85,17 +103,23 @@ def list_transactions(
 
     where_clause = " AND ".join(conditions)
 
-    count_sql = f"""
-        SELECT count(*)
-        FROM transactions t
-        LEFT JOIN risk_scores rs ON t.id = rs.transaction_id
-        JOIN customers c ON t.customer_id = c.id
-        JOIN wallets w ON t.wallet_id = w.id
-        JOIN wallets rw ON t.recipient_wallet_id = rw.id
-        JOIN devices d ON t.device_id = d.id
-        WHERE {where_clause}
-    """
-    total = db.scalar(text(count_sql), params) or 0
+    if len(conditions) == 1:
+        est = db.scalar(text("SELECT GREATEST(reltuples::bigint, 0) FROM pg_class WHERE relname = 'transactions' AND relkind = 'r'"))
+        total = int(est) if est and est >= 50_000 else int(db.scalar(text("SELECT count(*) FROM transactions")) or 0)
+    elif risk_level is None and not search and not customer_code:
+        total = db.scalar(text(f"SELECT count(*) FROM transactions t WHERE {where_clause}"), params) or 0
+    else:
+        count_sql = f"""
+            SELECT count(*)
+            FROM transactions t
+            LEFT JOIN risk_scores rs ON t.id = rs.transaction_id
+            JOIN customers c ON t.customer_id = c.id
+            JOIN wallets w ON t.wallet_id = w.id
+            JOIN wallets rw ON t.recipient_wallet_id = rw.id
+            JOIN devices d ON t.device_id = d.id
+            WHERE {where_clause}
+        """
+        total = db.scalar(text(count_sql), params) or 0
 
     sort_map = {
         "occurred_at": "t.occurred_at",
@@ -114,32 +138,71 @@ def list_transactions(
     order_col = sort_map.get(sort_by.lower(), "t.occurred_at")
     order_dir = "ASC" if sort_dir.lower() == "asc" else "DESC"
 
-    query_sql = f"""
-        SELECT 
-            t.id,
-            t.code,
-            t.occurred_at,
-            c.code as cust_code,
-            c.display_name as cust_name,
-            w.code as wallet_code,
-            rw.code as rec_wallet_code,
-            t.amount,
-            t.currency,
-            t.txn_type,
-            rs.overall_risk,
-            COALESCE(rs.risk_level, 'low') as r_level,
-            rs.primary_signal,
-            t.status
-        FROM transactions t
-        LEFT JOIN risk_scores rs ON t.id = rs.transaction_id
-        JOIN customers c ON t.customer_id = c.id
-        JOIN wallets w ON t.wallet_id = w.id
-        JOIN wallets rw ON t.recipient_wallet_id = rw.id
-        JOIN devices d ON t.device_id = d.id
-        WHERE {where_clause}
-        ORDER BY {order_col} {order_dir}, t.occurred_at DESC
-        LIMIT :limit OFFSET :offset
-    """
+    can_fast_paginate = (
+        not search
+        and not risk_level
+        and not customer_code
+        and sort_by.lower() in ("occurred_at", "time", "amount", "code", "status", "txn_type", "type")
+    )
+
+    if can_fast_paginate:
+        query_sql = f"""
+            WITH page_txns AS (
+                SELECT t.*
+                FROM transactions t
+                WHERE {where_clause}
+                ORDER BY {order_col} {order_dir}, t.occurred_at DESC
+                LIMIT :limit OFFSET :offset
+            )
+            SELECT 
+                t.id,
+                t.code,
+                t.occurred_at,
+                c.code as cust_code,
+                c.display_name as cust_name,
+                w.code as wallet_code,
+                rw.code as rec_wallet_code,
+                t.amount,
+                t.currency,
+                t.txn_type,
+                rs.overall_risk,
+                COALESCE(rs.risk_level, 'low') as r_level,
+                rs.primary_signal,
+                t.status
+            FROM page_txns t
+            LEFT JOIN risk_scores rs ON t.id = rs.transaction_id
+            JOIN customers c ON t.customer_id = c.id
+            JOIN wallets w ON t.wallet_id = w.id
+            JOIN wallets rw ON t.recipient_wallet_id = rw.id
+            ORDER BY {order_col} {order_dir}, t.occurred_at DESC
+        """
+    else:
+        query_sql = f"""
+            SELECT 
+                t.id,
+                t.code,
+                t.occurred_at,
+                c.code as cust_code,
+                c.display_name as cust_name,
+                w.code as wallet_code,
+                rw.code as rec_wallet_code,
+                t.amount,
+                t.currency,
+                t.txn_type,
+                rs.overall_risk,
+                COALESCE(rs.risk_level, 'low') as r_level,
+                rs.primary_signal,
+                t.status
+            FROM transactions t
+            LEFT JOIN risk_scores rs ON t.id = rs.transaction_id
+            JOIN customers c ON t.customer_id = c.id
+            JOIN wallets w ON t.wallet_id = w.id
+            JOIN wallets rw ON t.recipient_wallet_id = rw.id
+            JOIN devices d ON t.device_id = d.id
+            WHERE {where_clause}
+            ORDER BY {order_col} {order_dir}, t.occurred_at DESC
+            LIMIT :limit OFFSET :offset
+        """
 
     rows = db.execute(text(query_sql), params).all()
 
@@ -179,8 +242,15 @@ def get_transaction_detail(
     db: Annotated[Session, Depends(get_db)],
 ):
     """Retrieve full transaction investigation details, evidence cards, and behavioral comparison."""
-    # Find by code or UUID
-    txn_row = db.execute(text("""
+    is_uuid = False
+    try:
+        uuid.UUID(identifier)
+        is_uuid = True
+    except ValueError:
+        is_uuid = False
+    where_ident = "t.id = CAST(:ident AS uuid)" if is_uuid else "t.code = :ident"
+
+    txn_row = db.execute(text(f"""
         SELECT 
             t.id, t.code, t.occurred_at, t.amount, t.currency, t.txn_type, t.status,
             c.id as cust_id, c.code as cust_code, c.display_name as cust_name, c.persona as cust_persona,
@@ -197,7 +267,7 @@ def get_transaction_detail(
         JOIN devices d ON t.device_id = d.id
         JOIN locations l ON t.location_id = l.id
         LEFT JOIN risk_scores rs ON t.id = rs.transaction_id
-        WHERE t.code = :ident OR t.id::text = :ident
+        WHERE {where_ident}
     """), {"ident": identifier}).fetchone()
 
     if not txn_row:
@@ -377,3 +447,27 @@ def get_transaction_detail(
         is_demo_scenario=is_demo,
         scenario_type=gt.get("scenario_type") if isinstance(gt, dict) else None,
     )
+
+
+class LiveScoreRequest(BaseModel):
+    features: dict[str, float] = Field(default_factory=dict)
+    amount: float = 0.0
+    device_code: str | None = None
+
+
+@router.post("/score")
+def score_transaction_live(
+    req: LiveScoreRequest,
+    user: Annotated[User, Depends(require_permission("transactions:read"))],
+):
+    """Run real-time 4-engine ML + TreeSHAP inference using the active trained models."""
+    row = dict(req.features)
+    if req.amount and "amount_log" not in row:
+        import math
+        row["amount_log"] = math.log1p(max(req.amount, 0.0))
+    df = pd.DataFrame([row])
+    scored = get_registry().score_features(
+        df,
+        txn_meta={"amount": req.amount, "device_code": req.device_code or "Unknown"},
+    )[0]
+    return scored

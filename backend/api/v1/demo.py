@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from backend.api.deps import get_current_user
+from backend.api.deps import get_current_user, require_permission
 from backend.database.session import get_db
 from backend.models import (
     Alert,
@@ -160,7 +160,7 @@ SCENARIOS_META = {
 
 
 @router.get("/scenarios", response_model=list[DemoScenarioDetail])
-def list_demo_scenarios(current_user: User = Depends(get_current_user)):
+def list_demo_scenarios(current_user: User = Depends(require_permission("demo:read"))):
     """List pre-configured test scenarios A through F for interactive evaluation."""
     return [DemoScenarioDetail(**s) for s in SCENARIOS_META.values()]
 
@@ -168,7 +168,7 @@ def list_demo_scenarios(current_user: User = Depends(get_current_user)):
 @router.post("/trigger", response_model=TriggerDemoResponse)
 def trigger_demo_scenario(
     req: TriggerDemoRequest,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_permission("demo:read")),
     db: Session = Depends(get_db),
 ):
     """Trigger or inspect a demo scenario, retrieving live scoring and structured evidence."""

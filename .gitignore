@@ -1,0 +1,32 @@
+# Next.js / Frontend build & dependencies
+**/.next/
+**/out/
+**/build/
+**/node_modules/
+*.tsbuildinfo
+
+# Python virtualenvs, bytecode & caches
+.venv
+**/.venv/
+venv/
+env/
+**/__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Runtime state, PIDs, ports & logs
+.run/
+*.log
+*.pid
+*.port
+
+# OS / Editor / Scratch
+.DS_Store
+Thumbs.db
+kaggle/*.zip
