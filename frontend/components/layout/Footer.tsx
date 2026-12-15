@@ -2,42 +2,39 @@ import Link from "next/link";
 
 const FOOTER_COLUMNS = [
   {
-    title: "Instruments",
+    title: "Capabilities",
     links: [
-      { label: "Open Command Center", href: "/dashboard" },
-      { label: "Transaction Intelligence", href: "/monitoring/transactions" },
-      { label: "WalletGuard — Account Takeover", href: "/intelligence/walletguard" },
-      { label: "Graph Forensics", href: "/intelligence/network" },
-      { label: "Cases & Maker-Checker", href: "/investigations/cases" },
+      { label: "Operator Console", href: "/login" },
+      { label: "Risk Scoring API", href: "/docs" },
+      { label: "Account Integrity", href: "/evals" },
+      { label: "Graph Engine Specs", href: "/docs" },
+      { label: "Dual-Control Custody", href: "/pricing" },
     ],
   },
   {
-    title: "Evidence & Models",
+    title: "Architecture",
     links: [
-      { label: "Model Governance", href: "/analytics/models" },
-      { label: "Synthetic Evaluation Manifest", href: "/evals" },
-      { label: "Controlled Demo (TXN-982173)", href: "/investigations?txn=TXN-982173" },
-      { label: "AgentOps & Observability", href: "/sessions" },
-      { label: "Signed Audit Ledger", href: "/admin/audit" },
+      { label: "Model Benchmarks", href: "/evals" },
+      { label: "Technical Reference", href: "/docs" },
+      { label: "System Architecture", href: "/about" },
+      { label: "Release Changelog", href: "/changelog" },
     ],
   },
   {
     title: "Documentation",
     links: [
-      { label: "Technical Reference", href: "/docs" },
-      { label: "BFIU Filing Schedule", href: "/compliance/regulatory-calendar" },
-      { label: "Licensing & Deployment", href: "/pricing" },
+      { label: "Deployment Tiers", href: "/pricing" },
       { label: "Request Institutional Demo", href: "/demo" },
+      { label: "BFIU Alignment Overview", href: "/docs" },
       { label: "Firm Overview", href: "/about" },
     ],
   },
   {
-    title: "Legal & Notice",
+    title: "Governance",
     links: [
       { label: "Privacy Policy", href: "/privacy" },
       { label: "Terms of Use", href: "/terms" },
-      { label: "Risk Register", href: "/governance/risk-register" },
-      { label: "Engineering Changelog", href: "/changelog" },
+      { label: "System Status", href: "/evals" },
     ],
   },
 ];

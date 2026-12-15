@@ -8,14 +8,12 @@ import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 const PLATFORM_SUBMENU = [
-  { label: "Command Center", href: "/dashboard", desc: "Real-time triage queue & operational telemetry" },
-  { label: "Transaction Intelligence", href: "/monitoring/transactions", desc: "21.5M+ transactions with live SHAP scoring" },
-  { label: "WalletGuard ATO", href: "/intelligence/walletguard", desc: "Device fingerprinting, SIM-swap & velocity traps" },
-  { label: "Graph Forensics", href: "/intelligence/network", desc: "4-hop mule ring & circular wash detection" },
-  { label: "AI Investigations", href: "/investigations", desc: "Three-pane workbench with cited evidence" },
-  { label: "Cases & Custody", href: "/investigations/cases", desc: "Maker-checker approval workflows" },
-  { label: "Evaluation Suite", href: "/evals", desc: "Holdout precision, recall & p95 latency" },
-  { label: "Audit Ledger", href: "/admin/audit", desc: "Chained SHA-256 verification log" },
+  { label: "Operator Console", href: "/login", desc: "Role-based surveillance and case workspace" },
+  { label: "Ensemble Scoring", href: "/docs", desc: "Sub-15ms LightGBM & TreeSHAP risk engine" },
+  { label: "Session Posture Shield", href: "/evals", desc: "Hardware & credential integrity verification" },
+  { label: "Relational Graph Engine", href: "/docs", desc: "Multi-hop entity resolution & clustering" },
+  { label: "4-Eyes Governance", href: "/pricing", desc: "Dual-control workflows & BFIU exports" },
+  { label: "Evaluation Benchmarks", href: "/evals", desc: "Holdout ROC-AUC, precision & PSI drift" },
 ];
 
 export default function Navbar() {

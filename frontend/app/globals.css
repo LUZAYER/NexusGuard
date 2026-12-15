@@ -59,11 +59,11 @@ html.theme-obsidian,
   --motion-fast: 150ms;
   --motion-base: 220ms;
 
-  --font-serif: "Instrument Serif", Georgia, serif;
-  --font-display: "Plus Jakarta Sans", "Inter", sans-serif;
-  --font-sans: "Inter", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
-  --font-bengali: "Noto Sans Bengali", "Inter", sans-serif;
+  --font-serif: "Newsreader", Georgia, serif;
+  --font-display: "Instrument Sans", system-ui, sans-serif;
+  --font-sans: "Instrument Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-bengali: "Noto Sans Bengali", "Instrument Sans", sans-serif;
 }
 
 /* ── Light Warm Stone Paper Mode ───────────────────────────────────────── */
@@ -130,7 +130,7 @@ body {
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+  overflow-x: clip;
   transition: background-color 180ms var(--motion-ease), color 180ms var(--motion-ease);
 }
 
