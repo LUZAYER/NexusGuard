@@ -5750,26 +5750,43 @@ export async function getWalletGuardOverview() {
 }
 
 export async function getWalletGuardAlerts(params: any = {}) {
-  const db = getDB();
-  return {
-    items: db.alerts,
-    total: db.alerts.length,
-    page: 1,
-    page_size: 20,
-  };
+  const query = new URLSearchParams();
+  if (params.page) query.set("page", String(params.page));
+  if (params.limit || params.page_size) query.set("limit", String(params.limit || params.page_size));
+  if (params.status) query.set("status", params.status);
+  if (params.search) query.set("search", params.search);
+  if (params.sort_by) query.set("sort_by", params.sort_by);
+  if (params.sort_dir) query.set("sort_dir", params.sort_dir);
+  return fetchWithFallback(`/walletguard/alerts?${query.toString()}`, () => {
+    const db = getDB();
+    return {
+      items: db.alerts,
+      total: db.alerts.length,
+      page: 1,
+      page_size: 20,
+    };
+  });
 }
 
 export async function getNetworkTargets() {
-  return [
+  return fetchWithFallback("/network/targets", () => [
     { code: "WAL-5512", label: "Mule Ring Hub (14-Node Syndicate)", risk: 94.3, type: "Mule Consolidator" },
     { code: "WAL-9821", label: "Hero Compromised Account (Arif Hossain ATO)", risk: 94.3, type: "Victim Account" },
     { code: "WAL-4412", label: "Circular Smurfing Ring (Wash Loop)", risk: 88.4, type: "Circular Layering" },
     { code: "MERCH-094", label: "Rogue Merchant Terminal (QR Kickback)", risk: 91.2, type: "Cash-Out Point" },
-  ];
+  ]);
 }
 
 export async function searchNetworkEntities(query: string) {
   const q = (query || "").toLowerCase().trim();
+  if (q) {
+    try {
+      const live = await apiRequest<any[]>(`/network/search?q=${encodeURIComponent(query.trim())}`);
+      if (Array.isArray(live) && live.length > 0) return live;
+    } catch {
+      // fallback below
+    }
+  }
   const candidates = [
     { id: "WAL-5512", label: "WAL-5512 (Mule Ring Hub)", type: "wallet", risk: 94.3 },
     { id: "WAL-9821", label: "WAL-9821 (Hero Compromised bKash)", type: "wallet", risk: 94.3 },
@@ -5794,6 +5811,11 @@ export async function searchNetworkEntities(query: string) {
 }
 
 export async function getNetworkEntity(identifier: string, depth = 2) {
+  const cleanId = (identifier || "WAL-5512").trim();
+  return fetchWithFallback(`/network/entity/${encodeURIComponent(cleanId)}?depth=${depth}`, () => getMockNetworkEntity(cleanId, depth));
+}
+
+function getMockNetworkEntity(identifier: string, _depth = 2) {
   const id = (identifier || "WAL-5512").trim().toUpperCase();
 
   // SCENARIO 1: Mule Ring Hub (WAL-5512)
@@ -6059,7 +6081,8 @@ export async function getCases(params: any = {}) {
   if (params.status) query.set("status", params.status);
   if (params.priority) query.set("priority", params.priority);
   if (params.page) query.set("page", String(params.page));
-  if (params.page_size) query.set("page_size", String(params.page_size));
+  const pageSize = params.page_size || params.limit;
+  if (pageSize) query.set("page_size", String(pageSize));
   return fetchWithFallback(`/cases?${query.toString()}`, () => {
     const db = getDB();
     return {

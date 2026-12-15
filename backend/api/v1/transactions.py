@@ -103,9 +103,22 @@ def list_transactions(
 
     where_clause = " AND ".join(conditions)
 
+    fast_risk_only = (
+        bool(risk_level)
+        and not search
+        and not txn_type
+        and not status_filter
+        and min_amount is None
+        and max_amount is None
+        and not customer_code
+        and sort_by.lower() in ("occurred_at", "time", "risk_score", "risk", "overall_risk")
+    )
+
     if len(conditions) == 1:
         est = db.scalar(text("SELECT GREATEST(reltuples::bigint, 0) FROM pg_class WHERE relname = 'transactions' AND relkind = 'r'"))
         total = int(est) if est and est >= 50_000 else int(db.scalar(text("SELECT count(*) FROM transactions")) or 0)
+    elif fast_risk_only:
+        total = db.scalar(text("SELECT count(*) FROM risk_scores rs WHERE rs.risk_level = :risk_level"), {"risk_level": risk_level.lower()}) or 0
     elif risk_level is None and not search and not customer_code:
         total = db.scalar(text(f"SELECT count(*) FROM transactions t WHERE {where_clause}"), params) or 0
     else:
@@ -145,7 +158,39 @@ def list_transactions(
         and sort_by.lower() in ("occurred_at", "time", "amount", "code", "status", "txn_type", "type")
     )
 
-    if can_fast_paginate:
+    if fast_risk_only:
+        rs_order = "rs.overall_risk" if sort_by.lower() in ("risk_score", "risk", "overall_risk") else "rs.scored_at"
+        query_sql = f"""
+            WITH page_rs AS (
+                SELECT rs.transaction_id, rs.overall_risk, rs.risk_level, rs.primary_signal, rs.scored_at
+                FROM risk_scores rs
+                WHERE rs.risk_level = :risk_level
+                ORDER BY {rs_order} {order_dir}
+                LIMIT :limit OFFSET :offset
+            )
+            SELECT 
+                t.id,
+                t.code,
+                t.occurred_at,
+                c.code as cust_code,
+                c.display_name as cust_name,
+                w.code as wallet_code,
+                rw.code as rec_wallet_code,
+                t.amount,
+                t.currency,
+                t.txn_type,
+                pr.overall_risk,
+                COALESCE(pr.risk_level, 'low') as r_level,
+                pr.primary_signal,
+                t.status
+            FROM page_rs pr
+            JOIN transactions t ON t.id = pr.transaction_id
+            JOIN customers c ON t.customer_id = c.id
+            JOIN wallets w ON t.wallet_id = w.id
+            JOIN wallets rw ON t.recipient_wallet_id = rw.id
+            ORDER BY {"pr.overall_risk" if rs_order == "rs.overall_risk" else "pr.scored_at"} {order_dir}
+        """
+    elif can_fast_paginate:
         query_sql = f"""
             WITH page_txns AS (
                 SELECT t.*

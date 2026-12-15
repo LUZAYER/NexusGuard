@@ -82,19 +82,19 @@ export default function RegulatoryCalendarPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-6 w-full">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--card-border)] pb-5">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+            <span className="px-2 py-0.5 rounded text-xs font-mono font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">
               REGULATORY COMPLIANCE WORKSPACE
             </span>
-            <span className="text-[10px] font-mono text-[var(--foreground-muted)]">
+            <span className="text-xs font-mono text-[var(--foreground-muted)]">
               BFIU &amp; FATF Statutory Calendar
             </span>
           </div>
-          <h1 className="text-2xl font-extrabold text-[var(--foreground)] tracking-tight flex items-center gap-2">
+          <h1 className="text-2xl font-semibold text-[var(--foreground)] tracking-tight flex items-center gap-2">
             <Calendar className="w-6 h-6 text-amber-400" />
             <span>Regulatory Obligations &amp; STR Tracker</span>
           </h1>
@@ -106,7 +106,7 @@ export default function RegulatoryCalendarPage() {
         <button
           onClick={handleExportEvidence}
           disabled={downloading}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--accent-primary)] hover:opacity-90 text-white text-xs font-bold shadow-xs transition-opacity cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[var(--accent-primary)] hover:opacity-90 text-white text-xs font-bold  transition-opacity cursor-pointer"
         >
           <Download className="w-4 h-4" />
           <span>{downloading ? 'Compiling Pack...' : 'Export BFIU Audit Pack'}</span>
@@ -115,15 +115,15 @@ export default function RegulatoryCalendarPage() {
 
       {/* Mandatory Statutory Timers */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="p-5 rounded-2xl bg-red-500/10 border border-red-500/20 space-y-2">
+        <div className="p-5 rounded-lg bg-red-500/10 border border-red-500/20 space-y-2">
           <div className="flex items-center justify-between text-xs text-red-400 font-mono font-bold">
             <span className="flex items-center gap-1.5">
-              <Clock className="w-4 h-4 animate-pulse" />
+              <Clock className="w-4 h-4 " />
               STR 24H FILING DEADLINE
             </span>
             <span>CRITICAL</span>
           </div>
-          <div className="text-2xl font-black font-mono text-red-400">
+          <div className="text-2xl font-semibold font-mono text-red-400">
             13h 42m 18s
           </div>
           <p className="text-xs text-slate-300">
@@ -131,7 +131,7 @@ export default function RegulatoryCalendarPage() {
           </p>
         </div>
 
-        <div className="p-5 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card space-y-2">
+        <div className="p-5 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card space-y-2">
           <div className="flex items-center justify-between text-xs text-amber-400 font-mono font-bold">
             <span className="flex items-center gap-1.5">
               <Building className="w-4 h-4" />
@@ -139,7 +139,7 @@ export default function RegulatoryCalendarPage() {
             </span>
             <span>DEC 7</span>
           </div>
-          <div className="text-2xl font-black font-mono text-[var(--foreground)]">
+          <div className="text-2xl font-semibold font-mono text-[var(--foreground)]">
             ৳ 48.2M BDT
           </div>
           <p className="text-xs text-[var(--foreground-muted)]">
@@ -147,7 +147,7 @@ export default function RegulatoryCalendarPage() {
           </p>
         </div>
 
-        <div className="p-5 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card space-y-2">
+        <div className="p-5 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card space-y-2">
           <div className="flex items-center justify-between text-xs text-emerald-400 font-mono font-bold">
             <span className="flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4" />
@@ -155,7 +155,7 @@ export default function RegulatoryCalendarPage() {
             </span>
             <span>100%</span>
           </div>
-          <div className="text-2xl font-black font-mono text-emerald-400">
+          <div className="text-2xl font-semibold font-mono text-emerald-400">
             Zero Overdue
           </div>
           <p className="text-xs text-[var(--foreground-muted)]">
@@ -165,19 +165,19 @@ export default function RegulatoryCalendarPage() {
       </div>
 
       {/* Obligations Table */}
-      <div className="rounded-2xl border border-[var(--card-border)] obsidian-card overflow-hidden">
+      <div className="rounded-lg border border-[var(--card-border)] obsidian-card overflow-hidden">
         <div className="p-4 border-b border-[var(--card-border)] bg-[var(--surface-hover)] flex items-center justify-between text-xs">
-          <span className="font-bold text-[var(--foreground)] font-mono uppercase text-[10px]">
+          <span className="font-bold text-[var(--foreground)] font-mono uppercase text-xs">
             Upcoming Compliance &amp; Regulatory Filings ({obligations.length})
           </span>
-          <span className="text-[10px] text-[var(--foreground-muted)] font-mono">
+          <span className="text-xs text-[var(--foreground-muted)] font-mono">
             Regulatory Authority: Bangladesh Bank / BFIU
           </span>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[var(--surface-hover)] text-[var(--foreground-muted)] uppercase font-semibold text-[10px] tracking-wider border-b border-[var(--card-border)]">
+            <thead className="bg-[var(--surface-hover)] text-[var(--foreground-muted)] uppercase font-semibold text-xs tracking-wider border-b border-[var(--card-border)]">
               <tr>
                 <th className="py-3 px-4">Filing Code</th>
                 <th className="py-3 px-4">Obligation Title</th>
@@ -208,11 +208,11 @@ export default function RegulatoryCalendarPage() {
                       {ob.remainingTime}
                     </span>
                   </td>
-                  <td className="py-3 px-4 font-sans text-indigo-400 font-semibold">
+                  <td className="py-3 px-4 font-sans text-[var(--brass-text)] font-semibold">
                     {ob.assignedLead}
                   </td>
                   <td className="py-3 px-4">
-                    <span className={`px-2 py-0.5 rounded text-[9px] font-bold font-mono ${
+                    <span className={`px-2 py-0.5 rounded text-xs font-bold font-mono ${
                       ob.status === 'ACKNOWLEDGED'
                         ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
                         : ob.status === 'DRAFT_IN_REVIEW'

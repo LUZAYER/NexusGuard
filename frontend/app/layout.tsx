@@ -1,34 +1,95 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import {
+  Instrument_Serif,
+  Inter,
+  JetBrains_Mono,
+  Noto_Sans_Bengali,
+  Plus_Jakarta_Sans,
+} from "next/font/google";
 import "./globals.css";
 import { AppProviders } from "@/components/providers/AppProviders";
 
-const inter = Inter({
+const editorialSerif = Instrument_Serif({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: ["400"],
+  style: ["normal", "italic"],
+  variable: "--font-serif",
   display: "swap",
 });
 
+const displaySans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+const bodySans = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const dataMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-mono",
+  display: "swap",
+});
+
+const bengaliSans = Noto_Sans_Bengali({
+  subsets: ["bengali", "latin"],
+  weight: ["400", "600"],
+  variable: "--font-bengali",
+  display: "swap",
+});
+
+const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://nexusguard.luzayer.xyz"
+).replace(/\/+$/, "");
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "NexusGuard — Autonomous Financial Crime Intelligence & Real-Time AML Defense",
+    default: "NexusGuard — Financial Crime Intelligence for Banks & MFS",
     template: "%s | NexusGuard",
   },
   description:
-    "Enterprise-grade financial crime intelligence platform combining sub-25ms machine learning, graph link forensics, millisecond behavioral biometrics, and autonomous AI investigations across digital banking and Mobile Financial Services.",
+    "ML assesses. Graphs connect. AI investigates. Humans decide. Real-time risk scoring, multi-hop network forensics, and maker-checker AML dossiers built for banking and Mobile Financial Services in Bangladesh.",
   keywords: [
     "NexusGuard",
     "Financial Crime Intelligence",
-    "Fraud Detection",
-    "Anti-Money Laundering",
-    "Mobile Financial Services",
-    "MFS",
-    "AgentOps",
-    "Graph Forensics",
-    "Regulatory Compliance",
+    "AML Compliance Bangladesh",
     "BFIU",
     "FATF",
+    "Mobile Financial Services",
+    "Graph Forensics",
+    "Account Takeover",
   ],
+  openGraph: {
+    type: "website",
+    url: SITE_URL,
+    siteName: "NexusGuard",
+    title: "NexusGuard — Financial Crime Intelligence for Banks & MFS",
+    description:
+      "ML assesses. Graphs connect. AI investigates. Humans decide.",
+    images: [
+      {
+        url: `${SITE_URL}/og-image.png`,
+        width: 1200,
+        height: 630,
+        alt: "NexusGuard Financial Crime Intelligence Dossier",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "NexusGuard — Financial Crime Intelligence for Banks & MFS",
+    description:
+      "ML assesses. Graphs connect. AI investigates. Humans decide.",
+    images: [`${SITE_URL}/og-image.png`],
+  },
   icons: {
     icon: [
       { url: "/logo.png", type: "image/png" },
@@ -41,8 +102,11 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#080B10",
-  colorScheme: "dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#0D0D0F" },
+    { media: "(prefers-color-scheme: light)", color: "#F3F0EA" },
+  ],
+  colorScheme: "dark light",
   width: "device-width",
   initialScale: 1,
 };
@@ -53,18 +117,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} dark`}>
-      <head>
-        <link rel="icon" href="/logo.png" type="image/png" />
-        <link rel="apple-touch-icon" href="/logo.png" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-      </head>
-      <body className="bg-background text-foreground antialiased min-h-screen flex flex-col relative">
+    <html
+      lang="en"
+      className={`${editorialSerif.variable} ${displaySans.variable} ${bodySans.variable} ${dataMono.variable} ${bengaliSans.variable} dark`}
+    >
+      <body className="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen flex flex-col relative">
         <AppProviders>
           <div className="relative z-10 flex-1 flex flex-col">{children}</div>
         </AppProviders>

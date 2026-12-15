@@ -1,178 +1,293 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { Plus, Search, Filter, ChevronDown, TrendingUp, CheckCircle, XCircle, Clock } from 'lucide-react';
-import { mockEvals } from '@/lib/mock-data';
+import React, { useState } from "react";
+import Link from "next/link";
+import { Plus, Search } from "lucide-react";
+import { mockEvals } from "@/lib/mock-data";
+import { EditorialTable, EditorialColumn } from "@/components/ui/EditorialTable";
+import { StatFigure } from "@/components/ui/StatFigure";
 
-const statusColors: Record<string, string> = {
-  completed: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
-  running: 'bg-indigo-500/20 text-indigo-400 border-indigo-500/30 animate-pulse',
-  failed: 'bg-red-500/20 text-red-400 border-red-500/30',
-  queued: 'bg-slate-500/20 text-slate-400 border-slate-500/30',
-};
-
-function ScoreBar({ score }: { score: number }) {
-  const pct = score * 100;
-  const color = pct >= 80 ? 'bg-emerald-500' : pct >= 60 ? 'bg-amber-500' : 'bg-red-500';
-  return (
-    <div className="flex items-center gap-2">
-      <div className="w-20 h-2 bg-slate-700 rounded-full overflow-hidden">
-        <div className={`h-full ${color} rounded-full`} style={{ width: `${pct}%` }} />
-      </div>
-      <span className="text-sm text-slate-300">{pct.toFixed(1)}%</span>
-    </div>
-  );
-}
+const SYNTHETIC_HOLDOUTS = [
+  {
+    engine: "Transaction Risk Ensemble",
+    artifact: "txn_model_v1.3.0.joblib",
+    split: "25% Temporal Holdout (21.5M corpus)",
+    rocAuc: "0.99812",
+    prAuc: "0.98083",
+    f1: "0.94827",
+    fpr: "0.00041",
+    latency: "14.8 ms (p95)",
+  },
+  {
+    engine: "WalletGuard ATO Detector",
+    artifact: "walletguard_v1.1.0.joblib",
+    split: "ATO + Device Sharing Holdout",
+    rocAuc: "0.99997",
+    prAuc: "0.99776",
+    f1: "0.95091",
+    fpr: "0.00015",
+    latency: "4.2 ms (p95)",
+  },
+  {
+    engine: "Behavior Anomaly (Isolation Forest)",
+    artifact: "anomaly_model_v1.2.0.joblib",
+    split: "Clean-Baseline Temporal Holdout",
+    rocAuc: "0.85806",
+    prAuc: "0.65446",
+    f1: "0.583",
+    fpr: "0.03000",
+    latency: "3.1 ms (p95)",
+  },
+];
 
 export default function EvalsPage() {
-  const [search, setSearch] = useState('');
-  const [modelFilter, setModelFilter] = useState('All');
-  const [datasetFilter, setDatasetFilter] = useState('All');
+  const [search, setSearch] = useState("");
+  const [modelFilter, setModelFilter] = useState("All");
+  const [datasetFilter, setDatasetFilter] = useState("All");
+  const [density, setDensity] = useState<"compact" | "comfortable">("compact");
   const [showNewEval, setShowNewEval] = useState(false);
 
-  const models = ['All', ...Array.from(new Set(mockEvals.map(e => e.model)))];
-  const datasets = ['All', ...Array.from(new Set(mockEvals.map(e => e.dataset)))];
+  const models = ["All", ...Array.from(new Set(mockEvals.map((e) => e.model)))];
+  const datasets = [
+    "All",
+    ...Array.from(new Set(mockEvals.map((e) => e.dataset))),
+  ];
 
-  const filtered = mockEvals.filter(e => {
-    if (modelFilter !== 'All' && e.model !== modelFilter) return false;
-    if (datasetFilter !== 'All' && e.dataset !== datasetFilter) return false;
-    if (search && !e.name.toLowerCase().includes(search.toLowerCase())) return false;
+  const filtered = mockEvals.filter((e) => {
+    if (modelFilter !== "All" && e.model !== modelFilter) return false;
+    if (datasetFilter !== "All" && e.dataset !== datasetFilter) return false;
+    if (search && !e.name.toLowerCase().includes(search.toLowerCase()))
+      return false;
     return true;
   });
 
-  const avgScore = filtered.reduce((a, e) => a + e.score, 0) / (filtered.length || 1);
-  const avgPassRate = filtered.reduce((a, e) => a + e.passRate, 0) / (filtered.length || 1);
+  const avgScore =
+    filtered.reduce((a, e) => a + e.score, 0) / (filtered.length || 1);
+  const avgPassRate =
+    filtered.reduce((a, e) => a + e.passRate, 0) / (filtered.length || 1);
+
+  const columns: EditorialColumn<any>[] = [
+    {
+      key: "name",
+      header: "Evaluation Run",
+      render: (evalRun) => (
+        <Link
+          href={`/evals/${evalRun.id}`}
+          className="font-medium text-[var(--brass-text)] hover:underline"
+        >
+          {evalRun.name}
+        </Link>
+      ),
+    },
+    {
+      key: "dataset",
+      header: "Dataset",
+      render: (evalRun) => (
+        <span className="text-xs text-[var(--foreground-muted)]">
+          {evalRun.dataset}
+        </span>
+      ),
+    },
+    {
+      key: "model",
+      header: "Model",
+      mono: true,
+      render: (evalRun) => (
+        <span className="px-2 py-0.5 border border-[var(--rule)] bg-[var(--background)] text-xs rounded-lg">
+          {evalRun.model}
+        </span>
+      ),
+    },
+    {
+      key: "score",
+      header: "Score",
+      align: "right",
+      mono: true,
+      render: (evalRun) => `${(evalRun.score * 100).toFixed(1)}%`,
+    },
+    {
+      key: "passRate",
+      header: "Pass Rate",
+      align: "right",
+      mono: true,
+      render: (evalRun) => `${(evalRun.passRate * 100).toFixed(1)}%`,
+    },
+    {
+      key: "status",
+      header: "Status",
+      align: "right",
+      mono: true,
+      render: (evalRun) => (
+        <span
+          className={`text-xs uppercase ${
+            evalRun.status === "failed"
+              ? "text-[var(--vermilion-text)]"
+              : evalRun.status === "completed"
+                ? "text-[var(--verdigris-text)]"
+                : "text-[var(--brass-text)]"
+          }`}
+        >
+          {evalRun.status === "failed" ? "◆ FAILED" : evalRun.status === "completed" ? "✓ PASS" : `● ${evalRun.status}`}
+        </span>
+      ),
+    },
+  ];
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-white">Evaluation Runs</h1>
-            <p className="text-slate-400 mt-1">Track model quality and performance benchmarks</p>
-          </div>
-          <button
-            onClick={() => setShowNewEval(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-sm font-medium transition-colors"
-          >
-            <Plus className="w-4 h-4" /> New Eval
-          </button>
+    <div className="w-full space-y-8 pb-12">
+      <div className="border-b border-[var(--rule)] pb-5 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span className="font-mono text-xs uppercase tracking-[0.08em] text-[var(--brass-text)]">
+            SYNTHETIC BENCHMARK &amp; MODEL EVALUATION MANIFEST
+          </span>
+          <h1 className="font-display text-2xl sm:text-3xl font-normal tracking-tight text-[var(--foreground)] mt-1">
+            Evaluation Runs &amp; Holdout Verification
+          </h1>
+          <p className="text-xs sm:text-sm text-[var(--foreground-muted)] mt-1 max-w-[66ch]">
+            All headline detection figures on NexusGuard come from temporal holdout splits over synthetic Bangladesh MFS corpora (2.05M accounts, 21.5M events), never live bank customer data.
+          </p>
         </div>
 
-        {/* KPI cards */}
-        <div className="grid grid-cols-4 gap-4">
-          {[
-            { label: 'Total Evals', value: filtered.length.toString(), icon: TrendingUp, color: 'text-indigo-400' },
-            { label: 'Avg Score', value: `${(avgScore * 100).toFixed(1)}%`, icon: CheckCircle, color: 'text-emerald-400' },
-            { label: 'Avg Pass Rate', value: `${(avgPassRate * 100).toFixed(1)}%`, icon: CheckCircle, color: 'text-cyan-400' },
-            { label: 'Failed Evals', value: filtered.filter(e => e.status === 'failed').length.toString(), icon: XCircle, color: 'text-red-400' },
-          ].map(stat => (
-            <div key={stat.label} className="bg-slate-900 border border-slate-800 rounded-xl p-4">
-              <div className="flex items-center gap-2 text-slate-400 text-sm mb-1">
-                <stat.icon className={`w-4 h-4 ${stat.color}`} />
-                {stat.label}
-              </div>
-              <div className="text-2xl font-bold text-white">{stat.value}</div>
-            </div>
-          ))}
-        </div>
+        <button
+          type="button"
+          onClick={() => setShowNewEval(true)}
+          className="inline-flex items-center gap-1.5 px-4 py-2 bg-[var(--brass)] text-[var(--ink)] font-mono text-xs font-medium uppercase tracking-wider rounded-lg cursor-pointer"
+        >
+          <Plus className="w-3.5 h-3.5" /> New Eval Run
+        </button>
+      </div>
 
-        {/* Filters */}
-        <div className="flex gap-3 flex-wrap">
-          <div className="relative flex-1 min-w-48">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-            <input
-              className="w-full bg-slate-800 border border-slate-700 rounded-lg pl-9 pr-4 py-2 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-indigo-500"
-              placeholder="Search evaluations..."
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-            />
-          </div>
-          <select
-            className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"
-            value={modelFilter} onChange={e => setModelFilter(e.target.value)}
-          >
-            {models.map(m => <option key={m}>{m}</option>)}
-          </select>
-          <select
-            className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"
-            value={datasetFilter} onChange={e => setDatasetFilter(e.target.value)}
-          >
-            {datasets.map(d => <option key={d}>{d}</option>)}
-          </select>
-        </div>
+      {/* Headline Synthetic Figures */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+        <StatFigure
+          index="01"
+          label="Transaction Risk ROC-AUC"
+          value="0.9981"
+          note="txn_model_v1.3.0 temporal holdout (FP 21 / 51,186)"
+          syntheticBenchmark
+          tone="verdigris"
+        />
+        <StatFigure
+          index="02"
+          label="WalletGuard ATO ROC-AUC"
+          value="0.9999"
+          note="walletguard_v1.1.0 device & SIM holdout (FPR 0.00015)"
+          syntheticBenchmark
+          tone="brass"
+        />
+        <StatFigure
+          index="03"
+          label="P95 Scoring Latency"
+          value="14.8 ms"
+          note="End-to-end feature vector + LightGBM + SHAP"
+          syntheticBenchmark
+        />
+        <StatFigure
+          index="04"
+          label="Agent Eval Pass Rate"
+          value={`${(avgPassRate * 100).toFixed(1)}%`}
+          note={`Mean score ${(avgScore * 100).toFixed(1)}% across ${filtered.length} runs`}
+        />
+      </div>
 
-        {/* Table */}
-        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
-          <table className="w-full">
+      {/* Synthetic Holdout Summary Table */}
+      <section className="space-y-3">
+        <h2 className="font-mono text-xs uppercase tracking-[0.08em] text-[var(--foreground-muted)]">
+          01 · Core ML Synthetic Holdout Benchmarks
+        </h2>
+        <div className="border border-[var(--rule)] bg-[var(--card-bg)] rounded-lg overflow-x-auto">
+          <table className="w-full border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-800">
-                {['Eval Name', 'Dataset', 'Model', 'Score', 'Pass Rate', 'Created', 'Status', ''].map(h => (
-                  <th key={h} className="text-left text-xs text-slate-400 font-medium px-4 py-3">{h}</th>
-                ))}
+              <tr className="border-b border-[var(--rule)] bg-[var(--background)] font-mono text-xs uppercase tracking-[0.06em] text-[var(--foreground-muted)]">
+                <th className="py-2.5 px-4">Engine</th>
+                <th className="py-2.5 px-4">Artifact</th>
+                <th className="py-2.5 px-4">Evaluation Split</th>
+                <th className="py-2.5 px-4 text-right">ROC-AUC</th>
+                <th className="py-2.5 px-4 text-right">PR-AUC</th>
+                <th className="py-2.5 px-4 text-right">FPR</th>
+                <th className="py-2.5 px-4 text-right">Latency</th>
               </tr>
             </thead>
-            <tbody>
-              {filtered.map(evalRun => (
-                <tr key={evalRun.id} className="border-b border-slate-800/50 hover:bg-slate-800/30 transition-colors">
-                  <td className="px-4 py-3">
-                    <a href={`/evals/${evalRun.id}`} className="text-sm font-medium text-indigo-400 hover:text-indigo-300">{evalRun.name}</a>
+            <tbody className="divide-y divide-[var(--rule)]">
+              {SYNTHETIC_HOLDOUTS.map((row) => (
+                <tr key={row.artifact} className="hover:bg-[var(--surface-hover)]">
+                  <td className="py-3 px-4 font-medium">{row.engine}</td>
+                  <td className="py-3 px-4 font-mono text-xs text-[var(--brass-text)]">
+                    {row.artifact}
                   </td>
-                  <td className="px-4 py-3 text-sm text-slate-300">{evalRun.dataset}</td>
-                  <td className="px-4 py-3">
-                    <span className="text-xs bg-slate-800 border border-slate-700 px-2 py-0.5 rounded text-slate-300">{evalRun.model}</span>
-                  </td>
-                  <td className="px-4 py-3"><ScoreBar score={evalRun.score} /></td>
-                  <td className="px-4 py-3 text-sm text-slate-300">{(evalRun.passRate * 100).toFixed(1)}%</td>
-                  <td className="px-4 py-3 text-xs text-slate-400">{evalRun.createdAt}</td>
-                  <td className="px-4 py-3">
-                    <span className={`text-xs px-2 py-0.5 rounded-full border ${statusColors[evalRun.status]}`}>{evalRun.status}</span>
-                  </td>
-                  <td className="px-4 py-3">
-                    <a href={`/evals/${evalRun.id}`} className="text-xs text-slate-400 hover:text-white px-2 py-1 hover:bg-slate-700 rounded transition-colors">View →</a>
+                  <td className="py-3 px-4 text-[var(--foreground-muted)]">{row.split}</td>
+                  <td className="py-3 px-4 text-right font-mono tabular-nums">{row.rocAuc}</td>
+                  <td className="py-3 px-4 text-right font-mono tabular-nums">{row.prAuc}</td>
+                  <td className="py-3 px-4 text-right font-mono tabular-nums">{row.fpr}</td>
+                  <td className="py-3 px-4 text-right font-mono tabular-nums text-[var(--verdigris-text)]">
+                    {row.latency}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
 
-      {/* New eval modal */}
+      {/* Filters + Agent Eval Runs */}
+      <section className="space-y-3">
+        <div className="flex flex-wrap gap-3">
+          <div className="relative flex-1 min-w-48">
+            <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-[var(--foreground-muted)]" />
+            <input
+              className="w-full bg-[var(--card-bg)] border border-[var(--rule)] rounded-lg pl-8 pr-3 py-2 text-xs font-mono"
+              placeholder="Search evaluation runs..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+          <select
+            className="bg-[var(--card-bg)] border border-[var(--rule)] rounded-lg px-3 py-2 text-xs font-mono"
+            value={modelFilter}
+            onChange={(e) => setModelFilter(e.target.value)}
+          >
+            {models.map((m) => (
+              <option key={m}>{m}</option>
+            ))}
+          </select>
+          <select
+            className="bg-[var(--card-bg)] border border-[var(--rule)] rounded-lg px-3 py-2 text-xs font-mono"
+            value={datasetFilter}
+            onChange={(e) => setDatasetFilter(e.target.value)}
+          >
+            {datasets.map((d) => (
+              <option key={d}>{d}</option>
+            ))}
+          </select>
+        </div>
+
+        <EditorialTable
+          caption={`02 · AGENT & DOSSIER EVALUATION SUITE (${filtered.length})`}
+          columns={columns}
+          rows={filtered}
+          rowKey={(r) => r.id}
+          density={density}
+          onDensityChange={setDensity}
+        />
+      </section>
+
       {showNewEval && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg p-6">
-            <h2 className="text-lg font-bold text-white mb-4">New Evaluation</h2>
-            <div className="space-y-4">
-              <div>
-                <label className="text-xs text-slate-400 mb-1 block">Eval Name</label>
-                <input className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" placeholder="e.g. Customer Support Quality v2" />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="text-xs text-slate-400 mb-1 block">Model</label>
-                  <select className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
-                    <option>claude-3-5-sonnet</option><option>gpt-4o</option><option>gemini-1-5-pro</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="text-xs text-slate-400 mb-1 block">Dataset</label>
-                  <select className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
-                    <option>Customer Q&A v3</option><option>Code Gen Suite</option><option>Reasoning Bench</option>
-                  </select>
-                </div>
-              </div>
-              <div>
-                <label className="text-xs text-slate-400 mb-1 block">Evaluator</label>
-                <select className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
-                  <option>LLM-as-judge (GPT-4)</option><option>Exact match</option><option>ROUGE-L</option><option>Human</option>
-                </select>
-              </div>
-            </div>
-            <div className="flex gap-3 mt-6">
-              <button onClick={() => setShowNewEval(false)} className="flex-1 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-sm transition-colors">Cancel</button>
-              <button onClick={() => setShowNewEval(false)} className="flex-1 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-sm font-medium transition-colors">Run Eval</button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--ink)]/80 px-4">
+          <div className="w-full max-w-md border border-[var(--rule)] bg-[var(--card-bg)] p-6 rounded-lg space-y-4">
+            <h3 className="font-display text-xl font-normal">
+              Schedule Synthetic Evaluation
+            </h3>
+            <p className="text-xs text-[var(--foreground-muted)]">
+              Evaluation manifests execute asynchronously against the synthetic temporal holdout suite.
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowNewEval(false)}
+                className="px-3.5 py-2 border border-[var(--rule)] font-mono text-xs rounded-lg cursor-pointer"
+              >
+                Close
+              </button>
             </div>
           </div>
         </div>

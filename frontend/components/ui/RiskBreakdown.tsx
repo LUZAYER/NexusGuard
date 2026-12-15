@@ -56,10 +56,10 @@ export const RiskBreakdown: React.FC<RiskBreakdownProps> = ({
   const corroboratingCount = engines.filter((e) => e.score >= 70).length;
 
   return (
-    <div className={`surface-card rounded-[12px] p-5 ${className || ""}`}>
+    <div className={`surface-card rounded-lg p-5 ${className || ""}`}>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--card-border)] pb-4">
         <div>
-          <span className="text-[11px] uppercase tracking-[0.06em] font-semibold text-[var(--foreground-muted)]">
+          <span className="text-xs uppercase tracking-[0.06em] font-semibold text-[var(--foreground-muted)]">
             Ensemble Decision
           </span>
           <div className="flex items-center gap-3 mt-1">
@@ -71,12 +71,12 @@ export const RiskBreakdown: React.FC<RiskBreakdownProps> = ({
         </div>
 
         <div className="text-right">
-          <span className="text-[11px] uppercase tracking-[0.06em] font-semibold text-[var(--foreground-muted)]">
+          <span className="text-xs uppercase tracking-[0.06em] font-semibold text-[var(--foreground-muted)]">
             Corroboration
           </span>
           <div className="mt-1 flex items-center justify-end gap-1.5">
             <span
-              className={`font-mono text-xs font-semibold px-2.5 py-1 rounded-[8px] border tabular-nums ${
+              className={`font-mono text-xs font-semibold px-2.5 py-1 rounded-lg border tabular-nums ${
                 corroboratingCount >= 2
                   ? "bg-[#C65357]/12 text-[#DF7A7D] border-[#C65357]/30"
                   : "bg-[var(--background-secondary)] text-[var(--foreground-muted)] border-[var(--card-border)]"
@@ -92,21 +92,21 @@ export const RiskBreakdown: React.FC<RiskBreakdownProps> = ({
         {engines.map((eng) => (
           <div
             key={eng.name}
-            className="p-3.5 rounded-[10px] border border-[var(--card-border)] bg-[var(--background-secondary)] flex flex-col justify-between"
+            className="p-3.5 rounded-lg border border-[var(--card-border)] bg-[var(--background-secondary)] flex flex-col justify-between"
           >
             <div>
               <div className="flex justify-between items-center text-xs">
                 <span className="font-semibold text-[var(--foreground)]">{eng.name}</span>
-                <span className="text-[var(--foreground-muted)] font-mono text-[11px] tabular-nums">wt: {eng.weight}</span>
+                <span className="text-[var(--foreground-muted)] font-mono text-xs tabular-nums">wt: {eng.weight}</span>
               </div>
-              <div className="text-[11px] text-[var(--accent-secondary)] font-mono mt-0.5">{eng.algorithm}</div>
+              <div className="text-xs text-[var(--accent-secondary)] font-mono mt-0.5">{eng.algorithm}</div>
             </div>
 
             <div className="mt-3">
               <RiskScoreBar score={eng.score} size="sm" showLabels={true} />
             </div>
 
-            <p className="mt-2 text-[11px] text-[var(--foreground-muted)] truncate">
+            <p className="mt-2 text-xs text-[var(--foreground-muted)] truncate">
               {eng.description}
             </p>
           </div>

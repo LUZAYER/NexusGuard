@@ -1,9 +1,10 @@
+"use client";
+
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, ChevronRight, Play, ShieldAlert, Sparkles, Terminal } from "lucide-react";
+import { ChevronRight, Play, Terminal } from "lucide-react";
 import { getDemoScenarios, triggerDemoScenario } from "@/lib/api";
 import { RiskBadge } from "./RiskBadge";
-import { formatBDT } from "@/lib/utils";
 
 export const DemoScenarioSwitcher: React.FC<{
   onSelectScenario?: (result: any) => void;
@@ -20,7 +21,6 @@ export const DemoScenarioSwitcher: React.FC<{
       .then((data) => {
         if (data && Array.isArray(data) && data.length > 0) {
           setScenarios(data);
-          // If activeScenarioId is not in list, pick the first or last
           if (!data.some((s) => s.id === activeScenarioId)) {
             setActiveScenarioId(data[data.length - 1].id);
           }
@@ -47,25 +47,27 @@ export const DemoScenarioSwitcher: React.FC<{
     router.push(`/monitoring/transactions/${txCode}`);
   };
 
-  const activeMeta = scenarios.find((s) => s.id === activeScenarioId) || scenarios[scenarios.length - 1];
+  const activeMeta =
+    scenarios.find((s) => s.id === activeScenarioId) ||
+    scenarios[scenarios.length - 1];
 
   return (
-    <div className={`obsidian-card rounded-2xl border border-[var(--card-border)] shadow-xs overflow-hidden ${className || ""}`}>
-      {/* Header */}
-      <div className="bg-[var(--background-secondary)] text-[var(--foreground)] px-5 py-3.5 border-b border-[var(--card-border)] flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <Terminal className="w-4 h-4 text-emerald-400" />
-          <span className="text-xs font-bold uppercase tracking-wider text-[var(--foreground)]">
-            Controlled Demo Scenarios (A through F)
+    <div
+      className={`border border-[var(--rule)] bg-[var(--card-bg)] rounded-lg overflow-hidden ${className || ""}`}
+    >
+      <div className="bg-[var(--background)] px-5 py-3 border-b border-[var(--rule)] flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Terminal className="w-3.5 h-3.5 text-[var(--brass-text)]" />
+          <span className="font-mono text-xs uppercase tracking-[0.08em] text-[var(--foreground)]">
+            Controlled Evaluation Scenarios (A–F)
           </span>
         </div>
-        <span className="text-[11px] font-mono text-[var(--foreground-muted)]">
-          Synthetic Ground Truth Injected
+        <span className="font-mono text-xs uppercase tracking-[0.06em] text-[var(--foreground-muted)]">
+          Synthetic ground truth
         </span>
       </div>
 
-      {/* Scenario Pill Buttons with Generous Spacing */}
-      <div className="p-3.5 border-b border-[var(--card-border)] bg-[var(--background-secondary)]/40 flex flex-wrap gap-2.5 sm:gap-3 items-center no-scrollbar overflow-x-auto">
+      <div className="p-3 border-b border-[var(--rule)] bg-[var(--background)] flex flex-wrap gap-2 items-center">
         {scenarios.map((sc) => {
           const isActive = sc.id === activeScenarioId;
           return (
@@ -73,16 +75,18 @@ export const DemoScenarioSwitcher: React.FC<{
               key={sc.id}
               type="button"
               onClick={() => handleTrigger(sc.id)}
-              className={`shrink-0 px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 border cursor-pointer ${
+              className={`shrink-0 px-3 py-1.5 rounded-lg font-mono text-xs transition-colors flex items-center gap-2 border cursor-pointer ${
                 isActive
-                  ? "bg-[var(--accent-primary)] text-white border-[var(--accent-primary)] shadow-sm ring-2 ring-[var(--accent-primary)]/25"
-                  : "obsidian-card text-[var(--foreground-muted)] hover:text-[var(--foreground)] border-[var(--card-border)] hover:border-[var(--card-border-hover)]"
+                  ? "bg-[var(--brass)] text-[var(--ink)] border-[var(--brass)] font-medium"
+                  : "bg-[var(--card-bg)] text-[var(--foreground-muted)] hover:text-[var(--foreground)] border-[var(--rule)] hover:border-[var(--brass)]"
               }`}
             >
               <span>{sc.label || sc.title}</span>
               <span
-                className={`text-[10px] px-1.5 py-0.5 rounded-md font-mono ${
-                  isActive ? "bg-white/20 text-white" : "bg-[var(--badge-bg)] text-[var(--foreground-muted)]"
+                className={`text-xs px-1.5 py-0.2 rounded-lg border ${
+                  isActive
+                    ? "border-[var(--ink)]/30 text-[var(--ink)]"
+                    : "border-[var(--rule)] text-[var(--foreground-muted)]"
                 }`}
               >
                 {sc.category}
@@ -92,16 +96,15 @@ export const DemoScenarioSwitcher: React.FC<{
         })}
       </div>
 
-      {/* Active Scenario Detail Card */}
       {activeMeta && (
         <div className="p-5 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2.5 flex-wrap">
-                <h4 className="text-sm font-bold text-[var(--foreground)]">
+                <h4 className="text-sm font-semibold text-[var(--foreground)]">
                   {activeMeta.title}
                 </h4>
-                <span className="font-mono text-xs px-2.5 py-0.5 rounded-md bg-[var(--badge-bg)] border border-[var(--badge-border)] text-[var(--foreground)] font-bold">
+                <span className="font-mono text-xs px-2 py-0.5 rounded-lg bg-[var(--background)] border border-[var(--rule)] text-[var(--brass-text)]">
                   {activeMeta.transaction_code}
                 </span>
               </div>
@@ -110,113 +113,94 @@ export const DemoScenarioSwitcher: React.FC<{
               </p>
             </div>
 
-            {/* Action Buttons with Modern Gaps & Sizing */}
-            <div className="flex items-center gap-3 shrink-0 flex-wrap">
+            <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
               <button
                 type="button"
                 onClick={() => handleTrigger(activeMeta.id)}
                 disabled={loading}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-950/20 transition-all cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg font-mono text-xs font-medium bg-[var(--brass)] text-[var(--ink)] hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50"
               >
-                <Play className="w-3.5 h-3.5 fill-current" />
-                <span>{loading ? "Scoring Pipeline..." : "Trigger Live Score"}</span>
+                <Play className="w-3 h-3 fill-current" />
+                <span>{loading ? "Scoring..." : "Trigger Live Score"}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => handleInspect(activeMeta.transaction_code)}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold obsidian-card border border-[var(--card-border)] hover:border-[var(--card-border-hover)] text-[var(--foreground)] transition-all cursor-pointer shadow-xs"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg font-mono text-xs border border-[var(--rule)] bg-[var(--background)] hover:border-[var(--brass)] text-[var(--foreground)] transition-colors cursor-pointer"
               >
-                <span>Inspect Forensic View</span>
+                <span>Open Case</span>
                 <ChevronRight className="w-3.5 h-3.5 text-[var(--foreground-muted)]" />
               </button>
             </div>
           </div>
 
-          {/* Quick Stats Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-3 border-t border-[var(--card-border)] text-xs">
-            <div className="p-2 rounded-xl bg-[var(--background-secondary)]/50 border border-[var(--card-border)]">
-              <span className="text-[10px] text-[var(--foreground-muted)] uppercase font-semibold block mb-0.5">
-                Target Customer
+          <div className="grid grid-cols-2 md:grid-cols-4 border border-[var(--rule)] bg-[var(--background)] divide-x divide-y md:divide-y-0 divide-[var(--rule)] text-xs">
+            <div className="p-2.5">
+              <span className="font-mono text-xs text-[var(--foreground-muted)] uppercase block mb-0.5">
+                Customer
               </span>
-              <span className="font-semibold text-[var(--foreground)] truncate block">
+              <span className="font-medium text-[var(--foreground)] truncate block">
                 {activeMeta.customer_name || "N/A"} ({activeMeta.customer_code || "CUST-1024"})
               </span>
             </div>
-
-            <div className="p-2 rounded-xl bg-[var(--background-secondary)]/50 border border-[var(--card-border)]">
-              <span className="text-[10px] text-[var(--foreground-muted)] uppercase font-semibold block mb-0.5">
-                Hardware Device
+            <div className="p-2.5">
+              <span className="font-mono text-xs text-[var(--foreground-muted)] uppercase block mb-0.5">
+                Device
               </span>
               <span className="font-mono text-[var(--foreground)] block">
                 {activeMeta.device_code || "DEV-8821"}
               </span>
             </div>
-
-            <div className="p-2 rounded-xl bg-[var(--background-secondary)]/50 border border-[var(--card-border)]">
-              <span className="text-[10px] text-[var(--foreground-muted)] uppercase font-semibold block mb-0.5">
-                Expected Risk Band
+            <div className="p-2.5">
+              <span className="font-mono text-xs text-[var(--foreground-muted)] uppercase block mb-0.5">
+                Expected Band
               </span>
-              <span className="font-bold text-[var(--foreground)] block">
+              <span className="font-mono text-[var(--foreground)] block">
                 {activeMeta.expected_risk_band || "CRITICAL (>80.0)"}
               </span>
             </div>
-
-            <div className="p-2 rounded-xl bg-[var(--background-secondary)]/50 border border-[var(--card-border)]">
-              <span className="text-[10px] text-[var(--foreground-muted)] uppercase font-semibold block mb-0.5">
-                Expected Signals
+            <div className="p-2.5">
+              <span className="font-mono text-xs text-[var(--foreground-muted)] uppercase block mb-0.5">
+                Signals
               </span>
-              <span className="font-mono text-xs text-[var(--foreground-muted)] truncate block">
-                {Array.isArray(activeMeta.expected_signals) ? activeMeta.expected_signals.join(", ") : "Multi-Engine Signal"}
+              <span className="font-mono text-[var(--foreground-muted)] truncate block">
+                {Array.isArray(activeMeta.expected_signals)
+                  ? activeMeta.expected_signals.join(", ")
+                  : "Multi-Engine"}
               </span>
             </div>
           </div>
 
-          {/* Key Findings List */}
-          <div className="p-3.5 rounded-xl obsidian-card border border-[var(--card-border)]">
-            <span className="text-[11px] font-bold text-[var(--foreground)] uppercase tracking-wider block mb-1.5">
-              Key Diagnostic Findings
-            </span>
-            <ul className="space-y-1.5">
-              {(activeMeta.key_findings && activeMeta.key_findings.length > 0 ? activeMeta.key_findings : [
-                "Transaction amount exceeds customer rolling 30-day median",
-                "New hardware device pairing observed off-hours",
-                "Rapid liquidation path identified into multi-hop mule ring",
-              ]).map((kf: string, i: number) => (
-                <li key={i} className="text-xs text-[var(--foreground-muted)] flex items-start gap-2">
-                  <span className="text-emerald-400 font-bold shrink-0 mt-0.5">•</span>
-                  <span>{kf}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Live Trigger Result Banner if triggered */}
           {result && (
-            <div className="mt-4 p-4 rounded-xl obsidian-card border border-emerald-500/30 text-[var(--foreground)] flex flex-wrap items-center justify-between gap-3 text-xs shadow-md">
-              <div className="flex items-center gap-3">
-                <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-                <div>
-                  <div className="font-bold flex items-center gap-2">
-                    <span>Live Pipeline Scored: {result.transaction_code}</span>
-                    <RiskBadge level={result.risk_level || "critical"} score={result.risk_score || 94.3} />
-                  </div>
-                  <div className="text-[var(--foreground-muted)] text-[11px] font-mono mt-0.5">
-                    Txn: {result.engine_scores?.transaction_risk || 94.3} | Beh: {result.engine_scores?.behavior_risk || 91.2} | ATO: {result.engine_scores?.ato_risk || 98.4} | Net: {result.engine_scores?.network_risk || 95.0}
-                  </div>
+            <div className="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--verdigris)] text-[var(--foreground)] flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div>
+                <div className="font-medium flex items-center gap-2">
+                  <span className="font-mono text-[var(--verdigris-text)]">✓ SCORED</span>
+                  <span className="font-mono">{result.transaction_code}</span>
+                  <RiskBadge
+                    level={result.risk_level || "critical"}
+                    score={result.risk_score || 94.3}
+                  />
+                </div>
+                <div className="text-[var(--foreground-muted)] text-xs font-mono mt-1 tabular-nums">
+                  Txn {result.engine_scores?.transaction_risk || 94.3} · Beh{" "}
+                  {result.engine_scores?.behavior_risk || 91.2} · ATO{" "}
+                  {result.engine_scores?.ato_risk || 98.4} · Net{" "}
+                  {result.engine_scores?.network_risk || 95.0}
                 </div>
               </div>
 
               <div className="flex items-center gap-3">
-                <span className="font-bold text-emerald-400 font-mono text-xs">
-                  Action: {result.action_recommended || "AUTO_FREEZE"}
+                <span className="font-mono text-xs text-[var(--brass-text)]">
+                  {result.action_recommended || "AUTO_FREEZE"}
                 </span>
                 <button
                   type="button"
                   onClick={() => handleInspect(result.transaction_code)}
-                  className="px-3.5 py-1.5 rounded-xl bg-[var(--accent-primary)] hover:opacity-90 text-white font-semibold text-xs shadow-xs cursor-pointer"
+                  className="px-3 py-1 rounded-lg bg-[var(--brass)] text-[var(--ink)] font-mono text-xs font-medium cursor-pointer"
                 >
-                  View Details
+                  Inspect
                 </button>
               </div>
             </div>

@@ -27,22 +27,22 @@ function ChatMessage({ msg, compareMode }: { msg: Message; compareMode?: boolean
   return (
     <div className={`flex gap-3 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
       {msg.role === 'assistant' && (
-        <div className="w-8 h-8 rounded-full bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center flex-shrink-0">
-          <Zap className="w-4 h-4 text-indigo-400" />
+        <div className="w-8 h-8 rounded-lg bg-[var(--brass)] text-[var(--ink)] border border-[var(--brass)] flex items-center justify-center flex-shrink-0">
+          <Zap className="w-4 h-4 text-[var(--brass-text)]" />
         </div>
       )}
-      <div className={`max-w-[80%] rounded-xl px-4 py-3 ${msg.role === 'user' ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-200'}`}>
+      <div className={`max-w-[80%] rounded-lg px-4 py-3 ${msg.role === 'user' ? 'bg-[var(--brass)] text-[var(--ink)] text-white' : 'bg-slate-800 text-slate-200'}`}>
         <p className="text-sm whitespace-pre-wrap">{msg.content}</p>
         {msg.role === 'assistant' && (msg.tokens || msg.latency) && (
           <div className="flex gap-3 mt-2 pt-2 border-t border-slate-700/50">
             {msg.tokens && <span className="text-xs text-slate-400">{msg.tokens} tokens</span>}
             {msg.latency && <span className="text-xs text-slate-400">{msg.latency}ms latency</span>}
-            {msg.model && <span className="text-xs text-indigo-400">{msg.model}</span>}
+            {msg.model && <span className="text-xs text-[var(--brass-text)]">{msg.model}</span>}
           </div>
         )}
       </div>
       {msg.role === 'user' && (
-        <div className="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center flex-shrink-0 text-xs text-slate-300">U</div>
+        <div className="w-8 h-8 rounded-lg bg-slate-700 flex items-center justify-center flex-shrink-0 text-xs text-slate-300">U</div>
       )}
     </div>
   );
@@ -117,7 +117,7 @@ export default function PlaygroundPage() {
             <label className="text-xs text-slate-400 mb-1.5 block">Model</label>
             <div className="relative">
               <select
-                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white appearance-none focus:outline-none focus:border-indigo-500"
+                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white appearance-none focus:outline-none focus:border-[var(--brass)]"
                 value={model.id}
                 onChange={(e) => setModel(MODELS.find(m => m.id === e.target.value) || MODELS[0])}
               >
@@ -134,7 +134,7 @@ export default function PlaygroundPage() {
               <label className="text-xs text-slate-400 mb-1.5 block">Compare Model</label>
               <div className="relative">
                 <select
-                  className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white appearance-none focus:outline-none focus:border-cyan-500"
+                  className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white appearance-none focus:outline-none focus:border-[var(--verdigris)]"
                   value={model2.id}
                   onChange={(e) => setModel2(MODELS.find(m => m.id === e.target.value) || MODELS[1])}
                 >
@@ -155,7 +155,7 @@ export default function PlaygroundPage() {
               type="range" min={0} max={2} step={0.1}
               value={temperature}
               onChange={(e) => setTemperature(parseFloat(e.target.value))}
-              className="w-full accent-indigo-500"
+              className="w-full accent-border-[var(--brass)]"
             />
             <div className="flex justify-between text-xs text-slate-500 mt-0.5">
               <span>Precise</span><span>Creative</span>
@@ -172,7 +172,7 @@ export default function PlaygroundPage() {
               type="range" min={256} max={8192} step={256}
               value={maxTokens}
               onChange={(e) => setMaxTokens(parseInt(e.target.value))}
-              className="w-full accent-indigo-500"
+              className="w-full accent-border-[var(--brass)]"
             />
           </div>
 
@@ -180,7 +180,7 @@ export default function PlaygroundPage() {
           <div>
             <label className="text-xs text-slate-400 mb-1.5 block">System Prompt</label>
             <textarea
-              className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 resize-none"
+              className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[var(--brass)] resize-none"
               rows={4}
               placeholder="You are a helpful assistant..."
               value={systemPrompt}
@@ -190,7 +190,7 @@ export default function PlaygroundPage() {
 
           {/* Token counter */}
           <div className="flex items-center gap-2 bg-slate-800/50 rounded-lg px-3 py-2">
-            <BarChart2 className="w-4 h-4 text-cyan-400" />
+            <BarChart2 className="w-4 h-4 text-[var(--verdigris-text)]" />
             <div>
               <div className="text-xs text-slate-400">Session tokens</div>
               <div className="text-sm font-medium text-white">{totalTokens.toLocaleString()}</div>
@@ -201,7 +201,7 @@ export default function PlaygroundPage() {
           <div className="space-y-2">
             <button
               onClick={() => setCompareMode(!compareMode)}
-              className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${compareMode ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30' : 'bg-slate-800 text-slate-300 hover:text-white border border-slate-700'}`}
+              className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${compareMode ? 'bg-[var(--card-bg)] text-[var(--verdigris-text)] border border-[var(--verdigris)]' : 'bg-slate-800 text-slate-300 hover:text-white border border-slate-700'}`}
             >
               <GitCompare className="w-4 h-4" /> Compare mode {compareMode ? 'ON' : 'OFF'}
             </button>
@@ -229,15 +229,15 @@ export default function PlaygroundPage() {
         {/* Main chat */}
         <div className="flex-1 flex flex-col">
           {compareMode && (
-            <div className="px-4 py-2 bg-slate-900/50 border-b border-slate-800 text-xs font-medium text-indigo-400">
+            <div className="px-4 py-2 bg-slate-900/50 border-b border-slate-800 text-xs font-medium text-[var(--brass-text)]">
               {model.name}
             </div>
           )}
           <div className="flex-1 overflow-y-auto p-4 space-y-4">
             {messages.length === 0 && (
               <div className="flex flex-col items-center justify-center h-full text-center">
-                <div className="w-16 h-16 bg-indigo-500/10 rounded-2xl flex items-center justify-center mb-4">
-                  <Zap className="w-8 h-8 text-indigo-400" />
+                <div className="w-16 h-16 bg-[var(--brass)] text-[var(--ink)] rounded-lg flex items-center justify-center mb-4">
+                  <Zap className="w-8 h-8 text-[var(--brass-text)]" />
                 </div>
                 <h3 className="text-lg font-semibold text-white mb-2">Start a conversation</h3>
                 <p className="text-slate-400 text-sm max-w-sm">Type a message below or select a template from the library</p>
@@ -246,13 +246,13 @@ export default function PlaygroundPage() {
             {messages.map((msg, i) => <ChatMessage key={i} msg={msg} />)}
             {loading && (
               <div className="flex gap-3">
-                <div className="w-8 h-8 rounded-full bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center">
-                  <Zap className="w-4 h-4 text-indigo-400" />
+                <div className="w-8 h-8 rounded-lg bg-[var(--brass)] text-[var(--ink)] border border-[var(--brass)] flex items-center justify-center">
+                  <Zap className="w-4 h-4 text-[var(--brass-text)]" />
                 </div>
-                <div className="bg-slate-800 rounded-xl px-4 py-3">
+                <div className="bg-slate-800 rounded-lg px-4 py-3">
                   <div className="flex gap-1">
                     {[0, 1, 2].map(i => (
-                      <div key={i} className="w-2 h-2 bg-slate-500 rounded-full animate-bounce" style={{ animationDelay: `${i * 0.15}s` }} />
+                      <div key={i} className="w-2 h-2 bg-slate-500 rounded-lg " style={{ animationDelay: `${i * 0.15}s` }} />
                     ))}
                   </div>
                 </div>
@@ -262,7 +262,7 @@ export default function PlaygroundPage() {
           <div className="p-4 border-t border-slate-800">
             <div className="flex gap-3">
               <textarea
-                className="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-indigo-500 resize-none"
+                className="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-[var(--brass)] resize-none"
                 rows={2}
                 placeholder="Type a message..."
                 value={input}
@@ -272,7 +272,7 @@ export default function PlaygroundPage() {
               <button
                 onClick={handleSend}
                 disabled={loading || !input.trim()}
-                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl transition-colors flex items-center gap-2 text-sm font-medium"
+                className="px-4 py-2 bg-[var(--brass)] text-[var(--ink)] hover:bg-[var(--brass)] text-[var(--ink)] disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg transition-colors flex items-center gap-2 text-sm font-medium"
               >
                 <Send className="w-4 h-4" /> Send
               </button>
@@ -283,7 +283,7 @@ export default function PlaygroundPage() {
         {/* Compare panel */}
         {compareMode && (
           <div className="flex-1 flex flex-col">
-            <div className="px-4 py-2 bg-slate-900/50 border-b border-slate-800 text-xs font-medium text-cyan-400">
+            <div className="px-4 py-2 bg-slate-900/50 border-b border-slate-800 text-xs font-medium text-[var(--verdigris-text)]">
               {model2.name}
             </div>
             <div className="flex-1 overflow-y-auto p-4 space-y-4">

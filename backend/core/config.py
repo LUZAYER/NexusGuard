@@ -25,7 +25,10 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 480
 
-    cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
+    cors_origins: str = (
+        "http://localhost:3000,http://127.0.0.1:3000,"
+        "http://localhost,https://localhost,capacitor://localhost,http://localhost:5173"
+    )
 
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "qwen3:8b"

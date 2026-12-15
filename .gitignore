@@ -26,6 +26,11 @@ env/
 *.pid
 *.port
 
+# Mobile build caches & local SDK overrides
+mobile/dist/
+mobile/android/.gradle/
+mobile/android/local.properties
+
 # OS / Editor / Scratch
 .DS_Store
 Thumbs.db

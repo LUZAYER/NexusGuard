@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+:root,
+html.dark {
+  color-scheme: dark;
+  --ink: #0F1311;
+  --ink-2: #171C19;
+  --ink-3: #1E2521;
+  --rule: #2A312D;
+  --bone: #E9E4D6;
+  --bone-dim: #A39F92;
+  --brass: #B79A5B;
+  --verdigris: #4F7F6F;
+  --vermilion: #D8431F;
+
+  --bg: var(--ink);
+  --surface: var(--ink-2);
+  --surface-alt: var(--ink-3);
+  --fg: var(--bone);
+  --fg-muted: var(--bone-dim);
+  --border: var(--rule);
+}
+
+html.light {
+  color-scheme: light;
+  --ink: #0F1311;
+  --ink-2: #171C19;
+  --ink-3: #D6D0BE;
+  --rule: #C7C1B1;
+  --bone: #E9E4D6;
+  --bone-dim: #4C534E;
+  --brass: #8F6F2E;
+  --verdigris: #2E574A;
+  --vermilion: #B83112;
+
+  --bg: var(--bone);
+  --surface: #DFD9C8;
+  --surface-alt: #D6D0BE;
+  --fg: var(--ink);
+  --fg-muted: var(--bone-dim);
+  --border: var(--rule);
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: "Hanken Grotesk", ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-serif-display {
+  font-family: "Newsreader", Georgia, "Times New Roman", serif;
+}
+
+.font-mono-data {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.safe-top {
+  padding-top: max(env(safe-area-inset-top, 0px), 12px);
+}
+
+.safe-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 10px);
+}

@@ -108,19 +108,19 @@ export default function CustomersPage() {
   });
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-6 w-full">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--card-border)] pb-5">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+            <span className="px-2 py-0.5 rounded text-xs font-mono font-bold bg-[var(--card-bg)] text-[var(--brass-text)] border border-[var(--brass)]">
               CUSTOMER 360° INTELLIGENCE
             </span>
-            <span className="text-[10px] font-mono text-[var(--foreground-muted)]">
+            <span className="text-xs font-mono text-[var(--foreground-muted)]">
               Enterprise Entity CRM
             </span>
           </div>
-          <h1 className="text-2xl font-extrabold text-[var(--foreground)] tracking-tight flex items-center gap-2">
+          <h1 className="text-2xl font-semibold text-[var(--foreground)] tracking-tight flex items-center gap-2">
             <UserCheck className="w-6 h-6 text-[var(--accent-primary)]" />
             <span>Customer 360° Repository</span>
             <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[var(--surface-hover)] border border-[var(--card-border)] text-[var(--foreground)]">
@@ -132,14 +132,14 @@ export default function CustomersPage() {
           </p>
         </div>
 
-        <button className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[var(--accent-primary)] hover:opacity-90 text-white shadow-xs transition-opacity cursor-pointer">
+        <button className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-[var(--accent-primary)] hover:opacity-90 text-white  transition-opacity cursor-pointer">
           <Plus className="w-4 h-4" />
           <span>Manual KYC Ingestion</span>
         </button>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="p-4 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div className="p-4 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
         {/* Search Input */}
         <div className="relative flex-1 w-full sm:w-auto">
           <Search className="w-4 h-4 text-[var(--foreground-muted)] absolute left-3 top-2.5" />
@@ -148,18 +148,18 @@ export default function CustomersPage() {
             placeholder="Search by customer name, NID, phone, or customer ID..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 rounded-xl bg-[var(--surface-hover)] border border-[var(--card-border)] text-[var(--foreground)] text-xs focus:outline-hidden focus:border-[var(--accent-primary)]"
+            className="w-full pl-9 pr-4 py-2 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)] text-[var(--foreground)] text-xs focus:outline-hidden focus:border-[var(--accent-primary)]"
           />
         </div>
 
         {/* Risk Level Pills */}
         <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto">
-          <span className="text-[var(--foreground-muted)] font-bold text-[10px] uppercase font-mono mr-1">Risk:</span>
+          <span className="text-[var(--foreground-muted)] font-bold text-xs uppercase font-mono mr-1">Risk:</span>
           {['ALL', 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW'].map((lvl) => (
             <button
               key={lvl}
               onClick={() => setRiskFilter(lvl)}
-              className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all border cursor-pointer ${
+              className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors border cursor-pointer ${
                 riskFilter === lvl
                   ? 'bg-[var(--accent-primary)] text-white border-[var(--accent-primary)]'
                   : 'bg-[var(--surface-hover)] text-[var(--foreground-muted)] border-[var(--card-border)] hover:text-[var(--foreground)]'
@@ -172,10 +172,10 @@ export default function CustomersPage() {
       </div>
 
       {/* Customers Table */}
-      <div className="rounded-2xl border border-[var(--card-border)] obsidian-card overflow-hidden">
+      <div className="rounded-lg border border-[var(--card-border)] obsidian-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[var(--surface-hover)] text-[var(--foreground-muted)] uppercase font-semibold text-[10px] tracking-wider border-b border-[var(--card-border)]">
+            <thead className="bg-[var(--surface-hover)] text-[var(--foreground-muted)] uppercase font-semibold text-xs tracking-wider border-b border-[var(--card-border)]">
               <tr>
                 <th className="py-3 px-4">Customer ID</th>
                 <th className="py-3 px-4">Full Legal Name</th>
@@ -206,7 +206,7 @@ export default function CustomersPage() {
                     {c.phone}
                   </td>
                   <td className="py-3 px-4 font-sans">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                    <span className="px-2 py-0.5 rounded text-xs font-bold bg-blue-500/10 text-blue-400 border border-blue-500/20">
                       {c.kycTier}
                     </span>
                   </td>
@@ -218,7 +218,7 @@ export default function CustomersPage() {
                   </td>
                   <td className="py-3 px-4">
                     <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${
+                      className={`px-2 py-0.5 rounded text-xs font-mono font-bold border ${
                         c.riskRating === 'CRITICAL'
                           ? 'bg-red-500/15 text-red-400 border-red-500/30'
                           : c.riskRating === 'HIGH'

@@ -1,206 +1,143 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import type { Metadata } from 'next'
-import PricingCards from '@/components/landing/PricingCards'
-import { Check, X, ChevronDown, ChevronUp } from 'lucide-react'
+import { useState } from "react";
+import Link from "next/link";
+import PricingCards from "@/components/landing/PricingCards";
+import { ChevronDown, ChevronUp } from "lucide-react";
 
-// Note: metadata must be in a server component; kept here for reference
-// export const metadata: Metadata = { ... }
-
-const comparisonRows = [
-  { feature: 'Transactions per month', starter: '50,000', pro: '500,000', enterprise: 'Unlimited (15k+ TPS)' },
-  { feature: 'Dual ML Scoring (<25ms)', starter: true, pro: true, enterprise: true },
-  { feature: 'Customer 360° & Risk Timeline', starter: 'Basic', pro: 'Full CRM', enterprise: 'Full + Multi-Entity' },
-  { feature: 'Sanctions, PEP & Adverse Media', starter: false, pro: true, enterprise: true },
-  { feature: 'NetworkX Multi-Hop Mule Graph', starter: '2-hop', pro: '4-hop cycle detection', enterprise: 'Custom GNN cluster' },
-  { feature: 'WalletGuard Biometric ATO', starter: true, pro: true, enterprise: true },
-  { feature: 'Maker-Checker 4-Eyes Case Approvals', starter: false, pro: true, enterprise: true },
-  { feature: 'Autonomous LangGraph SAR Generation', starter: false, pro: true, enterprise: true },
-  { feature: 'BFIU Regulatory Compliance Calendar', starter: false, pro: true, enterprise: true },
-  { feature: 'Tamper-Evident SHA-256 Audit Ledger', starter: '30 days', pro: '1 Year Retention', enterprise: 'Permanent Sovereign' },
-  { feature: 'Data residency & Air-Gapped On-Prem', starter: false, pro: false, enterprise: true },
-  { feature: 'Core Banking Connectors (Finacle/Temenos)', starter: false, pro: 'Standard Webhooks', enterprise: 'Native Connectors' },
-  { feature: 'SLA Guarantee', starter: '99.5%', pro: '99.95%', enterprise: '99.99% Enterprise' },
-  { feature: 'Dedicated Financial Crime Pod', starter: false, pro: 'Priority Email', enterprise: '24/7 Dedicated' },
-]
-
-const faqs = [
+const FAQS = [
   {
-    q: 'What counts as an "event"?',
-    a: 'An event is any unit of observability data: an LLM call, a tool invocation, a span start/end, a custom log entry, or a cost record. We designed the event model to be generous — most agent turns generate 5–15 events.',
+    q: "What counts as an evaluated transaction?",
+    a: "One financial event scored through the REST API or streaming worker — including P2P transfers, merchant payments, agent cash-outs, or login risk checks.",
   },
   {
-    q: 'Can I use NexusGuard with my existing OpenTelemetry setup?',
-    a: 'Yes. NexusGuard is natively OTel-compatible. Send your OTLP data directly to our collector endpoint, or use our SDK which wraps your agents and emits standard OTel spans automatically.',
+    q: "Do we need external LLM API keys for case dossiers?",
+    a: "No. Enterprise and Sovereign tiers run local inference via Ollama or vLLM inside your network perimeter so customer records never cross external APIs.",
   },
   {
-    q: 'What happens if I exceed my monthly event limit?',
-    a: 'On the Starter plan, events are dropped after the limit. On Pro, we send you an alert and you can choose to upgrade or enable auto-sampling. We never cut access to your existing data.',
+    q: "Where do the 21.5M transaction figures come from?",
+    a: "Every benchmark metric is generated against our deterministic synthetic MFS dataset calibrated for Bangladesh rails. Full holdout methodology is documented at /evals.",
   },
   {
-    q: 'Is there a free trial for the Pro plan?',
-    a: "Yes — 14-day full Pro trial, no credit card required. All features unlocked, 10M events included. After the trial you can keep using the Starter plan for free.",
+    q: "How is Maker-Checker enforced?",
+    a: "Models only score and rank risk. Account holds and BFIU STR exports require an authorized officer countersignature, recorded into a chained SHA-256 audit log.",
   },
-  {
-    q: 'How does the annual discount work?',
-    a: "Pay for 12 months upfront and get 2 months free (20% discount). You can switch from monthly to annual at any time and we'll prorate the difference.",
-  },
-  {
-    q: 'Do you support self-hosted / on-premises deployment?',
-    a: 'Yes, via our Enterprise plan. We offer Docker Compose, Helm charts, and a fully managed VPC deployment option. Contact our sales team for details.',
-  },
-  {
-    q: 'What LLM providers and agent frameworks do you support?',
-    a: 'We support 400+ LLMs via OpenAI-compatible APIs and native integrations. For frameworks: LangChain, LangGraph, CrewAI, AutoGen, LlamaIndex, OpenAI Agents SDK, Mistral, and 8+ more.',
-  },
-  {
-    q: 'How is my data secured?',
-    a: 'All data is encrypted at rest (AES-256) and in transit (TLS 1.3). We are SOC2 Type II certified, GDPR compliant, and offer data residency options (US, EU, AP) on Enterprise.',
-  },
-]
-
-function FAQItem({ q, a }: { q: string; a: string }) {
-  const [open, setOpen] = useState(false)
-  return (
-    <div className="border-b border-white/10">
-      <button
-        onClick={() => setOpen(!open)}
-        className="flex w-full items-center justify-between gap-4 py-5 text-left"
-      >
-        <span className="text-sm font-medium text-white md:text-base">{q}</span>
-        {open ? (
-          <ChevronUp className="h-4 w-4 shrink-0 text-indigo-400" />
-        ) : (
-          <ChevronDown className="h-4 w-4 shrink-0 text-slate-400" />
-        )}
-      </button>
-      {open && <p className="pb-5 text-sm leading-relaxed text-slate-400">{a}</p>}
-    </div>
-  )
-}
-
-function Cell({ val }: { val: string | boolean }) {
-  if (val === true) return <Check className="mx-auto h-4 w-4 text-cyan-400" />
-  if (val === false) return <X className="mx-auto h-4 w-4 text-slate-600" />
-  return <span className="text-sm text-slate-300">{val}</span>
-}
+];
 
 export default function PricingPage() {
-  const [annual, setAnnual] = useState(false)
+  const [annual, setAnnual] = useState(false);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   return (
-    <div className="min-h-screen bg-slate-950 px-4 py-24">
-      <div className="mx-auto max-w-6xl">
-        {/* Header */}
-        <div className="mb-14 text-center">
-          <h1 className="mb-4 text-5xl font-black text-white md:text-6xl">
-            Simple,{' '}
-            <span className="bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">
-              transparent pricing
+    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] py-20 lg:py-28">
+      <div className="w-full px-4 sm:px-6 lg:px-8 space-y-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end border-b border-[var(--rule)] pb-10">
+          <div className="lg:col-span-8 space-y-3">
+            <span className="font-mono text-xs uppercase tracking-[0.08em] text-[var(--brass-text)]">
+              LICENSING &amp; SOVEREIGN DEPLOYMENT
             </span>
-          </h1>
-          <p className="mb-8 text-lg text-slate-400">
-            Start free and scale as your AI platform grows.
-          </p>
+            <h1 className="font-display text-4xl sm:text-5xl font-normal tracking-[-0.025em] leading-[1.05]">
+              Sandbox to Air-Gapped Sovereign Core
+            </h1>
+            <div className="flex flex-wrap gap-2 pt-1 font-mono text-xs uppercase tracking-[0.06em]">
+              <span className="border border-[var(--rule)] bg-[var(--card-bg)] px-2 py-0.5">p95 &lt; 15ms SLA</span>
+              <span className="border border-[var(--rule)] bg-[var(--card-bg)] px-2 py-0.5">Zero Cloud PII Egress</span>
+              <span className="border border-[var(--rule)] bg-[var(--card-bg)] px-2 py-0.5">BFIU goAML Export</span>
+            </div>
+          </div>
 
-          {/* Toggle */}
-          <div className="inline-flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-1">
-            <button
-              onClick={() => setAnnual(false)}
-              className={`rounded-lg px-5 py-2 text-sm font-medium transition-all ${
-                !annual ? 'bg-indigo-500 text-white' : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              Monthly
-            </button>
-            <button
-              onClick={() => setAnnual(true)}
-              className={`flex items-center gap-2 rounded-lg px-5 py-2 text-sm font-medium transition-all ${
-                annual ? 'bg-indigo-500 text-white' : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              Annual
-              <span className="rounded-full bg-cyan-500/20 px-2 py-0.5 text-xs text-cyan-400">
-                Save 20%
-              </span>
-            </button>
+          <div className="lg:col-span-4 flex lg:justify-end">
+            <div className="inline-flex border border-[var(--rule)] bg-[var(--card-bg)] rounded-lg">
+              <button
+                type="button"
+                onClick={() => setAnnual(false)}
+                className={`px-4 py-2 font-mono text-xs uppercase tracking-wider cursor-pointer ${
+                  !annual
+                    ? "bg-[var(--brass)] text-[var(--ink)] font-medium"
+                    : "text-[var(--foreground-muted)]"
+                }`}
+              >
+                Monthly
+              </button>
+              <button
+                type="button"
+                onClick={() => setAnnual(true)}
+                className={`px-4 py-2 font-mono text-xs uppercase tracking-wider border-l border-[var(--rule)] cursor-pointer ${
+                  annual
+                    ? "bg-[var(--brass)] text-[var(--ink)] font-medium"
+                    : "text-[var(--foreground-muted)]"
+                }`}
+              >
+                Annual (-16%)
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* Pricing Cards */}
-        <div className="mb-20">
-          <PricingCards annual={annual} />
-        </div>
+        <PricingCards annual={annual} />
 
-        {/* Comparison Table */}
-        <div className="mb-20">
-          <h2 className="mb-8 text-2xl font-bold text-white">Full feature comparison</h2>
-          <div className="overflow-x-auto rounded-2xl border border-white/10">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-white/10 bg-white/5">
-                  <th className="px-6 py-4 text-left text-sm font-medium text-slate-400">
-                    Feature
-                  </th>
-                  <th className="px-6 py-4 text-center text-sm font-semibold text-white">
-                    FinTech Pilot ($499)
-                  </th>
-                  <th className="px-6 py-4 text-center text-sm font-semibold text-indigo-400">
-                    Enterprise Core ($4,500)
-                  </th>
-                  <th className="px-6 py-4 text-center text-sm font-semibold text-white">
-                    Tier-1 Bank (Custom)
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {comparisonRows.map((row, i) => (
-                  <tr
-                    key={row.feature}
-                    className={`border-b border-white/5 ${i % 2 === 0 ? '' : 'bg-white/[0.02]'}`}
-                  >
-                    <td className="px-6 py-3.5 text-sm text-slate-300">{row.feature}</td>
-                    <td className="px-6 py-3.5 text-center">
-                      <Cell val={row.starter} />
-                    </td>
-                    <td className="bg-indigo-500/5 px-6 py-3.5 text-center">
-                      <Cell val={row.pro} />
-                    </td>
-                    <td className="px-6 py-3.5 text-center">
-                      <Cell val={row.enterprise} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pt-8 border-t border-[var(--rule)]">
+          <div className="lg:col-span-4 space-y-2">
+            <span className="font-mono text-xs uppercase tracking-[0.08em] text-[var(--brass-text)]">
+              PROCUREMENT NOTES
+            </span>
+            <h2 className="font-display text-2xl sm:text-3xl font-normal">
+              Questions compliance &amp; infosec teams ask first.
+            </h2>
           </div>
-        </div>
 
-        {/* FAQ */}
-        <div className="mx-auto max-w-3xl">
-          <h2 className="mb-8 text-2xl font-bold text-white">Frequently asked questions</h2>
-          <div>
-            {faqs.map((faq) => (
-              <FAQItem key={faq.q} q={faq.q} a={faq.a} />
+          <div className="lg:col-span-8 divide-y divide-[var(--rule)] border-y border-[var(--rule)]">
+            {FAQS.map((item, idx) => (
+              <div key={item.q}>
+                <button
+                  type="button"
+                  onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
+                  className="flex w-full items-center justify-between gap-4 py-4 text-left cursor-pointer"
+                >
+                  <span className="text-sm font-medium text-[var(--foreground)]">
+                    {item.q}
+                  </span>
+                  {openFaq === idx ? (
+                    <ChevronUp className="w-4 h-4 text-[var(--brass-text)] shrink-0" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4 text-[var(--foreground-muted)] shrink-0" />
+                  )}
+                </button>
+                {openFaq === idx && (
+                  <p className="pb-4 text-xs sm:text-sm text-[var(--foreground-muted)] leading-relaxed max-w-[66ch]">
+                    {item.a}
+                  </p>
+                )}
+              </div>
             ))}
           </div>
         </div>
 
-        {/* Bottom CTA */}
-        <div className="mt-20 rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-indigo-950/60 to-slate-900 p-10 text-center">
-          <h3 className="mb-3 text-2xl font-bold text-white">Still have questions?</h3>
-          <p className="mb-6 text-slate-400">
-            Talk to our team. We&apos;ll help you find the right plan.
-          </p>
-          <a
-            href="/contact"
-            className="inline-block rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 px-8 py-3 font-semibold text-white shadow-xl shadow-indigo-500/30 hover:from-indigo-400 hover:to-cyan-400"
-          >
-            Contact sales
-          </a>
+        <div className="border border-[var(--rule)] bg-[var(--card-bg)] p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h3 className="font-display text-2xl font-normal">
+              Ready for technical evaluation?
+            </h3>
+            <p className="text-xs sm:text-sm text-[var(--foreground-muted)] mt-1">
+              Review our synthetic holdout benchmarks or request a live session.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href="/evals"
+              className="px-4 py-2.5 border border-[var(--rule)] font-mono text-xs uppercase tracking-wider rounded-lg hover:border-[var(--brass)]"
+            >
+              Read the evaluation
+            </Link>
+            <Link
+              href="/demo"
+              className="px-5 py-2.5 bg-[var(--brass)] text-[var(--ink)] font-mono text-xs font-medium uppercase tracking-wider rounded-lg"
+            >
+              Request Institutional Demo
+            </Link>
+          </div>
         </div>
       </div>
     </div>
-  )
+  );
 }

@@ -556,16 +556,16 @@ export const mockPricingTiers = [
 ];
 
 export const mockIntegrations = [
-  { name: 'OpenTelemetry', category: 'Observability', status: 'connected', icon: '🔭', description: 'Native gRPC/HTTP OTLP exporter & trace collector' },
-  { name: 'LangGraph', category: 'Agent Framework', status: 'connected', icon: '🕸️', description: 'State machine checkpointing & loop detection' },
-  { name: 'CrewAI', category: 'Agent Framework', status: 'connected', icon: '🤖', description: 'Multi-agent crew telemetry & role delegation' },
-  { name: 'Ollama (Local LLM)', category: 'Runtime', status: 'connected', icon: '🦙', description: 'Offline privacy-first inference for Llama 3.1 & DeepSeek' },
-  { name: 'pgvector / Postgres', category: 'Vector Store', status: 'connected', icon: '🐘', description: 'Semantic retrieval & contextual RAG memory' },
-  { name: 'Arize Phoenix', category: 'Observability', status: 'available', icon: '🔥', description: 'Notebook LLM tracing & evaluation bridge' },
-  { name: 'n8n Workflow Automation', category: 'Automation', status: 'connected', icon: '⚡', description: 'Self-hosted automated webhook trigger pipelines' },
-  { name: 'bKash Simulator Connector', category: 'Fintech Rail', status: 'connected', icon: '📱', description: 'Sandbox MFS webhook & IPN event ingestion' },
-  { name: 'Slack Alerts', category: 'Notifications', status: 'connected', icon: '💬', description: 'Real-time incident & circuit breaker alerts' },
-  { name: 'GitHub Actions', category: 'CI/CD', status: 'connected', icon: '🐙', description: 'Automated evaluation gates on PR merges' },
+  { name: 'OpenTelemetry', category: 'Observability', status: 'connected', icon: 'OTL', description: 'Native gRPC/HTTP OTLP exporter & trace collector' },
+  { name: 'LangGraph', category: 'Agent Framework', status: 'connected', icon: 'LGR', description: 'State machine checkpointing & loop detection' },
+  { name: 'CrewAI', category: 'Agent Framework', status: 'connected', icon: 'CRW', description: 'Multi-agent crew telemetry & role delegation' },
+  { name: 'Ollama (Local LLM)', category: 'Runtime', status: 'connected', icon: 'OLM', description: 'Offline local inference inside sovereign perimeter' },
+  { name: 'pgvector / Postgres', category: 'Vector Store', status: 'connected', icon: 'PGV', description: 'Semantic retrieval & evidence indexing' },
+  { name: 'Arize Phoenix', category: 'Observability', status: 'available', icon: 'ARZ', description: 'Tracing & evaluation manifest bridge' },
+  { name: 'n8n Workflow Automation', category: 'Automation', status: 'connected', icon: 'N8N', description: 'Self-hosted automated webhook trigger pipelines' },
+  { name: 'MFS Simulator Connector', category: 'Fintech Rail', status: 'connected', icon: 'MFS', description: 'Sandbox MFS webhook & IPN event ingestion' },
+  { name: 'Slack Alerts', category: 'Notifications', status: 'connected', icon: 'SLK', description: 'Incident & escalation queue notifications' },
+  { name: 'GitHub Actions', category: 'CI/CD', status: 'connected', icon: 'GHA', description: 'Automated evaluation gates on PR merges' },
 ];
 
 export const mockAgents = [

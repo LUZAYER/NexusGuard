@@ -69,9 +69,9 @@ export function DocsDataFlowDiagram() {
   const [activeStep, setActiveStep] = useState(2);
 
   return (
-    <div className="rounded-2xl border border-[var(--card-border)] obsidian-card p-6 md:p-8 space-y-6">
+    <div className="rounded-lg border border-[var(--card-border)] obsidian-card p-6 md:p-8 space-y-6">
       <div>
-        <span className="text-[10px] font-mono uppercase tracking-wider text-[var(--accent-primary)] font-bold">
+        <span className="text-xs font-mono uppercase tracking-wider text-[var(--accent-primary)] font-bold">
           Data Lifecycle & Pipeline Flow
         </span>
         <h3 className="text-lg font-bold text-[var(--foreground)] mt-0.5">
@@ -88,17 +88,17 @@ export function DocsDataFlowDiagram() {
           <button
             key={s.step}
             onClick={() => setActiveStep(idx)}
-            className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+            className={`p-3 rounded-lg border text-left transition-colors cursor-pointer ${
               activeStep === idx
-                ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/10 text-[var(--foreground)] ring-1 ring-[var(--accent-primary)]/40 shadow-xs'
+                ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/10 text-[var(--foreground)] ring-1 ring-[var(--accent-primary)]/40 '
                 : 'border-[var(--card-border)] bg-[var(--card-bg)] text-[var(--foreground-muted)] hover:border-[var(--card-border-hover)]'
             }`}
           >
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono font-bold text-[var(--accent-primary)]">
+              <span className="text-xs font-mono font-bold text-[var(--accent-primary)]">
                 {s.step}
               </span>
-              <span className="text-[9px] font-mono opacity-60">
+              <span className="text-xs font-mono opacity-60">
                 {s.latency}
               </span>
             </div>
@@ -110,23 +110,23 @@ export function DocsDataFlowDiagram() {
       </div>
 
       {/* Active Stage Callout Box */}
-      <div className="p-5 rounded-2xl bg-[var(--surface-hover)] border border-[var(--card-border)] text-xs space-y-3">
+      <div className="p-5 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)] text-xs space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--card-border)] pb-2.5">
           <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded bg-[var(--accent-primary)] text-white font-mono text-[10px] font-bold">
+            <span className="px-2 py-0.5 rounded bg-[var(--accent-primary)] text-white font-mono text-xs font-bold">
               STAGE {STAGES[activeStep].step}
             </span>
             <span className="font-bold text-sm text-[var(--foreground)]">
               {STAGES[activeStep].title}
             </span>
           </div>
-          <div className="flex items-center gap-3 text-[11px] font-mono">
+          <div className="flex items-center gap-3 text-xs font-mono">
             <span className="text-[var(--foreground-muted)]">Engine: <strong className="text-[var(--foreground)]">{STAGES[activeStep].engine}</strong></span>
             <span className="text-emerald-400 font-bold">Latency: {STAGES[activeStep].latency}</span>
           </div>
         </div>
 
-        <p className="text-xs text-[var(--foreground)] leading-relaxed bg-[var(--card-bg)] p-3.5 rounded-xl border border-[var(--card-border)]">
+        <p className="text-xs text-[var(--foreground)] leading-relaxed bg-[var(--card-bg)] p-3.5 rounded-lg border border-[var(--card-border)]">
           {STAGES[activeStep].detail}
         </p>
       </div>

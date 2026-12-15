@@ -17,7 +17,7 @@ function ScoreDistribution({ data }: { data: { range: string; count: number }[] 
       {data.map((d) => (
         <div key={d.range} className="flex-1 flex flex-col items-center gap-1">
           <div
-            className="w-full bg-indigo-500/60 rounded-t hover:bg-indigo-500 transition-colors"
+            className="w-full bg-[var(--brass)] text-[var(--ink)] rounded-t hover:bg-[var(--brass)] text-[var(--ink)] transition-colors"
             style={{ height: `${(d.count / max) * 100}%` }}
             title={`${d.range}: ${d.count}`}
           />
@@ -34,7 +34,7 @@ export default function EvalDetailPage({ params }: { params: Promise<{ id: strin
 
   return (
     <div className="min-h-screen bg-slate-950 text-white p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
+      <div className="w-full space-y-6">
         {/* Header */}
         <div className="flex items-center gap-4">
           <Link href="/evals" className="p-2 hover:bg-slate-800 rounded-lg transition-colors">
@@ -50,7 +50,7 @@ export default function EvalDetailPage({ params }: { params: Promise<{ id: strin
         </div>
 
         {/* Config */}
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-5">
+        <div className="bg-slate-900 border border-slate-800 rounded-lg p-5">
           <h2 className="text-sm font-semibold text-slate-300 mb-3">Run Configuration</h2>
           <div className="grid grid-cols-4 gap-4">
             {[
@@ -70,12 +70,12 @@ export default function EvalDetailPage({ params }: { params: Promise<{ id: strin
         {/* Metric cards */}
         <div className="grid grid-cols-4 gap-4">
           {[
-            { label: 'Avg Score', value: `${(eval_.metrics.avgScore * 100).toFixed(1)}%`, icon: TrendingUp, color: 'text-indigo-400' },
+            { label: 'Avg Score', value: `${(eval_.metrics.avgScore * 100).toFixed(1)}%`, icon: TrendingUp, color: 'text-[var(--brass-text)]' },
             { label: 'Pass Rate', value: `${(eval_.metrics.passRate * 100).toFixed(1)}%`, icon: CheckCircle, color: 'text-emerald-400' },
             { label: 'Fail Rate', value: `${(eval_.metrics.failRate * 100).toFixed(1)}%`, icon: XCircle, color: 'text-red-400' },
-            { label: 'Avg Latency', value: `${eval_.metrics.avgLatency}ms`, icon: Clock, color: 'text-cyan-400' },
+            { label: 'Avg Latency', value: `${eval_.metrics.avgLatency}ms`, icon: Clock, color: 'text-[var(--verdigris-text)]' },
           ].map(stat => (
-            <div key={stat.label} className="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div key={stat.label} className="bg-slate-900 border border-slate-800 rounded-lg p-4">
               <div className="flex items-center gap-2 text-slate-400 text-sm mb-1">
                 <stat.icon className={`w-4 h-4 ${stat.color}`} />
                 {stat.label}
@@ -87,24 +87,24 @@ export default function EvalDetailPage({ params }: { params: Promise<{ id: strin
 
         {/* Charts */}
         <div className="grid grid-cols-2 gap-6">
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-5">
+          <div className="bg-slate-900 border border-slate-800 rounded-lg p-5">
             <h3 className="text-sm font-semibold text-slate-300 mb-4">Score Distribution</h3>
             <ScoreDistribution data={eval_.scoreDistribution} />
           </div>
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-5">
+          <div className="bg-slate-900 border border-slate-800 rounded-lg p-5">
             <h3 className="text-sm font-semibold text-slate-300 mb-4">Multi-Metric Radar</h3>
             <EvalScoreRadar data={eval_.radarData} />
           </div>
         </div>
 
         {/* Latency histogram */}
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-5">
+        <div className="bg-slate-900 border border-slate-800 rounded-lg p-5">
           <h3 className="text-sm font-semibold text-slate-300 mb-4">Latency Distribution</h3>
           <LatencyHistogram data={eval_.latencyHistogram} />
         </div>
 
         {/* Results table */}
-        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+        <div className="bg-slate-900 border border-slate-800 rounded-lg overflow-hidden">
           <div className="px-5 py-4 border-b border-slate-800">
             <h3 className="text-sm font-semibold text-slate-300">Results ({eval_.results.length} samples)</h3>
           </div>

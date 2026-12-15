@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import { Copy, Check } from 'lucide-react';
-import { clsx } from 'clsx';
+import React, { useState } from "react";
+import { Copy, Check } from "lucide-react";
+import { clsx } from "clsx";
 
 interface CodeBlockProps {
   code: string;
@@ -14,7 +14,7 @@ interface CodeBlockProps {
 
 export function CodeBlock({
   code,
-  language = 'typescript',
+  language = "typescript",
   filename,
   showLineNumbers = true,
   className,
@@ -27,40 +27,36 @@ export function CodeBlock({
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const lines = code.split('\n');
+  const lines = code.split("\n");
 
   return (
     <div
       className={clsx(
-        'group relative overflow-hidden rounded-xl border border-slate-800 bg-slate-950',
+        "group relative overflow-hidden rounded-lg border border-[var(--rule)] bg-[var(--background)]",
         className
       )}
     >
-      {/* Header */}
-      <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900/50 px-4 py-2.5">
-        <div className="flex items-center gap-3">
-          {/* Traffic lights */}
-          <div className="flex gap-1.5">
-            <div className="h-3 w-3 rounded-full bg-red-500/70" />
-            <div className="h-3 w-3 rounded-full bg-amber-500/70" />
-            <div className="h-3 w-3 rounded-full bg-emerald-500/70" />
-          </div>
+      <div className="flex items-center justify-between border-b border-[var(--rule)] bg-[var(--card-bg)] px-4 py-2">
+        <div className="flex items-center gap-2.5">
           {filename && (
-            <span className="text-xs font-medium text-slate-400">{filename}</span>
+            <span className="font-mono text-xs font-medium text-[var(--foreground)]">
+              {filename}
+            </span>
           )}
           {!filename && language && (
-            <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-slate-500">
+            <span className="border border-[var(--rule)] px-1.5 py-0.5 font-mono text-xs uppercase tracking-wider text-[var(--foreground-muted)] rounded-lg">
               {language}
             </span>
           )}
         </div>
         <button
+          type="button"
           onClick={handleCopy}
           className={clsx(
-            'flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium transition-all',
+            "flex items-center gap-1.5 rounded-lg px-2 py-1 font-mono text-xs transition-colors cursor-pointer",
             copied
-              ? 'bg-emerald-500/20 text-emerald-400'
-              : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+              ? "text-[var(--verdigris-text)]"
+              : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
           )}
         >
           {copied ? (
@@ -77,20 +73,19 @@ export function CodeBlock({
         </button>
       </div>
 
-      {/* Code content */}
       <div className="overflow-x-auto">
-        <pre className="p-4 text-sm leading-relaxed">
+        <pre className="p-4 text-xs leading-relaxed">
           <table className="w-full border-collapse">
             <tbody>
               {lines.map((line, i) => (
-                <tr key={i} className="group/line hover:bg-slate-800/30">
+                <tr key={i} className="hover:bg-[var(--surface-hover)]">
                   {showLineNumbers && (
-                    <td className="select-none pr-4 text-right text-xs text-slate-600 group-hover/line:text-slate-500">
+                    <td className="select-none pr-4 text-right font-mono text-xs text-[var(--foreground-muted)] tabular-nums">
                       {i + 1}
                     </td>
                   )}
-                  <td className="font-mono text-slate-300">
-                    <code>{line || ' '}</code>
+                  <td className="font-mono text-[var(--foreground)]">
+                    <code>{line || " "}</code>
                   </td>
                 </tr>
               ))}

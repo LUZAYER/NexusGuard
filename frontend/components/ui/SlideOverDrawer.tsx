@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React, { useEffect } from 'react';
-import { X } from 'lucide-react';
+import React, { useEffect } from "react";
+import { X } from "lucide-react";
 
 interface SlideOverDrawerProps {
   open: boolean;
@@ -22,15 +22,15 @@ export function SlideOverDrawer({
   badge,
   headerActions,
   children,
-  widthClass = 'max-w-2xl',
+  widthClass = "max-w-2xl",
 }: SlideOverDrawerProps) {
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === "Escape") onClose();
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, onClose]);
 
   if (!open) return null;
@@ -42,27 +42,26 @@ export function SlideOverDrawer({
       aria-modal="true"
       aria-label={title}
     >
-      {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/65 backdrop-blur-[2px] transition-opacity"
+        className="fixed inset-0 bg-[var(--ink)]/80 transition-opacity duration-200"
         onClick={onClose}
       />
 
-      {/* Drawer Panel */}
       <div
-        className={`relative z-10 w-full ${widthClass} h-full bg-[#0D1118] border-l border-[var(--card-border)] shadow-2xl flex flex-col overflow-hidden`}
+        className={`relative z-10 w-full ${widthClass} h-full bg-[var(--background)] border-l border-[var(--rule)] flex flex-col overflow-hidden`}
       >
-        {/* Header */}
-        <div className="shrink-0 px-6 py-4 bg-[var(--background-secondary)] border-b border-[var(--card-border)] flex items-start justify-between gap-4">
+        <div className="shrink-0 px-6 py-4 bg-[var(--card-bg)] border-b border-[var(--rule)] flex items-start justify-between gap-4">
           <div className="min-w-0">
             <div className="flex items-center gap-2.5 flex-wrap">
-              <h2 className="text-base font-semibold text-[var(--foreground)] font-mono truncate">
+              <h2 className="text-base font-medium text-[var(--foreground)] font-mono truncate">
                 {title}
               </h2>
               {badge}
             </div>
             {subtitle && (
-              <p className="text-xs text-[var(--foreground-muted)] mt-1 truncate">{subtitle}</p>
+              <p className="text-xs text-[var(--foreground-muted)] mt-1 truncate">
+                {subtitle}
+              </p>
             )}
           </div>
 
@@ -72,15 +71,16 @@ export function SlideOverDrawer({
               type="button"
               onClick={onClose}
               aria-label="Close detail panel"
-              className="p-1.5 rounded-[8px] border border-[var(--card-border)] bg-[var(--background-tertiary)] text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:border-[var(--card-border-hover)] transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg border border-[var(--rule)] bg-[var(--background)] text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:border-[var(--brass)] transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">{children}</div>
+        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+          {children}
+        </div>
       </div>
     </div>
   );

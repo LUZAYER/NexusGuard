@@ -174,18 +174,18 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] pt-20 pb-24 transition-colors">
       {/* ── 00. Admin Access Control Sticky Ribbon ── */}
-      <div className="bg-indigo-950/80 border-b border-indigo-500/30 px-4 py-2 text-xs text-indigo-200 backdrop-blur-md sticky top-16 z-30 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-[var(--card-bg)] border-b border-[var(--brass)] px-4 py-2 text-xs text-[var(--brass-text)]  sticky top-16 z-30 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="font-bold text-white font-mono text-[11px]">
+          <span className="flex h-2 w-2 rounded-lg bg-emerald-400 " />
+          <span className="font-bold text-white font-mono text-xs">
             {config.showcaseTitle}
           </span>
           <span className="opacity-40">|</span>
-          <span className="text-[11px] font-mono text-indigo-300">
+          <span className="text-xs font-mono text-[var(--brass-text)]">
             Status: {config.enabled ? (config.scheduleMode === 'always_on' ? 'PERMANENTLY PUBLIC' : 'SCHEDULED PUBLISHING') : 'RESTRICTED'}
           </span>
           {adminBypassed && (
-            <span className="px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] font-mono font-bold">
+            <span className="px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-mono font-bold">
               JUDGE OVERRIDE ACTIVE
             </span>
           )}
@@ -194,7 +194,7 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
         <div className="flex items-center gap-2">
           <button
             onClick={() => setAdminModalOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-[11px] transition-colors shadow-xs cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[var(--brass)] text-[var(--ink)] hover:bg-[var(--brass)] text-[var(--ink)] text-white font-bold text-xs transition-colors  cursor-pointer"
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
             <span>Admin Scheduling & Access Panel</span>
@@ -202,16 +202,16 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
+      <div className="w-full px-4 sm:px-6 lg:px-8 mt-6">
         {/* ── 01. Hero Banner: YC Pitch Deck + Technical Whitepaper ── */}
-        <div className="rounded-3xl border border-[var(--card-border)] obsidian-card p-6 md:p-10 mb-8 relative overflow-hidden shadow-2xl">
+        <div className="rounded-lg border border-[var(--card-border)] obsidian-card p-6 md:p-10 mb-8 relative overflow-hidden ">
           <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="max-w-3xl space-y-3">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--accent-primary)]/15 border border-[var(--accent-primary)]/30 text-[var(--accent-primary)] text-xs font-bold font-mono">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[var(--accent-primary)]/15 border border-[var(--accent-primary)]/30 text-[var(--accent-primary)] text-xs font-bold font-mono">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>YC-Style Pitch Deck & Enterprise Whitepaper · {config.publishedVersion}</span>
               </div>
-              <h1 className="text-3xl sm:text-5xl font-black text-[var(--foreground)] tracking-tight">
+              <h1 className="text-3xl sm:text-5xl font-semibold text-[var(--foreground)] tracking-tight">
                 NexusGuard Documentation & Investor Dossier
               </h1>
               <p className="text-xs sm:text-sm md:text-base text-[var(--foreground-muted)] leading-relaxed">
@@ -223,7 +223,7 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
             <div className="flex flex-wrap lg:flex-col gap-2 shrink-0">
               <button
                 onClick={handleExportMarkdown}
-                className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--card-bg)] border border-[var(--card-border)] text-xs font-semibold hover:border-[var(--card-border-hover)] text-[var(--foreground)] transition-all shadow-xs cursor-pointer"
+                className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] text-xs font-semibold hover:border-[var(--card-border-hover)] text-[var(--foreground)] transition-colors  cursor-pointer"
                 title="Download complete technical whitepaper in Markdown format"
               >
                 <Download className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
@@ -231,7 +231,7 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
               </button>
               <button
                 onClick={handlePrint}
-                className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--card-bg)] border border-[var(--card-border)] text-xs font-semibold hover:border-[var(--card-border-hover)] text-[var(--foreground)] transition-all shadow-xs cursor-pointer"
+                className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] text-xs font-semibold hover:border-[var(--card-border-hover)] text-[var(--foreground)] transition-colors  cursor-pointer"
                 title="Print or export as clean PDF"
               >
                 <Printer className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
@@ -239,10 +239,10 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
               </button>
               <button
                 onClick={handleShareLink}
-                className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--accent-primary)] text-white text-xs font-bold hover:opacity-90 transition-all shadow-md cursor-pointer"
+                className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[var(--accent-primary)] text-white text-xs font-bold hover:opacity-90 transition-colors  cursor-pointer"
               >
                 {copiedLink ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
-                <span>{copiedLink ? 'Link Copied!' : 'Share Dossier'}</span>
+                <span>{copiedLink ? 'Link Copied' : 'Share Dossier'}</span>
               </button>
             </div>
           </div>
@@ -257,14 +257,14 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
               { label: 'Calibrated Alerts', val: liveStats.totalAlerts.toLocaleString(), note: '4.5k Critical / 2.6k High' },
               { label: 'System Health', val: liveStats.status, note: 'PostgreSQL & ML Online' },
             ].map((m) => (
-              <div key={m.label} className="p-3 rounded-xl bg-[var(--surface-hover)] border border-[var(--card-border)]">
-                <span className="text-[10px] font-mono uppercase text-[var(--foreground-muted)] block truncate">
+              <div key={m.label} className="p-3 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)]">
+                <span className="text-xs font-mono uppercase text-[var(--foreground-muted)] block truncate">
                   {m.label}
                 </span>
                 <span className="text-base sm:text-lg font-bold font-mono text-[var(--foreground)] block mt-0.5">
                   {m.val}
                 </span>
-                <span className="text-[9px] text-[var(--foreground-muted)] block truncate mt-0.5">
+                <span className="text-xs text-[var(--foreground-muted)] block truncate mt-0.5">
                   {m.note}
                 </span>
               </div>
@@ -273,9 +273,9 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
         </div>
 
         {/* ── 02. Navigation & View Mode Filter Toolbar ── */}
-        <div className="mb-8 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 sticky top-28 z-20 bg-[var(--background)]/90 backdrop-blur-xl py-2">
+        <div className="mb-8 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 sticky top-28 z-20 bg-[var(--background)]/90  py-2">
           {/* Mode Tabs */}
-          <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] shadow-xs">
+          <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] ">
             {[
               { id: 'all', label: 'All Sections' },
               { id: 'pitch', label: 'YC Pitch Deck' },
@@ -285,9 +285,9 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
               <button
                 key={tab.id}
                 onClick={() => setViewMode(tab.id as ViewMode)}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                   viewMode === tab.id
-                    ? 'bg-[var(--accent-primary)] text-white shadow-sm'
+                    ? 'bg-[var(--accent-primary)] text-white '
                     : 'text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-hover)]'
                 }`}
               >
@@ -304,7 +304,7 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
               placeholder="Search sections, models, metrics..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-2xl border border-[var(--card-border)] bg-[var(--card-bg)] pl-10 pr-4 py-2 text-xs text-[var(--foreground)] outline-none focus:border-[var(--accent-primary)] shadow-xs transition-colors"
+              className="w-full rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] pl-10 pr-4 py-2 text-xs text-[var(--foreground)] outline-none focus:border-[var(--accent-primary)]  transition-colors"
             />
           </div>
         </div>
@@ -313,14 +313,14 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
           {/* Sticky Table of Contents Sidebar */}
           <div className="hidden lg:block col-span-1">
-            <div className="sticky top-44 space-y-4 obsidian-card rounded-2xl border border-[var(--card-border)] p-4 max-h-[75vh] overflow-y-auto">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-[var(--foreground-muted)] font-bold block px-2">
+            <div className="sticky top-44 space-y-4 obsidian-card rounded-lg border border-[var(--card-border)] p-4 max-h-[75vh] overflow-y-auto">
+              <span className="text-xs font-mono uppercase tracking-wider text-[var(--foreground-muted)] font-bold block px-2">
                 Table of Contents
               </span>
               <nav className="space-y-1 text-xs">
                 {(viewMode === 'all' || viewMode === 'pitch') && (
                   <div className="pt-1">
-                    <span className="text-[10px] font-mono text-[var(--accent-primary)] font-bold px-2 uppercase">
+                    <span className="text-xs font-mono text-[var(--accent-primary)] font-bold px-2 uppercase">
                       Part I: YC Pitch Deck
                     </span>
                     {[
@@ -354,7 +354,7 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
 
                 {(viewMode === 'all' || viewMode === 'technical') && (
                   <div className="pt-3 border-t border-[var(--card-border)]">
-                    <span className="text-[10px] font-mono text-indigo-400 font-bold px-2 uppercase">
+                    <span className="text-xs font-mono text-[var(--brass-text)] font-bold px-2 uppercase">
                       Part II: Technical Specs
                     </span>
                     {[
@@ -377,7 +377,7 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
                         onClick={() => setActiveSection(item.id)}
                         className={`block px-2.5 py-1.5 rounded-lg text-xs transition-colors ${
                           activeSection === item.id
-                            ? 'bg-indigo-500/15 text-indigo-400 font-bold'
+                            ? 'bg-[var(--card-bg)] text-[var(--brass-text)] font-bold'
                             : 'text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-hover)]'
                         }`}
                       >
@@ -398,12 +398,12 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
             {(viewMode === 'all' || viewMode === 'pitch') && (
               <div className="space-y-12">
                 {/* 1. Problem */}
-                <section id="problem" className="obsidian-card rounded-3xl border border-[var(--card-border)] p-6 md:p-8 space-y-4">
+                <section id="problem" className="obsidian-card rounded-lg border border-[var(--card-border)] p-6 md:p-8 space-y-4">
                   <div className="flex items-center gap-2 text-xs font-mono text-rose-400 uppercase font-bold">
                     <Shield className="w-4 h-4" />
                     <span>01 / The Problem</span>
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--foreground)]">
+                  <h2 className="text-2xl sm:text-3xl font-semibold text-[var(--foreground)]">
                     $3.2 Trillion in Global Financial Crime Meets 95%+ False Positives
                   </h2>
                   <p className="text-xs sm:text-sm text-[var(--foreground-muted)] leading-relaxed">
@@ -411,20 +411,20 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
                   </p>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-                    <div className="p-4 rounded-2xl bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-1.5">
+                    <div className="p-4 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-1.5">
                       <span className="text-rose-400 font-bold font-mono text-base sm:text-lg">95%+ False Positives</span>
                       <p className="text-xs text-[var(--foreground-muted)] leading-relaxed">
                         Traditional rule-based engines (Actimize, Mantas) generate massive operational alert fatigue, costing banks billions in wasted human review.
                       </p>
                     </div>
-                    <div className="p-4 rounded-2xl bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-1.5">
+                    <div className="p-4 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-1.5">
                       <span className="text-amber-400 font-bold font-mono text-base sm:text-lg">T+1 Batch Blindness</span>
                       <p className="text-xs text-[var(--foreground-muted)] leading-relaxed">
                         Fraudsters drain stolen funds within 4 minutes, while legacy core banking batch jobs run overnight after the money has already left the rails.
                       </p>
                     </div>
-                    <div className="p-4 rounded-2xl bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-1.5">
-                      <span className="text-indigo-400 font-bold font-mono text-base sm:text-lg">Multi-Hop Evasion</span>
+                    <div className="p-4 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-1.5">
+                      <span className="text-[var(--brass-text)] font-bold font-mono text-base sm:text-lg">Multi-Hop Evasion</span>
                       <p className="text-xs text-[var(--foreground-muted)] leading-relaxed">
                         Organized syndicates split funds across 12+ intermediary mule wallets and circular loops, completely invisible to single-account queries.
                       </p>
@@ -433,12 +433,12 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
                 </section>
 
                 {/* 2. Solution */}
-                <section id="solution" className="obsidian-card rounded-3xl border border-[var(--card-border)] p-6 md:p-8 space-y-4">
+                <section id="solution" className="obsidian-card rounded-lg border border-[var(--card-border)] p-6 md:p-8 space-y-4">
                   <div className="flex items-center gap-2 text-xs font-mono text-emerald-400 uppercase font-bold">
                     <Zap className="w-4 h-4" />
                     <span>02 / The Solution</span>
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--foreground)]">
+                  <h2 className="text-2xl sm:text-3xl font-semibold text-[var(--foreground)]">
                     NexusGuard: Autonomous Financial Crime Intelligence OS
                   </h2>
                   <p className="text-xs sm:text-sm text-[var(--foreground-muted)] leading-relaxed">
@@ -446,7 +446,7 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
                   </p>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                    <div className="p-4 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] space-y-2">
+                    <div className="p-4 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] space-y-2">
                       <div className="flex items-center gap-2 text-xs font-bold text-[var(--accent-primary)]">
                         <Cpu className="w-4 h-4" />
                         <span>Sub-25ms Dual ML Classifier</span>
@@ -455,8 +455,8 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
                         Supervised LightGBM + Unsupervised Isolation Forest scored on rolling Redis sliding windows. Delivers instant risk probabilities with zero cold-start delay.
                       </p>
                     </div>
-                    <div className="p-4 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] space-y-2">
-                      <div className="flex items-center gap-2 text-xs font-bold text-indigo-400">
+                    <div className="p-4 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] space-y-2">
+                      <div className="flex items-center gap-2 text-xs font-bold text-[var(--brass-text)]">
                         <GitBranch className="w-4 h-4" />
                         <span>Multi-Hop Graph Forensics</span>
                       </div>
@@ -464,7 +464,7 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
                         NetworkX topological centrality and cycle detection catches money mule syndicates, rapid structuring smurfs, and layering funnels across 4+ counterparty hops.
                       </p>
                     </div>
-                    <div className="p-4 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] space-y-2">
+                    <div className="p-4 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] space-y-2">
                       <div className="flex items-center gap-2 text-xs font-bold text-rose-400">
                         <Shield className="w-4 h-4" />
                         <span>WalletGuard Behavioral Biometrics</span>
@@ -473,7 +473,7 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
                         Millisecond keystroke cadence entropy and mouse flight tracking detects credential-stuffing and device-pairing account takeovers before transfers clear.
                       </p>
                     </div>
-                    <div className="p-4 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] space-y-2">
+                    <div className="p-4 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] space-y-2">
                       <div className="flex items-center gap-2 text-xs font-bold text-emerald-400">
                         <FileText className="w-4 h-4" />
                         <span>Autonomous LangGraph SAR Synthesis</span>
@@ -486,28 +486,28 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
                 </section>
 
                 {/* 3. Why Now */}
-                <section id="why-now" className="obsidian-card rounded-3xl border border-[var(--card-border)] p-6 md:p-8 space-y-4">
+                <section id="why-now" className="obsidian-card rounded-lg border border-[var(--card-border)] p-6 md:p-8 space-y-4">
                   <div className="flex items-center gap-2 text-xs font-mono text-[var(--accent-primary)] uppercase font-bold">
                     <Clock className="w-4 h-4" />
                     <span>03 / Why Now</span>
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--foreground)]">
+                  <h2 className="text-2xl sm:text-3xl font-semibold text-[var(--foreground)]">
                     Instant Rails + Regulatory Mandates + Frontier AI Convergence
                   </h2>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 text-xs text-[var(--foreground-muted)]">
-                    <div className="p-4 rounded-2xl bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-2">
+                    <div className="p-4 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-2">
                       <h4 className="font-bold text-sm text-[var(--foreground)]">1. Instant Rail Adoption</h4>
                       <p className="leading-relaxed">
                         Mobile wallets handle hundreds of thousands of transactions per minute in emerging markets. Latency tolerance has dropped from hours to &lt;50 milliseconds.
                       </p>
                     </div>
-                    <div className="p-4 rounded-2xl bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-2">
+                    <div className="p-4 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-2">
                       <h4 className="font-bold text-sm text-[var(--foreground)]">2. Central Bank Accountability</h4>
                       <p className="leading-relaxed">
                         FATF Recommendations 10 &amp; 16 and Bangladesh Bank guidelines require affirmative proof of non-discrimination, explainable AI reason codes, and auditable evidence trails.
                       </p>
                     </div>
-                    <div className="p-4 rounded-2xl bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-2">
+                    <div className="p-4 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-2">
                       <h4 className="font-bold text-sm text-[var(--foreground)]">3. Model Context Protocol (MCP)</h4>
                       <p className="leading-relaxed">
                         Decoupling tabular ML and graph algorithms into standard MCP tools allows frontier LLMs to reason over financial topologies without exposing raw SQL or leaking customer PII.
@@ -517,12 +517,12 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
                 </section>
 
                 {/* 4. Product Demo */}
-                <section id="demo" className="obsidian-card rounded-3xl border border-[var(--card-border)] p-6 md:p-8 space-y-4">
+                <section id="demo" className="obsidian-card rounded-lg border border-[var(--card-border)] p-6 md:p-8 space-y-4">
                   <div className="flex items-center gap-2 text-xs font-mono text-amber-400 uppercase font-bold">
                     <Activity className="w-4 h-4" />
                     <span>04 / Interactive Product Demo</span>
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--foreground)]">
+                  <h2 className="text-2xl sm:text-3xl font-semibold text-[var(--foreground)]">
                     Live Operational Scenarios Ready for Evaluation
                   </h2>
                   <p className="text-xs sm:text-sm text-[var(--foreground-muted)] leading-relaxed">
@@ -559,20 +559,20 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
                       <Link
                         key={item.title}
                         href={item.href}
-                        className="p-4 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] hover:border-[var(--accent-primary)] transition-all flex flex-col justify-between group"
+                        className="p-4 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] hover:border-[var(--accent-primary)] transition-colors flex flex-col justify-between group"
                       >
                         <div>
-                          <span className="text-[10px] font-mono font-bold text-[var(--accent-primary)] block">
+                          <span className="text-xs font-mono font-bold text-[var(--accent-primary)] block">
                             {item.badge}
                           </span>
                           <h4 className="font-bold text-xs text-[var(--foreground)] mt-1 group-hover:text-[var(--accent-primary)] transition-colors">
                             {item.title}
                           </h4>
-                          <p className="text-[11px] text-[var(--foreground-muted)] mt-1.5 leading-relaxed">
+                          <p className="text-xs text-[var(--foreground-muted)] mt-1.5 leading-relaxed">
                             {item.desc}
                           </p>
                         </div>
-                        <div className="flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-primary)] mt-3">
+                        <div className="flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] mt-3">
                           <span>Inspect Live</span>
                           <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
                         </div>
@@ -582,32 +582,32 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
                 </section>
 
                 {/* 5. Market Opportunity */}
-                <section id="market" className="obsidian-card rounded-3xl border border-[var(--card-border)] p-6 md:p-8 space-y-4">
+                <section id="market" className="obsidian-card rounded-lg border border-[var(--card-border)] p-6 md:p-8 space-y-4">
                   <div className="flex items-center gap-2 text-xs font-mono text-emerald-400 uppercase font-bold">
                     <TrendingUp className="w-4 h-4" />
                     <span>05 / Market Opportunity</span>
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--foreground)]">
+                  <h2 className="text-2xl sm:text-3xl font-semibold text-[var(--foreground)]">
                     $28.5B Global AML Market with Explosive Asian MFS Demand
                   </h2>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-                    <div className="p-5 rounded-2xl bg-[var(--surface-hover)] border border-[var(--card-border)]">
-                      <span className="text-[10px] uppercase font-mono text-[var(--foreground-muted)] block">Total Addressable Market (TAM)</span>
-                      <span className="text-3xl font-black text-[var(--foreground)] font-mono block mt-1">$28.5 Billion</span>
+                    <div className="p-5 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)]">
+                      <span className="text-xs uppercase font-mono text-[var(--foreground-muted)] block">Total Addressable Market (TAM)</span>
+                      <span className="text-3xl font-semibold text-[var(--foreground)] font-mono block mt-1">$28.5 Billion</span>
                       <p className="text-xs text-[var(--foreground-muted)] mt-1.5 leading-relaxed">
                         Global anti-money laundering software, transaction surveillance, and AI financial crime defense.
                       </p>
                     </div>
-                    <div className="p-5 rounded-2xl bg-[var(--surface-hover)] border border-[var(--card-border)]">
-                      <span className="text-[10px] uppercase font-mono text-[var(--foreground-muted)] block">Serviceable Addressable Market (SAM)</span>
-                      <span className="text-3xl font-black text-[var(--accent-primary)] font-mono block mt-1">$4.2 Billion</span>
+                    <div className="p-5 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)]">
+                      <span className="text-xs uppercase font-mono text-[var(--foreground-muted)] block">Serviceable Addressable Market (SAM)</span>
+                      <span className="text-3xl font-semibold text-[var(--accent-primary)] font-mono block mt-1">$4.2 Billion</span>
                       <p className="text-xs text-[var(--foreground-muted)] mt-1.5 leading-relaxed">
                         High-growth digital banking, Mobile Financial Services, and real-time payment rails across South &amp; Southeast Asia.
                       </p>
                     </div>
-                    <div className="p-5 rounded-2xl bg-[var(--surface-hover)] border border-[var(--card-border)]">
-                      <span className="text-[10px] uppercase font-mono text-[var(--foreground-muted)] block">Serviceable Obtainable Market (SOM)</span>
-                      <span className="text-3xl font-black text-emerald-400 font-mono block mt-1">$68 Million</span>
+                    <div className="p-5 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)]">
+                      <span className="text-xs uppercase font-mono text-[var(--foreground-muted)] block">Serviceable Obtainable Market (SOM)</span>
+                      <span className="text-3xl font-semibold text-emerald-400 font-mono block mt-1">$68 Million</span>
                       <p className="text-xs text-[var(--foreground-muted)] mt-1.5 leading-relaxed">
                         Initial beachhead across 35 commercial banks, MFS operators (bKash, Nagad), and cross-border remittance providers.
                       </p>
@@ -616,20 +616,20 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
                 </section>
 
                 {/* 6. Business Model */}
-                <section id="business-model" className="obsidian-card rounded-3xl border border-[var(--card-border)] p-6 md:p-8 space-y-4">
-                  <div className="flex items-center gap-2 text-xs font-mono text-indigo-400 uppercase font-bold">
+                <section id="business-model" className="obsidian-card rounded-lg border border-[var(--card-border)] p-6 md:p-8 space-y-4">
+                  <div className="flex items-center gap-2 text-xs font-mono text-[var(--brass-text)] uppercase font-bold">
                     <DollarSign className="w-4 h-4" />
                     <span>06 / Business Model &amp; Unit Economics</span>
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--foreground)]">
+                  <h2 className="text-2xl sm:text-3xl font-semibold text-[var(--foreground)]">
                     Predictable Enterprise SaaS + Usage Tiers (82% Gross Margin)
                   </h2>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 text-xs">
-                    <div className="p-5 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] flex flex-col justify-between">
+                    <div className="p-5 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] flex flex-col justify-between">
                       <div>
-                        <span className="text-[10px] uppercase font-mono font-bold text-slate-400">Starter Core</span>
+                        <span className="text-xs uppercase font-mono font-bold text-slate-400">Starter Core</span>
                         <div className="text-2xl font-bold text-[var(--foreground)] font-mono mt-1">$4,500 <span className="text-xs font-normal text-[var(--foreground-muted)]">/ month</span></div>
-                        <p className="text-[11px] text-[var(--foreground-muted)] mt-1">Up to 500k monthly transactions</p>
+                        <p className="text-xs text-[var(--foreground-muted)] mt-1">Up to 500k monthly transactions</p>
                         <ul className="space-y-1.5 mt-4 text-[var(--foreground-muted)]">
                           <li>✓ Sub-25ms Dual ML Scoring</li>
                           <li>✓ Basic Rule Engine &amp; Alerts</li>
@@ -637,14 +637,14 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
                         </ul>
                       </div>
                     </div>
-                    <div className="p-5 rounded-2xl bg-[var(--card-bg)] border-2 border-[var(--accent-primary)] flex flex-col justify-between relative shadow-lg">
-                      <span className="absolute -top-2.5 right-4 px-2 py-0.5 rounded-full bg-[var(--accent-primary)] text-white text-[9px] font-bold font-mono">
+                    <div className="p-5 rounded-lg bg-[var(--card-bg)] border-2 border-[var(--accent-primary)] flex flex-col justify-between relative ">
+                      <span className="absolute -top-2.5 right-4 px-2 py-0.5 rounded-lg bg-[var(--accent-primary)] text-white text-xs font-bold font-mono">
                         MOST POPULAR
                       </span>
                       <div>
-                        <span className="text-[10px] uppercase font-mono font-bold text-[var(--accent-primary)]">Enterprise Growth</span>
+                        <span className="text-xs uppercase font-mono font-bold text-[var(--accent-primary)]">Enterprise Growth</span>
                         <div className="text-2xl font-bold text-[var(--foreground)] font-mono mt-1">$12,000 <span className="text-xs font-normal text-[var(--foreground-muted)]">/ month</span></div>
-                        <p className="text-[11px] text-[var(--foreground-muted)] mt-1">Up to 5M monthly transactions</p>
+                        <p className="text-xs text-[var(--foreground-muted)] mt-1">Up to 5M monthly transactions</p>
                         <ul className="space-y-1.5 mt-4 text-[var(--foreground-muted)]">
                           <li>✓ NetworkX Multi-Hop Graph Forensics</li>
                           <li>✓ WalletGuard Behavioral Biometrics</li>
@@ -653,11 +653,11 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
                         </ul>
                       </div>
                     </div>
-                    <div className="p-5 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] flex flex-col justify-between">
+                    <div className="p-5 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] flex flex-col justify-between">
                       <div>
-                        <span className="text-[10px] uppercase font-mono font-bold text-purple-400">Sovereign Air-Gapped</span>
+                        <span className="text-xs uppercase font-mono font-bold text-[var(--brass-text)]">Sovereign Air-Gapped</span>
                         <div className="text-2xl font-bold text-[var(--foreground)] font-mono mt-1">$35,000+ <span className="text-xs font-normal text-[var(--foreground-muted)]">/ month</span></div>
-                        <p className="text-[11px] text-[var(--foreground-muted)] mt-1">Unlimited transactions · On-Premise</p>
+                        <p className="text-xs text-[var(--foreground-muted)] mt-1">Unlimited transactions · On-Premise</p>
                         <ul className="space-y-1.5 mt-4 text-[var(--foreground-muted)]">
                           <li>✓ Local Ollama / vLLM Air-Gapped LLMs</li>
                           <li>✓ Zero PII egress guaranteed</li>
@@ -670,51 +670,51 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
                 </section>
 
                 {/* 7. Traction */}
-                <section id="traction" className="obsidian-card rounded-3xl border border-[var(--card-border)] p-6 md:p-8 space-y-4">
+                <section id="traction" className="obsidian-card rounded-lg border border-[var(--card-border)] p-6 md:p-8 space-y-4">
                   <div className="flex items-center gap-2 text-xs font-mono text-emerald-400 uppercase font-bold">
                     <Award className="w-4 h-4" />
                     <span>07 / Traction &amp; Empirical Validation</span>
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--foreground)]">
+                  <h2 className="text-2xl sm:text-3xl font-semibold text-[var(--foreground)]">
                     Validated Across 21,500,000 Evaluated Transactions
                   </h2>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-2">
-                    <div className="p-4 rounded-2xl bg-[var(--surface-hover)] border border-[var(--card-border)]">
-                      <span className="text-2xl font-black font-mono text-[var(--foreground)]">21.5M+</span>
+                    <div className="p-4 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)]">
+                      <span className="text-2xl font-semibold font-mono text-[var(--foreground)]">21.5M+</span>
                       <span className="text-xs font-semibold block text-[var(--foreground)] mt-0.5">Scored Events</span>
-                      <span className="text-[10px] text-[var(--foreground-muted)] block">Complete SentinelFlow Pool</span>
+                      <span className="text-xs text-[var(--foreground-muted)] block">Complete SentinelFlow Pool</span>
                     </div>
-                    <div className="p-4 rounded-2xl bg-[var(--surface-hover)] border border-[var(--card-border)]">
-                      <span className="text-2xl font-black font-mono text-[var(--accent-primary)]">2,050,000+</span>
+                    <div className="p-4 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)]">
+                      <span className="text-2xl font-semibold font-mono text-[var(--accent-primary)]">2,050,000+</span>
                       <span className="text-xs font-semibold block text-[var(--foreground)] mt-0.5">Verified Wallets</span>
-                      <span className="text-[10px] text-[var(--foreground-muted)] block">20.5 Lakh+ User Profiles</span>
+                      <span className="text-xs text-[var(--foreground-muted)] block">20.5 Lakh+ User Profiles</span>
                     </div>
-                    <div className="p-4 rounded-2xl bg-[var(--surface-hover)] border border-[var(--card-border)]">
-                      <span className="text-2xl font-black font-mono text-emerald-400">11.2ms</span>
+                    <div className="p-4 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)]">
+                      <span className="text-2xl font-semibold font-mono text-emerald-400">11.2ms</span>
                       <span className="text-xs font-semibold block text-[var(--foreground)] mt-0.5">Decision Latency</span>
-                      <span className="text-[10px] text-[var(--foreground-muted)] block">Guaranteed &lt;25ms SLA</span>
+                      <span className="text-xs text-[var(--foreground-muted)] block">Guaranteed &lt;25ms SLA</span>
                     </div>
-                    <div className="p-4 rounded-2xl bg-[var(--surface-hover)] border border-[var(--card-border)]">
-                      <span className="text-2xl font-black font-mono text-rose-400">-94.8%</span>
+                    <div className="p-4 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)]">
+                      <span className="text-2xl font-semibold font-mono text-rose-400">-94.8%</span>
                       <span className="text-xs font-semibold block text-[var(--foreground)] mt-0.5">False Positive Drop</span>
-                      <span className="text-[10px] text-[var(--foreground-muted)] block">SHAP Calibrated Thresholds</span>
+                      <span className="text-xs text-[var(--foreground-muted)] block">SHAP Calibrated Thresholds</span>
                     </div>
                   </div>
                 </section>
 
                 {/* 8. Competition */}
-                <section id="competition" className="obsidian-card rounded-3xl border border-[var(--card-border)] p-6 md:p-8 space-y-4">
-                  <div className="flex items-center gap-2 text-xs font-mono text-indigo-400 uppercase font-bold">
+                <section id="competition" className="obsidian-card rounded-lg border border-[var(--card-border)] p-6 md:p-8 space-y-4">
+                  <div className="flex items-center gap-2 text-xs font-mono text-[var(--brass-text)] uppercase font-bold">
                     <Target className="w-4 h-4" />
                     <span>08 / Competitive Moat</span>
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--foreground)]">
+                  <h2 className="text-2xl sm:text-3xl font-semibold text-[var(--foreground)]">
                     Why NexusGuard Wins Against Legacy &amp; Naive LLMs
                   </h2>
                   <div className="overflow-x-auto pt-2">
                     <table className="w-full text-left text-xs border-collapse">
                       <thead>
-                        <tr className="border-b border-[var(--card-border)] text-[var(--foreground-muted)] font-mono text-[11px]">
+                        <tr className="border-b border-[var(--card-border)] text-[var(--foreground-muted)] font-mono text-xs">
                           <th className="py-2.5 px-3">CAPABILITY</th>
                           <th className="py-2.5 px-3 text-[var(--accent-primary)] font-bold">NEXUSGUARD</th>
                           <th className="py-2.5 px-3">NICE ACTIMIZE</th>
@@ -771,28 +771,28 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
                 </section>
 
                 {/* 9. Go-To-Market */}
-                <section id="gtm" className="obsidian-card rounded-3xl border border-[var(--card-border)] p-6 md:p-8 space-y-4">
+                <section id="gtm" className="obsidian-card rounded-lg border border-[var(--card-border)] p-6 md:p-8 space-y-4">
                   <div className="flex items-center gap-2 text-xs font-mono text-[var(--accent-primary)] uppercase font-bold">
                     <BarChart3 className="w-4 h-4" />
                     <span>09 / Go-To-Market Execution</span>
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--foreground)]">
+                  <h2 className="text-2xl sm:text-3xl font-semibold text-[var(--foreground)]">
                     Direct Tier-1 MFS Sales + Core Banking Integrator Channels
                   </h2>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 text-xs">
-                    <div className="p-4 rounded-2xl bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-1.5">
+                    <div className="p-4 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-1.5">
                       <span className="font-bold text-sm text-[var(--foreground)] block">1. Beachhead: Top MFS</span>
                       <p className="text-[var(--foreground-muted)] leading-relaxed">
                         Direct engagement with the 3 largest mobile wallet operators in Bangladesh and Pakistan to replace brittle legacy threshold rules.
                       </p>
                     </div>
-                    <div className="p-4 rounded-2xl bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-1.5">
+                    <div className="p-4 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-1.5">
                       <span className="font-bold text-sm text-[var(--foreground)] block">2. Core Banking Connectors</span>
                       <p className="text-[var(--foreground-muted)] leading-relaxed">
                         Pre-built adapters for Finacle, Temenos, and Mambu to enable zero-code drag-and-drop surveillance across conventional commercial banks.
                       </p>
                     </div>
-                    <div className="p-4 rounded-2xl bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-1.5">
+                    <div className="p-4 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-1.5">
                       <span className="font-bold text-sm text-[var(--foreground)] block">3. Regulatory Sandboxes</span>
                       <p className="text-[var(--foreground-muted)] leading-relaxed">
                         Collaboration with central bank financial intelligence units (BFIU) for standardized SAR electronic filing APIs.
@@ -802,17 +802,17 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
                 </section>
 
                 {/* 10. Team Section (Mandatory Enhancement) */}
-                <section id="team" className="obsidian-card rounded-3xl border border-[var(--card-border)] p-6 md:p-8">
+                <section id="team" className="obsidian-card rounded-lg border border-[var(--card-border)] p-6 md:p-8">
                   <DocsTeamSection />
                 </section>
 
                 {/* 11. Vision */}
-                <section id="vision" className="obsidian-card rounded-3xl border border-[var(--card-border)] p-6 md:p-8 space-y-4">
-                  <div className="flex items-center gap-2 text-xs font-mono text-purple-400 uppercase font-bold">
+                <section id="vision" className="obsidian-card rounded-lg border border-[var(--card-border)] p-6 md:p-8 space-y-4">
+                  <div className="flex items-center gap-2 text-xs font-mono text-[var(--brass-text)] uppercase font-bold">
                     <Sparkles className="w-4 h-4" />
                     <span>11 / Long-Term Vision</span>
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--foreground)]">
+                  <h2 className="text-2xl sm:text-3xl font-semibold text-[var(--foreground)]">
                     The Global Trust Operating System for Autonomous Financial Rails
                   </h2>
                   <p className="text-xs sm:text-sm text-[var(--foreground-muted)] leading-relaxed">
@@ -828,23 +828,23 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
             {(viewMode === 'all' || viewMode === 'technical') && (
               <div className="space-y-12">
                 {/* Product Overview */}
-                <section id="overview" className="obsidian-card rounded-3xl border border-[var(--card-border)] p-6 md:p-8 space-y-4">
-                  <div className="flex items-center gap-2 text-xs font-mono text-indigo-400 uppercase font-bold">
+                <section id="overview" className="obsidian-card rounded-lg border border-[var(--card-border)] p-6 md:p-8 space-y-4">
+                  <div className="flex items-center gap-2 text-xs font-mono text-[var(--brass-text)] uppercase font-bold">
                     <BookOpen className="w-4 h-4" />
                     <span>Technical Architecture Overview</span>
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--foreground)]">
+                  <h2 className="text-2xl sm:text-3xl font-semibold text-[var(--foreground)]">
                     System Overview &amp; Operational Roles
                   </h2>
                   <p className="text-xs sm:text-sm text-[var(--foreground-muted)] leading-relaxed">
                     NexusGuard is architected as an asynchronous, decoupled, multi-engine platform engineered to handle burst loads up to 50,000 transactions per second with strict sub-25ms P99 inference latency guarantees.
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs">
-                    <div className="p-4 rounded-xl bg-[var(--surface-hover)] border border-[var(--card-border)]">
+                    <div className="p-4 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)]">
                       <span className="font-bold text-[var(--foreground)] block">SOC Compliance Officers</span>
                       <p className="text-[var(--foreground-muted)] mt-1">Review live high-severity alerts, examine Cytoscape mule graphs, and sign off on automated wallet freezes.</p>
                     </div>
-                    <div className="p-4 rounded-xl bg-[var(--surface-hover)] border border-[var(--card-border)]">
+                    <div className="p-4 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)]">
                       <span className="font-bold text-[var(--foreground)] block">ML &amp; Risk Engineers</span>
                       <p className="text-[var(--foreground-muted)] mt-1">Monitor Population Stability Index (PSI) drift, inspect TreeSHAP gain weights, and backtest shadow rule models.</p>
                     </div>
@@ -852,17 +852,17 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
                 </section>
 
                 {/* Feature Matrix */}
-                <section id="feature-matrix" className="obsidian-card rounded-3xl border border-[var(--card-border)] p-6 md:p-8 space-y-4">
+                <section id="feature-matrix" className="obsidian-card rounded-lg border border-[var(--card-border)] p-6 md:p-8 space-y-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 text-xs font-mono text-emerald-400 uppercase font-bold">
                       <CheckCircle className="w-4 h-4" />
                       <span>Feature Matrix &amp; Production Verification State</span>
                     </div>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold">
+                    <span className="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold">
                       Audit Verified
                     </span>
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--foreground)]">
+                  <h2 className="text-2xl sm:text-3xl font-semibold text-[var(--foreground)]">
                     System Capability Transparency Matrix
                   </h2>
                   <p className="text-xs text-[var(--foreground-muted)]">
@@ -883,39 +883,39 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
                       { name: 'BFIU Statutory Compliance Calendar', tier: 'ENTERPRISE', status: 'ENTERPRISE PREVIEW', desc: '24h/72h mandatory regulatory disclosure window tracker', color: 'indigo' },
                       { name: 'Cross-Border Real-Time Remittance Bridge', tier: 'ROADMAP', status: 'ROADMAP Q4', desc: 'FedNow & regional MFS instant inter-bank settlement link', color: 'purple' },
                     ].map((f) => (
-                      <div key={f.name} className="p-3.5 rounded-xl bg-[var(--surface-hover)] border border-[var(--card-border)] flex flex-col justify-between gap-2">
+                      <div key={f.name} className="p-3.5 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)] flex flex-col justify-between gap-2">
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-bold text-[var(--foreground)]">{f.name}</span>
-                          <span className={`text-[9px] font-mono px-2 py-0.5 rounded font-bold shrink-0 ${
+                          <span className={`text-xs font-mono px-2 py-0.5 rounded font-bold shrink-0 ${
                             f.color === 'emerald' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' :
                             f.color === 'amber' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' :
-                            f.color === 'indigo' ? 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20' :
-                            'bg-purple-500/10 text-purple-400 border border-purple-500/20'
+                            f.color === 'indigo' ? 'bg-[var(--card-bg)] text-[var(--brass-text)] border border-[var(--brass)]' :
+                            'bg-[var(--card-bg)] text-[var(--brass-text)] border border-[var(--brass)]'
                           }`}>
                             {f.status}
                           </span>
                         </div>
-                        <p className="text-[11px] text-[var(--foreground-muted)]">{f.desc}</p>
+                        <p className="text-xs text-[var(--foreground-muted)]">{f.desc}</p>
                       </div>
                     ))}
                   </div>
 
                   {/* Operational Verification Box */}
-                  <div className="mt-4 p-4 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] flex flex-col sm:flex-row items-center justify-between gap-4">
+                  <div className="mt-4 p-4 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] flex flex-col sm:flex-row items-center justify-between gap-4">
                     <div className="space-y-1">
-                      <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-400 font-bold block">
+                      <span className="text-xs font-mono uppercase tracking-wider text-emerald-400 font-bold block">
                         Verified Operational Manifest
                       </span>
                       <p className="text-xs text-[var(--foreground)] font-semibold">
                         All accuracy, false-positive reduction, and latency benchmarks are logged in verifiable JSON manifests.
                       </p>
-                      <p className="text-[11px] text-[var(--foreground-muted)]">
+                      <p className="text-xs text-[var(--foreground-muted)]">
                         Artifacts: <code className="font-mono text-[var(--accent-primary)]">eval/out/eval_summary.json</code> &bull; <code className="font-mono text-[var(--accent-primary)]">eval/RUN_MANIFEST.json</code>
                       </p>
                     </div>
                     <Link
                       href="/evals"
-                      className="px-4 py-2 rounded-xl text-xs font-bold bg-[var(--accent-primary)] text-white hover:opacity-90 transition-opacity shrink-0"
+                      className="px-4 py-2 rounded-lg text-xs font-bold bg-[var(--accent-primary)] text-white hover:opacity-90 transition-opacity shrink-0"
                     >
                       Inspect Live Eval Suite
                     </Link>
@@ -933,40 +933,40 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
                 </section>
 
                 {/* Technology Stack */}
-                <section id="tech-stack" className="obsidian-card rounded-3xl border border-[var(--card-border)] p-6 md:p-8 space-y-4">
-                  <div className="flex items-center gap-2 text-xs font-mono text-indigo-400 uppercase font-bold">
+                <section id="tech-stack" className="obsidian-card rounded-lg border border-[var(--card-border)] p-6 md:p-8 space-y-4">
+                  <div className="flex items-center gap-2 text-xs font-mono text-[var(--brass-text)] uppercase font-bold">
                     <Layers className="w-4 h-4" />
                     <span>Technology Stack</span>
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--foreground)]">
+                  <h2 className="text-2xl sm:text-3xl font-semibold text-[var(--foreground)]">
                     Institutional-Grade Open-Source Stack
                   </h2>
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 pt-2 text-xs">
-                    <div className="p-4 rounded-xl bg-[var(--card-bg)] border border-[var(--card-border)] space-y-2">
-                      <span className="font-mono text-[10px] text-[var(--accent-primary)] font-bold uppercase">Frontend Core</span>
+                    <div className="p-4 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] space-y-2">
+                      <span className="font-mono text-xs text-[var(--accent-primary)] font-bold uppercase">Frontend Core</span>
                       <h4 className="font-bold text-sm text-[var(--foreground)]">Next.js 16 + React 19</h4>
-                      <p className="text-[11px] text-[var(--foreground-muted)] leading-relaxed">
+                      <p className="text-xs text-[var(--foreground-muted)] leading-relaxed">
                         Turbopack, Server Components, Three.js WebGL spatial lattice, Cytoscape network links, and Tailwind CSS.
                       </p>
                     </div>
-                    <div className="p-4 rounded-xl bg-[var(--card-bg)] border border-[var(--card-border)] space-y-2">
-                      <span className="font-mono text-[10px] text-emerald-400 font-bold uppercase">Backend API</span>
+                    <div className="p-4 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] space-y-2">
+                      <span className="font-mono text-xs text-emerald-400 font-bold uppercase">Backend API</span>
                       <h4 className="font-bold text-sm text-[var(--foreground)]">FastAPI + Async Python</h4>
-                      <p className="text-[11px] text-[var(--foreground-muted)] leading-relaxed">
+                      <p className="text-xs text-[var(--foreground-muted)] leading-relaxed">
                         Pydantic v2 schemas, SQLAlchemy ORM, Uvicorn ASGI, and OpenTelemetry trace spans.
                       </p>
                     </div>
-                    <div className="p-4 rounded-xl bg-[var(--card-bg)] border border-[var(--card-border)] space-y-2">
-                      <span className="font-mono text-[10px] text-amber-400 font-bold uppercase">ML &amp; Graph</span>
+                    <div className="p-4 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] space-y-2">
+                      <span className="font-mono text-xs text-amber-400 font-bold uppercase">ML &amp; Graph</span>
                       <h4 className="font-bold text-sm text-[var(--foreground)]">LightGBM + NetworkX</h4>
-                      <p className="text-[11px] text-[var(--foreground-muted)] leading-relaxed">
+                      <p className="text-xs text-[var(--foreground-muted)] leading-relaxed">
                         Scikit-Learn Isolation Forest, TreeSHAP reason attributions, and BFS multi-hop cycle algorithms.
                       </p>
                     </div>
-                    <div className="p-4 rounded-xl bg-[var(--card-bg)] border border-[var(--card-border)] space-y-2">
-                      <span className="font-mono text-[10px] text-purple-400 font-bold uppercase">Storage &amp; Vector</span>
+                    <div className="p-4 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] space-y-2">
+                      <span className="font-mono text-xs text-[var(--brass-text)] font-bold uppercase">Storage &amp; Vector</span>
                       <h4 className="font-bold text-sm text-[var(--foreground)]">PostgreSQL 16 + pgvector</h4>
-                      <p className="text-[11px] text-[var(--foreground-muted)] leading-relaxed">
+                      <p className="text-xs text-[var(--foreground-muted)] leading-relaxed">
                         Redis 7 sliding windows, 1536-dim cosine embeddings for BFIU statutes, and SHA-256 audit ledger.
                       </p>
                     </div>
@@ -974,7 +974,7 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
                 </section>
 
                 {/* API Reference */}
-                <section id="api-docs" className="obsidian-card rounded-3xl border border-[var(--card-border)] p-6 md:p-8 space-y-4">
+                <section id="api-docs" className="obsidian-card rounded-lg border border-[var(--card-border)] p-6 md:p-8 space-y-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 text-xs font-mono text-[var(--accent-primary)] uppercase font-bold">
                       <Code className="w-4 h-4" />
@@ -984,29 +984,29 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
                       href="/api/v1/health"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[11px] font-mono text-[var(--accent-primary)] hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-mono text-[var(--accent-primary)] hover:underline"
                     >
                       Production API Health Check <ExternalLink className="w-3 h-3" />
                     </a>
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--foreground)]">
+                  <h2 className="text-2xl sm:text-3xl font-semibold text-[var(--foreground)]">
                     High-Throughput Scoring &amp; Governance Endpoints
                   </h2>
 
                   <div className="space-y-4 pt-2">
                     {/* Endpoint 1 */}
-                    <div className="p-4 rounded-2xl bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-2">
+                    <div className="p-4 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-2">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2 font-mono text-xs">
                           <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold">POST</span>
                           <span className="text-[var(--foreground)] font-bold">/api/v1/transactions/score</span>
                         </div>
-                        <span className="text-[10px] font-mono text-emerald-400 font-bold">&lt;25ms SLA</span>
+                        <span className="text-xs font-mono text-emerald-400 font-bold">&lt;25ms SLA</span>
                       </div>
                       <p className="text-xs text-[var(--foreground-muted)]">
                         Real-time sub-25ms synchronous risk scoring. Evaluates dual ML models, checks sliding window velocity, and returns calibrated risk score with TreeSHAP reason codes.
                       </p>
-                      <div className="relative rounded-xl bg-black/60 p-3 font-mono text-[11px] text-slate-300 overflow-x-auto">
+                      <div className="relative rounded-lg bg-black/60 p-3 font-mono text-xs text-slate-300 overflow-x-auto">
                         <button
                           onClick={() => handleCopyCode(`curl -X POST "https://api.nexusguard.ai/api/v1/transactions/score" \\
   -H "Authorization: Bearer nxo_live_77f8a9..." \\
@@ -1024,13 +1024,13 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
                     </div>
 
                     {/* Endpoint 2 */}
-                    <div className="p-4 rounded-2xl bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-2">
+                    <div className="p-4 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-2">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2 font-mono text-xs">
                           <span className="px-2 py-0.5 rounded bg-blue-500/20 text-blue-400 font-bold">GET</span>
                           <span className="text-[var(--foreground)] font-bold">/api/v1/network/graph</span>
                         </div>
-                        <span className="text-[10px] font-mono text-blue-400 font-bold">BFS 4-Hop</span>
+                        <span className="text-xs font-mono text-blue-400 font-bold">BFS 4-Hop</span>
                       </div>
                       <p className="text-xs text-[var(--foreground-muted)]">
                         Fetches entity neighbor links, detected mule clusters, and circular wash loops for interactive graph visualization.
@@ -1040,12 +1040,12 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
                 </section>
 
                 {/* Data Layer */}
-                <section id="data-layer" className="obsidian-card rounded-3xl border border-[var(--card-border)] p-6 md:p-8 space-y-4">
+                <section id="data-layer" className="obsidian-card rounded-lg border border-[var(--card-border)] p-6 md:p-8 space-y-4">
                   <div className="flex items-center gap-2 text-xs font-mono text-emerald-400 uppercase font-bold">
                     <Database className="w-4 h-4" />
                     <span>Data Architecture &amp; PII Shield</span>
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--foreground)]">
+                  <h2 className="text-2xl sm:text-3xl font-semibold text-[var(--foreground)]">
                     Sovereign Privacy &amp; 21.5M+ Transaction Dataset Schema
                   </h2>
                   <p className="text-xs sm:text-sm text-[var(--foreground-muted)] leading-relaxed">
@@ -1054,12 +1054,12 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
                 </section>
 
                 {/* AI Layer */}
-                <section id="ai-layer" className="obsidian-card rounded-3xl border border-[var(--card-border)] p-6 md:p-8 space-y-4">
+                <section id="ai-layer" className="obsidian-card rounded-lg border border-[var(--card-border)] p-6 md:p-8 space-y-4">
                   <div className="flex items-center gap-2 text-xs font-mono text-[var(--accent-primary)] uppercase font-bold">
                     <Cpu className="w-4 h-4" />
                     <span>AI Layer &amp; Explainability</span>
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--foreground)]">
+                  <h2 className="text-2xl sm:text-3xl font-semibold text-[var(--foreground)]">
                     Dual ML Scoring + TreeSHAP Reason Codes
                   </h2>
                   <p className="text-xs sm:text-sm text-[var(--foreground-muted)] leading-relaxed">
@@ -1068,27 +1068,27 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
                 </section>
 
                 {/* Product Roadmap */}
-                <section id="roadmap" className="obsidian-card rounded-3xl border border-[var(--card-border)] p-6 md:p-8 space-y-4">
-                  <div className="flex items-center gap-2 text-xs font-mono text-purple-400 uppercase font-bold">
+                <section id="roadmap" className="obsidian-card rounded-lg border border-[var(--card-border)] p-6 md:p-8 space-y-4">
+                  <div className="flex items-center gap-2 text-xs font-mono text-[var(--brass-text)] uppercase font-bold">
                     <Calendar className="w-4 h-4" />
                     <span>Product Roadmap</span>
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--foreground)]">
+                  <h2 className="text-2xl sm:text-3xl font-semibold text-[var(--foreground)]">
                     Engineering Milestones (2026)
                   </h2>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs">
-                    <div className="p-4 rounded-xl bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-1.5">
-                      <span className="font-mono text-[10px] text-emerald-400 font-bold uppercase">Q1 2026 · DELIVERED</span>
+                    <div className="p-4 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-1.5">
+                      <span className="font-mono text-xs text-emerald-400 font-bold uppercase">Q1 2026 · DELIVERED</span>
                       <h4 className="font-bold text-sm text-[var(--foreground)]">Sub-25ms Dual ML Core</h4>
                       <p className="text-[var(--foreground-muted)]">21,500,000+ transaction ingestion across 20.5 Lakh+ users, TreeSHAP explainability, and WalletGuard behavioral biometrics.</p>
                     </div>
-                    <div className="p-4 rounded-xl bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-1.5">
-                      <span className="font-mono text-[10px] text-amber-400 font-bold uppercase">Q2 2026 · IN PROGRESS</span>
+                    <div className="p-4 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-1.5">
+                      <span className="font-mono text-xs text-amber-400 font-bold uppercase">Q2 2026 · IN PROGRESS</span>
                       <h4 className="font-bold text-sm text-[var(--foreground)]">Core Banking Connectors</h4>
                       <p className="text-[var(--foreground-muted)]">Finacle and Temenos integrations, automated regulatory e-filing directly to BFIU portals.</p>
                     </div>
-                    <div className="p-4 rounded-xl bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-1.5">
-                      <span className="font-mono text-[10px] text-purple-400 font-bold uppercase">Q3 2026 · PLANNED</span>
+                    <div className="p-4 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-1.5">
+                      <span className="font-mono text-xs text-[var(--brass-text)] font-bold uppercase">Q3 2026 · PLANNED</span>
                       <h4 className="font-bold text-sm text-[var(--foreground)]">Cross-Border Remittance Bridge</h4>
                       <p className="text-[var(--foreground-muted)]">Cross-border graph link analysis connecting South Asia MFS rails with GCC remittance corridors.</p>
                     </div>
@@ -1096,28 +1096,28 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
                 </section>
 
                 {/* Changelog */}
-                <section id="changelog" className="obsidian-card rounded-3xl border border-[var(--card-border)] p-6 md:p-8 space-y-4">
+                <section id="changelog" className="obsidian-card rounded-lg border border-[var(--card-border)] p-6 md:p-8 space-y-4">
                   <div className="flex items-center gap-2 text-xs font-mono text-[var(--accent-primary)] uppercase font-bold">
                     <Clock className="w-4 h-4" />
                     <span>Changelog &amp; Version History</span>
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--foreground)]">
+                  <h2 className="text-2xl sm:text-3xl font-semibold text-[var(--foreground)]">
                     Version 4.0.0 Production Release
                   </h2>
                   <div className="space-y-3 pt-2 text-xs">
-                    <div className="p-4 rounded-xl bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-1">
+                    <div className="p-4 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-1">
                       <div className="flex items-center justify-between">
                         <span className="font-bold font-mono text-[var(--foreground)]">v4.0.0 — Production Enterprise Release</span>
-                        <span className="text-[10px] font-mono text-emerald-400">Current Stable</span>
+                        <span className="text-xs font-mono text-emerald-400">Current Stable</span>
                       </div>
                       <p className="text-[var(--foreground-muted)]">
                         Full population of 21.5M+ transaction dataset across 2,050,000+ users, calibrated risk scores, JWT + RBAC enforcement, and FCMS pitch deck integration.
                       </p>
                     </div>
-                    <div className="p-4 rounded-xl bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-1">
+                    <div className="p-4 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-1">
                       <div className="flex items-center justify-between">
                         <span className="font-bold font-mono text-[var(--foreground)]">v3.2.0 — Model Governance &amp; TreeSHAP</span>
-                        <span className="text-[10px] font-mono text-[var(--foreground-muted)]">Oct 2026</span>
+                        <span className="text-xs font-mono text-[var(--foreground-muted)]">Oct 2026</span>
                       </div>
                       <p className="text-[var(--foreground-muted)]">
                         Added Population Stability Index (PSI) drift tracking and Reason Codes (RC-01 to RC-12) local attribution.
@@ -1132,50 +1132,50 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
                 PART C: LIVE SYSTEM TELEMETRY
             ══════════════════════════════════════════════════════════════ */}
             {(viewMode === 'all' || viewMode === 'live') && (
-              <section id="telemetry" className="obsidian-card rounded-3xl border border-[var(--card-border)] p-6 md:p-8 space-y-6">
+              <section id="telemetry" className="obsidian-card rounded-lg border border-[var(--card-border)] p-6 md:p-8 space-y-6">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 text-xs font-mono text-emerald-400 uppercase font-bold">
                     <Activity className="w-4 h-4" />
                     <span>Real-Time Database &amp; Model Telemetry</span>
                   </div>
-                  <span className="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-mono font-bold">
+                  <span className="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-mono font-bold">
                     ● POSTGRESQL 16 CONNECTED
                   </span>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                  <div className="p-4 rounded-2xl bg-[var(--surface-hover)] border border-[var(--card-border)]">
-                    <span className="text-[10px] font-mono uppercase text-[var(--foreground-muted)] block">Database Latency</span>
-                    <span className="text-2xl font-black font-mono text-emerald-400 block mt-1">{liveStats.dbLatencyMs}ms</span>
-                    <span className="text-[10px] text-[var(--foreground-muted)] block mt-0.5">PostgreSQL 16 Engine</span>
+                  <div className="p-4 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)]">
+                    <span className="text-xs font-mono uppercase text-[var(--foreground-muted)] block">Database Latency</span>
+                    <span className="text-2xl font-semibold font-mono text-emerald-400 block mt-1">{liveStats.dbLatencyMs}ms</span>
+                    <span className="text-xs text-[var(--foreground-muted)] block mt-0.5">PostgreSQL 16 Engine</span>
                   </div>
-                  <div className="p-4 rounded-2xl bg-[var(--surface-hover)] border border-[var(--card-border)]">
-                    <span className="text-[10px] font-mono uppercase text-[var(--foreground-muted)] block">ML Inference P99</span>
-                    <span className="text-2xl font-black font-mono text-[var(--accent-primary)] block mt-1">{liveStats.mlLatencyMs}ms</span>
-                    <span className="text-[10px] text-[var(--foreground-muted)] block mt-0.5">Target &lt;25ms SLA</span>
+                  <div className="p-4 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)]">
+                    <span className="text-xs font-mono uppercase text-[var(--foreground-muted)] block">ML Inference P99</span>
+                    <span className="text-2xl font-semibold font-mono text-[var(--accent-primary)] block mt-1">{liveStats.mlLatencyMs}ms</span>
+                    <span className="text-xs text-[var(--foreground-muted)] block mt-0.5">Target &lt;25ms SLA</span>
                   </div>
-                  <div className="p-4 rounded-2xl bg-[var(--surface-hover)] border border-[var(--card-border)]">
-                    <span className="text-[10px] font-mono uppercase text-[var(--foreground-muted)] block">Active Alerts</span>
-                    <span className="text-2xl font-black font-mono text-rose-400 block mt-1">{liveStats.totalAlerts.toLocaleString()}</span>
-                    <span className="text-[10px] text-[var(--foreground-muted)] block mt-0.5">4,506 Critical / 2,617 High</span>
+                  <div className="p-4 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)]">
+                    <span className="text-xs font-mono uppercase text-[var(--foreground-muted)] block">Active Alerts</span>
+                    <span className="text-2xl font-semibold font-mono text-rose-400 block mt-1">{liveStats.totalAlerts.toLocaleString()}</span>
+                    <span className="text-xs text-[var(--foreground-muted)] block mt-0.5">4,506 Critical / 2,617 High</span>
                   </div>
-                  <div className="p-4 rounded-2xl bg-[var(--surface-hover)] border border-[var(--card-border)]">
-                    <span className="text-[10px] font-mono uppercase text-[var(--foreground-muted)] block">Feature Drift (PSI)</span>
-                    <span className="text-2xl font-black font-mono text-emerald-400 block mt-1">{liveStats.modelPSI}</span>
-                    <span className="text-[10px] text-[var(--foreground-muted)] block mt-0.5">Stable (&lt;0.10 threshold)</span>
+                  <div className="p-4 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)]">
+                    <span className="text-xs font-mono uppercase text-[var(--foreground-muted)] block">Feature Drift (PSI)</span>
+                    <span className="text-2xl font-semibold font-mono text-emerald-400 block mt-1">{liveStats.modelPSI}</span>
+                    <span className="text-xs text-[var(--foreground-muted)] block mt-0.5">Stable (&lt;0.10 threshold)</span>
                   </div>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] flex items-center justify-between text-xs">
+                <div className="p-4 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] flex items-center justify-between text-xs">
                   <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-xl bg-emerald-500/15 text-emerald-400">
+                    <div className="p-2 rounded-lg bg-emerald-500/15 text-emerald-400">
                       <CheckCircle className="w-4 h-4" />
                     </div>
                     <div>
                       <span className="font-bold text-[var(--foreground)] block">
                         Dual ML Artifacts &amp; LLM Orchestration Operational
                       </span>
-                      <p className="text-[11px] text-[var(--foreground-muted)] mt-0.5">
+                      <p className="text-xs text-[var(--foreground-muted)] mt-0.5">
                         LightGBM (v2.4.1), Isolation Forest (v1.9.0), and Ollama local daemons are actively verifying live transactions.
                       </p>
                     </div>
@@ -1184,7 +1184,7 @@ For full interactive charts, architecture diagrams, and API endpoints, visit: /d
                     href="/dashboard"
                     className="inline-flex items-center gap-1 font-semibold text-[var(--accent-primary)] hover:underline shrink-0"
                   >
-                    Open SOC Command Center →
+                    Open Command Center →
                   </Link>
                 </div>
               </section>

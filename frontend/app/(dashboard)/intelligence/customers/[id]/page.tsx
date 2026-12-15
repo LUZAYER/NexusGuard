@@ -84,7 +84,7 @@ export default function CustomerDetailPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-6 w-full">
       {/* Back button and title */}
       <div>
         <Link
@@ -98,16 +98,16 @@ export default function CustomerDetailPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--card-border)] pb-4">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+              <span className="px-2 py-0.5 rounded text-xs font-mono font-bold bg-[var(--card-bg)] text-[var(--brass-text)] border border-[var(--brass)]">
                 CUSTOMER 360° ENTITY PROFILE
               </span>
-              <span className="text-[10px] font-mono text-[var(--foreground-muted)]">
+              <span className="text-xs font-mono text-[var(--foreground-muted)]">
                 {customer.id}
               </span>
             </div>
-            <h1 className="text-2xl font-extrabold text-[var(--foreground)] tracking-tight flex items-center gap-3">
+            <h1 className="text-2xl font-semibold text-[var(--foreground)] tracking-tight flex items-center gap-3">
               <span>{customer.name}</span>
-              <span className="text-xs font-mono px-2.5 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/30 font-bold">
+              <span className="text-xs font-mono px-2.5 py-0.5 rounded-lg bg-red-500/15 text-red-400 border border-red-500/30 font-bold">
                 {customer.riskRating} RISK ({customer.riskScore}%)
               </span>
             </h1>
@@ -116,7 +116,7 @@ export default function CustomerDetailPage() {
           <div className="flex items-center gap-2">
             <Link
               href="/intelligence/unified"
-              className="px-3 py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-500 text-white flex items-center gap-1.5 shadow-xs transition-colors"
+              className="px-3 py-2 rounded-lg text-xs font-bold bg-red-600 hover:bg-red-500 text-white flex items-center gap-1.5  transition-colors"
             >
               <ShieldAlert className="w-3.5 h-3.5" />
               <span>Inspect Active Incident</span>
@@ -129,9 +129,9 @@ export default function CustomerDetailPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Col: Customer Core Details */}
         <div className="space-y-6">
-          <div className="p-5 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card space-y-4">
+          <div className="p-5 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card space-y-4">
             <div className="flex items-center gap-3 pb-3 border-b border-[var(--card-border)]">
-              <div className="w-12 h-12 rounded-2xl bg-[var(--accent-primary)]/15 border border-[var(--accent-primary)]/30 flex items-center justify-center text-[var(--accent-primary)] font-bold text-lg">
+              <div className="w-12 h-12 rounded-lg bg-[var(--accent-primary)]/15 border border-[var(--accent-primary)]/30 flex items-center justify-center text-[var(--accent-primary)] font-bold text-lg">
                 {customer.name.split(' ').map((n) => n[0]).join('')}
               </div>
               <div>
@@ -142,36 +142,36 @@ export default function CustomerDetailPage() {
 
             <div className="space-y-2.5 text-xs">
               <div>
-                <span className="text-[10px] text-[var(--foreground-muted)] uppercase font-mono block">National ID (Smart NID)</span>
+                <span className="text-xs text-[var(--foreground-muted)] uppercase font-mono block">National ID (Smart NID)</span>
                 <span className="font-mono font-bold text-[var(--foreground)]">{customer.nid}</span>
               </div>
               <div>
-                <span className="text-[10px] text-[var(--foreground-muted)] uppercase font-mono block">Date of Birth</span>
+                <span className="text-xs text-[var(--foreground-muted)] uppercase font-mono block">Date of Birth</span>
                 <span className="font-sans text-[var(--foreground)]">{customer.dob}</span>
               </div>
               <div>
-                <span className="text-[10px] text-[var(--foreground-muted)] uppercase font-mono block">Primary Phone</span>
+                <span className="text-xs text-[var(--foreground-muted)] uppercase font-mono block">Primary Phone</span>
                 <span className="font-mono text-[var(--foreground)]">{customer.phone}</span>
               </div>
               <div>
-                <span className="text-[10px] text-[var(--foreground-muted)] uppercase font-mono block">Email Address</span>
+                <span className="text-xs text-[var(--foreground-muted)] uppercase font-mono block">Email Address</span>
                 <span className="font-sans text-[var(--foreground)]">{customer.email}</span>
               </div>
               <div>
-                <span className="text-[10px] text-[var(--foreground-muted)] uppercase font-mono block">Residential Address</span>
+                <span className="text-xs text-[var(--foreground-muted)] uppercase font-mono block">Residential Address</span>
                 <span className="font-sans text-[var(--foreground)] leading-relaxed">{customer.address}</span>
               </div>
               <div className="pt-2 border-t border-[var(--card-border)]">
-                <span className="text-[10px] text-[var(--foreground-muted)] uppercase font-mono block">KYC Verification Tier</span>
+                <span className="text-xs text-[var(--foreground-muted)] uppercase font-mono block">KYC Verification Tier</span>
                 <span className="font-semibold text-emerald-400">{customer.kycStatus}</span>
               </div>
               <div>
-                <span className="text-[10px] text-[var(--foreground-muted)] uppercase font-mono block">Sanctions & PEP Status</span>
+                <span className="text-xs text-[var(--foreground-muted)] uppercase font-mono block">Sanctions & PEP Status</span>
                 <span className="font-semibold text-emerald-400">{customer.sanctionsScreening}</span>
               </div>
               <div>
-                <span className="text-[10px] text-[var(--foreground-muted)] uppercase font-mono block">Assigned Compliance Officer</span>
-                <span className="font-semibold text-indigo-400">{customer.assignedOfficer}</span>
+                <span className="text-xs text-[var(--foreground-muted)] uppercase font-mono block">Assigned Compliance Officer</span>
+                <span className="font-semibold text-[var(--brass-text)]">{customer.assignedOfficer}</span>
               </div>
             </div>
           </div>
@@ -180,21 +180,21 @@ export default function CustomerDetailPage() {
         {/* Right 2 Cols: Linked Wallets, Risk Progression & Notes */}
         <div className="lg:col-span-2 space-y-6">
           {/* Linked Wallets & Accounts */}
-          <div className="p-5 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card space-y-4">
+          <div className="p-5 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card space-y-4">
             <div className="flex items-center justify-between">
               <span className="text-xs font-mono font-bold text-[var(--foreground-muted)] uppercase flex items-center gap-1.5">
-                <CreditCard className="w-4 h-4 text-indigo-400" />
+                <CreditCard className="w-4 h-4 text-[var(--brass-text)]" />
                 Linked Accounts &amp; MFS Wallets ({customer.linkedAccounts.length})
               </span>
-              <span className="text-[10px] font-mono text-emerald-400 font-bold">Multi-Rail Integrated</span>
+              <span className="text-xs font-mono text-emerald-400 font-bold">Multi-Rail Integrated</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
               {customer.linkedAccounts.map((acc) => (
-                <div key={acc.code} className="p-3.5 rounded-xl bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-2">
+                <div key={acc.code} className="p-3.5 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="font-sans font-bold text-[var(--foreground)]">{acc.type}</span>
-                    <span className={`px-2 py-0.5 rounded text-[9px] font-bold ${
+                    <span className={`px-2 py-0.5 rounded text-xs font-bold ${
                       acc.status === 'ON HOLD'
                         ? 'bg-red-500/15 text-red-400 border border-red-500/30'
                         : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
@@ -202,9 +202,9 @@ export default function CustomerDetailPage() {
                       {acc.status}
                     </span>
                   </div>
-                  <div className="text-[11px] text-[var(--foreground-muted)]">{acc.code} &bull; {acc.phone}</div>
+                  <div className="text-xs text-[var(--foreground-muted)]">{acc.code} &bull; {acc.phone}</div>
                   <div className="flex items-center justify-between pt-1 border-t border-[var(--card-border)]/50">
-                    <span className="text-[10px] text-[var(--foreground-muted)]">Current Balance:</span>
+                    <span className="text-xs text-[var(--foreground-muted)]">Current Balance:</span>
                     <span className="font-bold text-[var(--foreground)]">{acc.balance}</span>
                   </div>
                 </div>
@@ -213,7 +213,7 @@ export default function CustomerDetailPage() {
           </div>
 
           {/* Customer Risk Timeline */}
-          <div className="p-5 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card space-y-4">
+          <div className="p-5 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card space-y-4">
             <span className="text-xs font-mono font-bold text-[var(--foreground-muted)] uppercase flex items-center gap-1.5">
               <Clock className="w-4 h-4 text-amber-400" />
               Chronological Risk Progression
@@ -222,21 +222,21 @@ export default function CustomerDetailPage() {
             <div className="space-y-3 relative before:absolute before:inset-0 before:left-2.5 before:w-0.5 before:bg-[var(--card-border)]">
               {customer.riskTimeline.map((item, idx) => (
                 <div key={idx} className="relative pl-7 space-y-1 text-xs">
-                  <span className={`absolute left-1.5 top-1.5 w-2.5 h-2.5 rounded-full border-2 border-[var(--card-bg)] ${
+                  <span className={`absolute left-1.5 top-1.5 w-2.5 h-2.5 rounded-lg border-2 border-[var(--card-bg)] ${
                     item.risk > 80 ? 'bg-red-500' : item.risk > 50 ? 'bg-amber-500' : 'bg-emerald-500'
                   }`} />
                   <div className="flex items-center justify-between font-mono">
                     <span className="font-bold text-[var(--foreground)] font-sans">{item.event}</span>
-                    <span className="text-[10px] text-[var(--foreground-muted)]">{item.date}</span>
+                    <span className="text-xs text-[var(--foreground-muted)]">{item.date}</span>
                   </div>
-                  <p className="text-[11px] text-[var(--foreground-muted)] leading-relaxed font-sans">{item.desc}</p>
+                  <p className="text-xs text-[var(--foreground-muted)] leading-relaxed font-sans">{item.desc}</p>
                 </div>
               ))}
             </div>
           </div>
 
           {/* Compliance Notes */}
-          <div className="p-5 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card space-y-4">
+          <div className="p-5 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card space-y-4">
             <span className="text-xs font-mono font-bold text-[var(--foreground-muted)] uppercase flex items-center gap-1.5">
               <FileText className="w-4 h-4 text-blue-400" />
               Compliance Notes &amp; Investigator Log ({notes.length})
@@ -244,8 +244,8 @@ export default function CustomerDetailPage() {
 
             <div className="space-y-3">
               {notes.map((n) => (
-                <div key={n.id} className="p-3.5 rounded-xl bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-1 text-xs">
-                  <div className="flex items-center justify-between font-mono text-[10px] text-[var(--foreground-muted)]">
+                <div key={n.id} className="p-3.5 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-1 text-xs">
+                  <div className="flex items-center justify-between font-mono text-xs text-[var(--foreground-muted)]">
                     <span className="font-bold text-[var(--foreground)] font-sans">{n.author}</span>
                     <span>{n.date}</span>
                   </div>
@@ -260,12 +260,12 @@ export default function CustomerDetailPage() {
                 placeholder="Add compliance note to customer audit file..."
                 value={newNoteText}
                 onChange={(e) => setNewNoteText(e.target.value)}
-                className="flex-1 px-3 py-2 rounded-xl bg-[var(--surface-hover)] border border-[var(--card-border)] text-xs text-[var(--foreground)] focus:outline-hidden focus:border-[var(--accent-primary)]"
+                className="flex-1 px-3 py-2 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)] text-xs text-[var(--foreground)] focus:outline-hidden focus:border-[var(--accent-primary)]"
               />
               <button
                 type="submit"
                 disabled={!newNoteText.trim()}
-                className="px-4 py-2 rounded-xl bg-[var(--accent-primary)] text-white text-xs font-bold hover:opacity-90 disabled:opacity-50 transition-opacity cursor-pointer flex items-center gap-1.5"
+                className="px-4 py-2 rounded-lg bg-[var(--accent-primary)] text-white text-xs font-bold hover:opacity-90 disabled:opacity-50 transition-opacity cursor-pointer flex items-center gap-1.5"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>Save</span>

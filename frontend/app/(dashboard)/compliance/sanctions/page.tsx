@@ -115,19 +115,19 @@ export default function SanctionsScreeningPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-6 w-full">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--card-border)] pb-5">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+            <span className="px-2 py-0.5 rounded text-xs font-mono font-bold bg-[var(--card-bg)] text-[var(--brass-text)] border border-[var(--brass)]">
               SANCTIONS &amp; PEP SURVEILLANCE
             </span>
-            <span className="text-[10px] font-mono text-[var(--foreground-muted)]">
+            <span className="text-xs font-mono text-[var(--foreground-muted)]">
               Continuous Watchlist Ingestion
             </span>
           </div>
-          <h1 className="text-2xl font-extrabold text-[var(--foreground)] tracking-tight flex items-center gap-2">
+          <h1 className="text-2xl font-semibold text-[var(--foreground)] tracking-tight flex items-center gap-2">
             <Globe className="w-6 h-6 text-[var(--accent-primary)]" />
             <span>Sanctions, PEP &amp; Adverse Media Hub</span>
           </h1>
@@ -144,7 +144,7 @@ export default function SanctionsScreeningPage() {
       </div>
 
       {/* Real-time Screening Form */}
-      <div className="p-5 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card space-y-4">
+      <div className="p-5 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card space-y-4">
         <span className="text-xs font-mono font-bold text-[var(--foreground-muted)] uppercase">
           Live Individual / Entity Screening
         </span>
@@ -156,12 +156,12 @@ export default function SanctionsScreeningPage() {
               placeholder="Enter name, alias, company name, or National ID (supports Bengali transliteration)..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-[var(--surface-hover)] border border-[var(--card-border)] text-xs text-[var(--foreground)] focus:outline-hidden focus:border-[var(--accent-primary)]"
+              className="w-full pl-9 pr-4 py-2.5 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)] text-xs text-[var(--foreground)] focus:outline-hidden focus:border-[var(--accent-primary)]"
             />
           </div>
           <button
             type="submit"
-            className="px-5 py-2.5 rounded-xl bg-[var(--accent-primary)] text-white text-xs font-bold hover:opacity-90 transition-opacity flex items-center justify-center gap-1.5 cursor-pointer"
+            className="px-5 py-2.5 rounded-lg bg-[var(--accent-primary)] text-white text-xs font-bold hover:opacity-90 transition-opacity flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <ShieldCheck className="w-4 h-4" />
             <span>Screen Entity</span>
@@ -170,19 +170,19 @@ export default function SanctionsScreeningPage() {
       </div>
 
       {/* Watchlist Match Queue */}
-      <div className="rounded-2xl border border-[var(--card-border)] obsidian-card overflow-hidden">
+      <div className="rounded-lg border border-[var(--card-border)] obsidian-card overflow-hidden">
         <div className="p-4 border-b border-[var(--card-border)] bg-[var(--surface-hover)] flex items-center justify-between text-xs">
-          <span className="font-bold text-[var(--foreground)] font-mono uppercase text-[10px]">
+          <span className="font-bold text-[var(--foreground)] font-mono uppercase text-xs">
             Watchlist Hits &amp; False-Positive Resolution Queue ({matches.length})
           </span>
-          <span className="text-[10px] text-[var(--foreground-muted)] font-mono">
+          <span className="text-xs text-[var(--foreground-muted)] font-mono">
             Phonetic Algorithm: Jaro-Winkler + Soundex
           </span>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[var(--surface-hover)] text-[var(--foreground-muted)] uppercase font-semibold text-[10px] tracking-wider border-b border-[var(--card-border)]">
+            <thead className="bg-[var(--surface-hover)] text-[var(--foreground-muted)] uppercase font-semibold text-xs tracking-wider border-b border-[var(--card-border)]">
               <tr>
                 <th className="py-3 px-4">Hit ID</th>
                 <th className="py-3 px-4">Subject Name</th>
@@ -205,13 +205,13 @@ export default function SanctionsScreeningPage() {
                   </td>
                   <td className="py-3 px-4 font-sans font-medium text-slate-200">
                     <div>{item.matchedName}</div>
-                    <div className="text-[10px] text-[var(--foreground-muted)] font-mono">{item.country}</div>
+                    <div className="text-xs text-[var(--foreground-muted)] font-mono">{item.country}</div>
                   </td>
                   <td className="py-3 px-4 font-sans text-xs text-[var(--foreground-muted)]">
                     {item.listSource}
                   </td>
                   <td className="py-3 px-4">
-                    <span className={`px-2 py-0.5 rounded text-[9px] font-bold font-mono ${
+                    <span className={`px-2 py-0.5 rounded text-xs font-bold font-mono ${
                       item.category === 'SANCTIONS'
                         ? 'bg-red-500/15 text-red-400 border border-red-500/30'
                         : item.category === 'PEP'
@@ -227,12 +227,12 @@ export default function SanctionsScreeningPage() {
                     </span>
                   </td>
                   <td className="py-3 px-4">
-                    <span className={`px-2 py-0.5 rounded text-[9px] font-bold font-mono ${
+                    <span className={`px-2 py-0.5 rounded text-xs font-bold font-mono ${
                       item.status === 'CONFIRMED_TRUE_MATCH'
                         ? 'bg-red-500/20 text-red-400 border border-red-500/30'
                         : item.status === 'FALSE_POSITIVE_DISMISSED'
                         ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                        : 'bg-amber-500/20 text-amber-400 border border-amber-500/30 animate-pulse'
+                        : 'bg-amber-500/20 text-amber-400 border border-amber-500/30 '
                     }`}>
                       {item.status.replace(/_/g, ' ')}
                     </span>
@@ -242,19 +242,19 @@ export default function SanctionsScreeningPage() {
                       <div className="flex items-center justify-end gap-1.5">
                         <button
                           onClick={() => handleAdjudicate(item.id, 'CONFIRMED_TRUE_MATCH')}
-                          className="px-2 py-1 rounded bg-red-600 hover:bg-red-500 text-white text-[10px] font-bold cursor-pointer"
+                          className="px-2 py-1 rounded bg-red-600 hover:bg-red-500 text-white text-xs font-bold cursor-pointer"
                         >
                           Confirm Match
                         </button>
                         <button
                           onClick={() => handleAdjudicate(item.id, 'FALSE_POSITIVE_DISMISSED')}
-                          className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-bold border border-slate-700 cursor-pointer"
+                          className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 cursor-pointer"
                         >
                           Dismiss (FP)
                         </button>
                       </div>
                     ) : (
-                      <span className="text-[10px] font-mono text-[var(--foreground-muted)]">Adjudicated</span>
+                      <span className="text-xs font-mono text-[var(--foreground-muted)]">Adjudicated</span>
                     )}
                   </td>
                 </tr>

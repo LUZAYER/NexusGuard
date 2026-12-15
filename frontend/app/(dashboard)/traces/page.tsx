@@ -11,7 +11,7 @@ const statusColors: Record<string, string> = {
   timeout: 'bg-amber-500/20 text-amber-400 border-amber-500/30',
 };
 
-const spanColors = ['bg-indigo-500', 'bg-cyan-500', 'bg-violet-500', 'bg-pink-500', 'bg-amber-500', 'bg-emerald-500'];
+const spanColors = ['bg-[var(--brass)] text-[var(--ink)]', 'bg-[var(--verdigris)] text-[var(--bone)]', 'bg-[var(--brass)] text-[var(--ink)]', 'bg-pink-500', 'bg-amber-500', 'bg-emerald-500'];
 
 function FlameGraph({ spans }: { spans: Array<{ name: string; start: number; duration: number; service: string }> }) {
   const totalDuration = Math.max(...spans.map((s) => s.start + s.duration));
@@ -53,17 +53,17 @@ export default function TracesPage() {
   });
 
   return (
-    <div className="space-y-5 max-w-7xl mx-auto pb-10">
+    <div className="space-y-5 w-full pb-10">
       <AgentOpsNav />
       <div className="space-y-5">
         {/* Header */}
-        <div className="surface-card rounded-[14px] p-5 flex items-center justify-between">
+        <div className="surface-card rounded-lg p-5 flex items-center justify-between">
           <div>
             <h1 className="text-xl font-semibold text-[var(--foreground)]">Distributed Traces</h1>
             <p className="text-xs text-[var(--foreground-muted)] mt-1">OpenTelemetry-compatible trace &amp; flamegraph explorer</p>
           </div>
           <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1.5 text-xs font-mono text-[#789DBB] bg-[#789DBB]/10 border border-[#789DBB]/25 px-3 py-1.5 rounded-[9px]">
+            <div className="flex items-center gap-1.5 text-xs font-mono text-[var(--brass)] bg-[var(--brass)]/10 border border-[var(--brass)]/25 px-3 py-1.5 rounded-lg">
               <Activity className="w-3.5 h-3.5" />
               <span>Live</span>
             </div>
@@ -75,27 +75,27 @@ export default function TracesPage() {
           <div className="relative flex-1 min-w-48">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <input
-              className="w-full bg-slate-800 border border-slate-700 rounded-lg pl-9 pr-4 py-2 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-indigo-500"
+              className="w-full bg-slate-800 border border-slate-700 rounded-lg pl-9 pr-4 py-2 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-[var(--brass)]"
               placeholder="Search trace ID or operation..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
           <select
-            className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"
+            className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[var(--brass)]"
             value={selectedService}
             onChange={(e) => setSelectedService(e.target.value)}
           >
             {services.map((s) => <option key={s}>{s}</option>)}
           </select>
           <select
-            className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"
+            className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[var(--brass)]"
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
           >
             {statuses.map((s) => <option key={s}>{s}</option>)}
           </select>
-          <select className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+          <select className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[var(--brass)]">
             <option>Last 1 hour</option>
             <option>Last 6 hours</option>
             <option>Last 24 hours</option>
@@ -109,12 +109,12 @@ export default function TracesPage() {
         {/* Stats bar */}
         <div className="grid grid-cols-4 gap-4">
           {[
-            { label: 'Total Traces', value: filtered.length.toString(), icon: Layers, color: 'text-indigo-400' },
+            { label: 'Total Traces', value: filtered.length.toString(), icon: Layers, color: 'text-[var(--brass-text)]' },
             { label: 'Error Rate', value: `${((filtered.filter(t => t.status === 'error').length / (filtered.length || 1)) * 100).toFixed(1)}%`, icon: AlertCircle, color: 'text-red-400' },
-            { label: 'Avg Duration', value: `${Math.round(filtered.reduce((a, t) => a + t.duration, 0) / (filtered.length || 1))}ms`, icon: Clock, color: 'text-cyan-400' },
+            { label: 'Avg Duration', value: `${Math.round(filtered.reduce((a, t) => a + t.duration, 0) / (filtered.length || 1))}ms`, icon: Clock, color: 'text-[var(--verdigris-text)]' },
             { label: 'Success Rate', value: `${((filtered.filter(t => t.status === 'ok').length / (filtered.length || 1)) * 100).toFixed(1)}%`, icon: CheckCircle, color: 'text-emerald-400' },
           ].map((stat) => (
-            <div key={stat.label} className="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div key={stat.label} className="bg-slate-900 border border-slate-800 rounded-lg p-4">
               <div className="flex items-center gap-2 text-slate-400 text-sm mb-1">
                 <stat.icon className={`w-4 h-4 ${stat.color}`} />
                 {stat.label}
@@ -125,7 +125,7 @@ export default function TracesPage() {
         </div>
 
         {/* Trace table */}
-        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+        <div className="bg-slate-900 border border-slate-800 rounded-lg overflow-hidden">
           <table className="w-full">
             <thead>
               <tr className="border-b border-slate-800">
@@ -146,13 +146,13 @@ export default function TracesPage() {
                   className="border-b border-slate-800/50 hover:bg-slate-800/30 cursor-pointer transition-colors"
                   onClick={() => setSelectedTrace(trace)}
                 >
-                  <td className="px-4 py-3 font-mono text-xs text-indigo-400">{trace.traceId}</td>
+                  <td className="px-4 py-3 font-mono text-xs text-[var(--brass-text)]">{trace.traceId}</td>
                   <td className="px-4 py-3 text-sm text-slate-300">{trace.service}</td>
                   <td className="px-4 py-3 text-sm text-slate-300">{trace.operation}</td>
                   <td className="px-4 py-3 text-sm text-slate-300">{trace.spanCount}</td>
                   <td className="px-4 py-3 text-sm text-slate-300">{trace.duration}ms</td>
                   <td className="px-4 py-3">
-                    <span className={`text-xs px-2 py-0.5 rounded-full border ${statusColors[trace.status]}`}>
+                    <span className={`text-xs px-2 py-0.5 rounded-lg border ${statusColors[trace.status]}`}>
                       {trace.status}
                     </span>
                   </td>
@@ -169,11 +169,11 @@ export default function TracesPage() {
 
       {/* Span detail drawer */}
       {selectedTrace && (
-        <div className="fixed inset-y-0 right-0 w-[600px] bg-slate-900 border-l border-slate-700 shadow-2xl z-50 overflow-y-auto">
+        <div className="fixed inset-y-0 right-0 w-[600px] bg-slate-900 border-l border-slate-700  z-50 overflow-y-auto">
           <div className="sticky top-0 bg-slate-900 border-b border-slate-800 px-6 py-4 flex items-center justify-between">
             <div>
               <h2 className="font-semibold text-white">Trace Details</h2>
-              <p className="text-xs font-mono text-indigo-400 mt-0.5">{selectedTrace.traceId}</p>
+              <p className="text-xs font-mono text-[var(--brass-text)] mt-0.5">{selectedTrace.traceId}</p>
             </div>
             <button onClick={() => setSelectedTrace(null)} className="p-1.5 hover:bg-slate-800 rounded-lg">
               <X className="w-5 h-5 text-slate-400" />

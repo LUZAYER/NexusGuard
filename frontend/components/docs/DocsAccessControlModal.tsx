@@ -83,12 +83,12 @@ export function DocsAccessControlModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-fade-in">
-      <div className="relative w-full max-w-2xl rounded-3xl border border-[var(--card-border)] bg-[var(--card-bg)] text-[var(--foreground)] shadow-2xl p-6 md:p-8 overflow-y-auto max-h-[90vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70  animate-fade-in">
+      <div className="relative w-full max-w-2xl rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] text-[var(--foreground)]  p-6 md:p-8 overflow-y-auto max-h-[90vh]">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-[var(--card-border)] mb-6">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-indigo-500/15 border border-indigo-500/25 text-indigo-400">
+            <div className="p-2.5 rounded-lg bg-[var(--card-bg)] border border-[var(--brass)] text-[var(--brass-text)]">
               <Shield className="w-5 h-5" />
             </div>
             <div>
@@ -102,7 +102,7 @@ export function DocsAccessControlModal({
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-xl text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+            className="p-2 rounded-lg text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -110,18 +110,18 @@ export function DocsAccessControlModal({
 
         <div className="space-y-6 text-xs">
           {/* 1. Master Visibility Toggle */}
-          <div className="p-4 rounded-2xl bg-[var(--surface-hover)] border border-[var(--card-border)] flex items-center justify-between">
+          <div className="p-4 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)] flex items-center justify-between">
             <div>
               <span className="font-bold text-sm text-[var(--foreground)] block">
                 Public /docs Visibility
               </span>
-              <p className="text-[11px] text-[var(--foreground-muted)] mt-0.5">
+              <p className="text-xs text-[var(--foreground-muted)] mt-0.5">
                 Master switch determining whether unauthenticated visitors can view /docs.
               </p>
             </div>
             <button
               onClick={() => setDraftConfig({ ...draftConfig, enabled: !draftConfig.enabled })}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl font-bold transition-all cursor-pointer ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-bold transition-colors cursor-pointer ${
                 draftConfig.enabled
                   ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
                   : 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
@@ -143,7 +143,7 @@ export function DocsAccessControlModal({
 
           {/* 2. Schedule Mode Selector */}
           <div className="space-y-2">
-            <label className="font-bold uppercase tracking-wider text-[11px] text-[var(--foreground-muted)] block">
+            <label className="font-bold uppercase tracking-wider text-xs text-[var(--foreground-muted)] block">
               Availability Schedule Mode
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -155,14 +155,14 @@ export function DocsAccessControlModal({
                 <button
                   key={m.id}
                   onClick={() => setDraftConfig({ ...draftConfig, scheduleMode: m.id as any })}
-                  className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                  className={`p-3 rounded-lg border text-left transition-colors cursor-pointer ${
                     draftConfig.scheduleMode === m.id
-                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/10 text-[var(--foreground)] shadow-xs'
+                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/10 text-[var(--foreground)] '
                       : 'border-[var(--card-border)] bg-[var(--card-bg)] text-[var(--foreground-muted)] hover:border-[var(--card-border-hover)]'
                   }`}
                 >
                   <span className="font-bold block text-xs text-[var(--foreground)]">{m.label}</span>
-                  <span className="text-[10px] text-[var(--foreground-muted)] block mt-0.5">{m.desc}</span>
+                  <span className="text-xs text-[var(--foreground-muted)] block mt-0.5">{m.desc}</span>
                 </button>
               ))}
             </div>
@@ -170,7 +170,7 @@ export function DocsAccessControlModal({
 
           {/* 3. Quick Presets */}
           <div className="flex flex-wrap items-center gap-2 pt-1">
-            <span className="text-[10px] uppercase font-mono text-[var(--foreground-muted)]">Quick Presets:</span>
+            <span className="text-xs uppercase font-mono text-[var(--foreground-muted)]">Quick Presets:</span>
             <button
               onClick={() => handleApplyPreset('judging')}
               className="px-2.5 py-1 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-300 font-semibold hover:bg-amber-500/20 transition-colors cursor-pointer"
@@ -193,37 +193,37 @@ export function DocsAccessControlModal({
 
           {/* 4. Start & End Date Time inputs */}
           {draftConfig.scheduleMode === 'schedule' && (
-            <div className="p-4 rounded-2xl bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-4">
+            <div className="p-4 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)] space-y-4">
               <div className="flex items-center gap-2 text-xs font-bold text-[var(--foreground)]">
                 <Calendar className="w-4 h-4 text-[var(--accent-primary)]" />
                 <span>Configured Evaluation Window</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-[10px] uppercase font-mono text-[var(--foreground-muted)] block mb-1">
+                  <label className="text-xs uppercase font-mono text-[var(--foreground-muted)] block mb-1">
                     Start Date & Time (UTC)
                   </label>
                   <input
                     type="datetime-local"
                     value={draftConfig.startDate.slice(0, 16)}
                     onChange={(e) => setDraftConfig({ ...draftConfig, startDate: e.target.value })}
-                    className="w-full rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)] px-3 py-2 text-xs text-[var(--foreground)] outline-none focus:border-[var(--accent-primary)]"
+                    className="w-full rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] px-3 py-2 text-xs text-[var(--foreground)] outline-none focus:border-[var(--accent-primary)]"
                   />
-                  <span className="text-[10px] text-[var(--foreground-muted)] mt-1 block">
+                  <span className="text-xs text-[var(--foreground-muted)] mt-1 block">
                     Default: June 10, 2026 (00:00)
                   </span>
                 </div>
                 <div>
-                  <label className="text-[10px] uppercase font-mono text-[var(--foreground-muted)] block mb-1">
+                  <label className="text-xs uppercase font-mono text-[var(--foreground-muted)] block mb-1">
                     End Date & Time (UTC)
                   </label>
                   <input
                     type="datetime-local"
                     value={draftConfig.endDate.slice(0, 16)}
                     onChange={(e) => setDraftConfig({ ...draftConfig, endDate: e.target.value })}
-                    className="w-full rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)] px-3 py-2 text-xs text-[var(--foreground)] outline-none focus:border-[var(--accent-primary)]"
+                    className="w-full rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] px-3 py-2 text-xs text-[var(--foreground)] outline-none focus:border-[var(--accent-primary)]"
                   />
-                  <span className="text-[10px] text-[var(--foreground-muted)] mt-1 block">
+                  <span className="text-xs text-[var(--foreground-muted)] mt-1 block">
                     Default: June 14, 2026 (23:59)
                   </span>
                 </div>
@@ -232,7 +232,7 @@ export function DocsAccessControlModal({
           )}
 
           {/* 5. Admin Override Toggle */}
-          <div className="p-4 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] flex items-center justify-between">
+          <div className="p-4 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] flex items-center justify-between">
             <div className="space-y-0.5">
               <div className="flex items-center gap-2">
                 <Eye className="w-4 h-4 text-[var(--accent-primary)]" />
@@ -240,15 +240,15 @@ export function DocsAccessControlModal({
                   Admin Preview Override
                 </span>
               </div>
-              <p className="text-[11px] text-[var(--foreground-muted)]">
+              <p className="text-xs text-[var(--foreground-muted)]">
                 Allow authenticated Admins, CROs, and Judges to preview /docs even if outside window or disabled.
               </p>
             </div>
             <button
               onClick={() => setDraftConfig({ ...draftConfig, adminOverride: !draftConfig.adminOverride })}
-              className={`p-1.5 rounded-lg border text-xs font-bold transition-all cursor-pointer ${
+              className={`p-1.5 rounded-lg border text-xs font-bold transition-colors cursor-pointer ${
                 draftConfig.adminOverride
-                  ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40'
+                  ? 'bg-[var(--card-bg)] text-[var(--brass-text)] border-[var(--brass)]'
                   : 'bg-slate-800 text-slate-400 border-slate-700'
               }`}
             >
@@ -258,14 +258,14 @@ export function DocsAccessControlModal({
 
           {/* 6. Showcase Title */}
           <div>
-            <label className="text-[10px] uppercase font-mono text-[var(--foreground-muted)] block mb-1">
+            <label className="text-xs uppercase font-mono text-[var(--foreground-muted)] block mb-1">
               Showcase Title & Banner Heading
             </label>
             <input
               type="text"
               value={draftConfig.showcaseTitle}
               onChange={(e) => setDraftConfig({ ...draftConfig, showcaseTitle: e.target.value })}
-              className="w-full rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)] px-3.5 py-2 text-xs text-[var(--foreground)] outline-none focus:border-[var(--accent-primary)]"
+              className="w-full rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] px-3.5 py-2 text-xs text-[var(--foreground)] outline-none focus:border-[var(--accent-primary)]"
             />
           </div>
         </div>
@@ -283,13 +283,13 @@ export function DocsAccessControlModal({
           <div className="flex items-center gap-2.5 w-full sm:w-auto">
             <button
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-[var(--card-border)] obsidian-card text-[var(--foreground-muted)] hover:text-[var(--foreground)] transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-lg border border-[var(--card-border)] obsidian-card text-[var(--foreground-muted)] hover:text-[var(--foreground)] transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               onClick={handleSave}
-              className="flex items-center justify-center gap-2 rounded-xl bg-[var(--accent-primary)] px-6 py-2.5 font-bold text-white shadow-md hover:opacity-90 transition-all cursor-pointer w-full sm:w-auto"
+              className="flex items-center justify-center gap-2 rounded-lg bg-[var(--accent-primary)] px-6 py-2.5 font-bold text-white  hover:opacity-90 transition-colors cursor-pointer w-full sm:w-auto"
             >
               {savedSuccess ? <Check className="w-4 h-4 text-white" /> : <Save className="w-4 h-4 text-white" />}
               <span>{savedSuccess ? 'Changes Published!' : 'Save & Publish Rules'}</span>

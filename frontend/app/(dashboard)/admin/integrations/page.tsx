@@ -104,19 +104,19 @@ export default function EnterpriseIntegrationsPage() {
   );
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-6 w-full">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--card-border)] pb-5">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+            <span className="px-2 py-0.5 rounded text-xs font-mono font-bold bg-[var(--card-bg)] text-[var(--brass-text)] border border-[var(--brass)]">
               ENTERPRISE INTEGRATION HUB
             </span>
-            <span className="text-[10px] font-mono text-[var(--foreground-muted)]">
+            <span className="text-xs font-mono text-[var(--foreground-muted)]">
               Core Banking &amp; MFS Connectors
             </span>
           </div>
-          <h1 className="text-2xl font-extrabold text-[var(--foreground)] tracking-tight flex items-center gap-2">
+          <h1 className="text-2xl font-semibold text-[var(--foreground)] tracking-tight flex items-center gap-2">
             <Layers className="w-6 h-6 text-[var(--accent-primary)]" />
             <span>Banking Connectors &amp; Webhook Hub</span>
           </h1>
@@ -125,7 +125,7 @@ export default function EnterpriseIntegrationsPage() {
           </p>
         </div>
 
-        <button className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[var(--accent-primary)] hover:opacity-90 text-white shadow-xs transition-opacity cursor-pointer">
+        <button className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-[var(--accent-primary)] hover:opacity-90 text-white  transition-opacity cursor-pointer">
           <Plus className="w-4 h-4" />
           <span>Add Custom Core Connector</span>
         </button>
@@ -133,39 +133,39 @@ export default function EnterpriseIntegrationsPage() {
 
       {/* Ingestion & Dead-Letter Queue (DLQ) Health */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="p-4 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card">
-          <span className="text-[10px] font-mono text-[var(--foreground-muted)] uppercase block">INGESTION THROUGHPUT</span>
+        <div className="p-4 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card">
+          <span className="text-xs font-mono text-[var(--foreground-muted)] uppercase block">INGESTION THROUGHPUT</span>
           <div className="text-2xl font-bold font-mono text-[var(--foreground)] mt-1">8,710 TPS</div>
-          <span className="text-[11px] text-emerald-400 font-mono">Aggregated across all rails</span>
+          <span className="text-xs text-emerald-400 font-mono">Aggregated across all rails</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card">
-          <span className="text-[10px] font-mono text-[var(--foreground-muted)] uppercase block">END-TO-END LATENCY</span>
+        <div className="p-4 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card">
+          <span className="text-xs font-mono text-[var(--foreground-muted)] uppercase block">END-TO-END LATENCY</span>
           <div className="text-2xl font-bold font-mono text-emerald-400 mt-1">11.4 ms (p95)</div>
-          <span className="text-[11px] text-[var(--foreground-muted)] font-mono">&lt;25ms statutory guarantee</span>
+          <span className="text-xs text-[var(--foreground-muted)] font-mono">&lt;25ms statutory guarantee</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card">
-          <span className="text-[10px] font-mono text-[var(--foreground-muted)] uppercase block">INGESTION SUCCESS RATE</span>
+        <div className="p-4 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card">
+          <span className="text-xs font-mono text-[var(--foreground-muted)] uppercase block">INGESTION SUCCESS RATE</span>
           <div className="text-2xl font-bold font-mono text-emerald-400 mt-1">99.98%</div>
-          <span className="text-[11px] text-[var(--foreground-muted)] font-mono">Zero unacknowledged events</span>
+          <span className="text-xs text-[var(--foreground-muted)] font-mono">Zero unacknowledged events</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card">
-          <span className="text-[10px] font-mono text-[var(--foreground-muted)] uppercase block">DEAD-LETTER QUEUE (DLQ)</span>
+        <div className="p-4 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card">
+          <span className="text-xs font-mono text-[var(--foreground-muted)] uppercase block">DEAD-LETTER QUEUE (DLQ)</span>
           <div className="text-2xl font-bold font-mono text-slate-400 mt-1">0 Failed</div>
-          <span className="text-[11px] text-emerald-400 font-mono">Auto-reconciliation active</span>
+          <span className="text-xs text-emerald-400 font-mono">Auto-reconciliation active</span>
         </div>
       </div>
 
       {/* Category Filter Pills */}
       <div className="flex items-center gap-1.5 overflow-x-auto text-xs pb-1">
-        <span className="text-[var(--foreground-muted)] font-bold text-[10px] uppercase font-mono mr-1">Connector Category:</span>
+        <span className="text-[var(--foreground-muted)] font-bold text-xs uppercase font-mono mr-1">Connector Category:</span>
         {['ALL', 'CORE_BANKING', 'MFS_RAIL', 'KYC_PROVIDER', 'REGULATORY_GATEWAY'].map((cat) => (
           <button
             key={cat}
             onClick={() => setActiveCategory(cat)}
-            className={`px-3 py-1.5 rounded-lg font-bold transition-all border cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg font-bold transition-colors border cursor-pointer ${
               activeCategory === cat
                 ? 'bg-[var(--accent-primary)] text-white border-[var(--accent-primary)]'
                 : 'bg-[var(--surface-hover)] text-[var(--foreground-muted)] border-[var(--card-border)] hover:text-[var(--foreground)]'
@@ -181,35 +181,35 @@ export default function EnterpriseIntegrationsPage() {
         {filtered.map((conn) => (
           <div
             key={conn.id}
-            className="p-5 rounded-2xl border border-[var(--card-border)] obsidian-card hover:border-[var(--card-border-hover)] transition-all flex flex-col justify-between gap-4"
+            className="p-5 rounded-lg border border-[var(--card-border)] obsidian-card hover:border-[var(--card-border-hover)] transition-colors flex flex-col justify-between gap-4"
           >
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-[var(--accent-primary)]/15 text-[var(--accent-primary)] border border-[var(--accent-primary)]/25">
+                <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[var(--accent-primary)]/15 text-[var(--accent-primary)] border border-[var(--accent-primary)]/25">
                   {conn.category.replace(/_/g, ' ')}
                 </span>
-                <span className="flex items-center gap-1.5 text-[10px] font-mono text-emerald-400 font-bold">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="flex items-center gap-1.5 text-xs font-mono text-emerald-400 font-bold">
+                  <span className="w-2 h-2 rounded-lg bg-emerald-400 " />
                   {conn.status}
                 </span>
               </div>
 
               <h3 className="font-bold text-sm text-[var(--foreground)]">{conn.name}</h3>
-              <p className="text-[11px] font-mono text-[var(--foreground-muted)] mt-0.5">{conn.protocol}</p>
+              <p className="text-xs font-mono text-[var(--foreground-muted)] mt-0.5">{conn.protocol}</p>
               <p className="text-xs text-[var(--foreground-muted)] leading-relaxed mt-2.5">{conn.description}</p>
             </div>
 
             <div className="pt-3 border-t border-[var(--card-border)]/60 flex items-center justify-between text-xs font-mono">
               <div>
-                <span className="text-[10px] text-[var(--foreground-muted)] block">Throughput</span>
+                <span className="text-xs text-[var(--foreground-muted)] block">Throughput</span>
                 <span className="font-bold text-[var(--foreground)]">{conn.throughput}</span>
               </div>
               <div>
-                <span className="text-[10px] text-[var(--foreground-muted)] block">Latency</span>
+                <span className="text-xs text-[var(--foreground-muted)] block">Latency</span>
                 <span className="font-bold text-emerald-400">{conn.latency}</span>
               </div>
               <div>
-                <span className="text-[10px] text-[var(--foreground-muted)] block">Health</span>
+                <span className="text-xs text-[var(--foreground-muted)] block">Health</span>
                 <span className="font-bold text-slate-300">{conn.lastSync}</span>
               </div>
             </div>

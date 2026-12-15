@@ -91,20 +91,20 @@ const riskRegister: RiskEntry[] = [
 
 export default function RiskRegisterPage() {
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-6 w-full">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--card-border)] pb-5">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+            <span className="px-2 py-0.5 rounded text-xs font-mono font-bold bg-[var(--card-bg)] text-[var(--brass-text)] border border-[var(--brass)]">
               ENTERPRISE RISK MANAGEMENT (ERM)
             </span>
-            <span className="text-[10px] font-mono text-[var(--foreground-muted)]">
+            <span className="text-xs font-mono text-[var(--foreground-muted)]">
               Board Risk Committee Oversight
             </span>
           </div>
-          <h1 className="text-2xl font-extrabold text-[var(--foreground)] tracking-tight flex items-center gap-2">
-            <Scale className="w-6 h-6 text-indigo-400" />
+          <h1 className="text-2xl font-semibold text-[var(--foreground)] tracking-tight flex items-center gap-2">
+            <Scale className="w-6 h-6 text-[var(--brass-text)]" />
             <span>Institutional Risk Register &amp; Appetite Limits</span>
           </h1>
           <p className="text-xs text-[var(--foreground-muted)] mt-1">
@@ -112,7 +112,7 @@ export default function RiskRegisterPage() {
           </p>
         </div>
 
-        <button className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[var(--accent-primary)] hover:opacity-90 text-white shadow-xs transition-opacity cursor-pointer">
+        <button className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-[var(--accent-primary)] hover:opacity-90 text-white  transition-opacity cursor-pointer">
           <Plus className="w-4 h-4" />
           <span>Add Typology Assessment</span>
         </button>
@@ -120,11 +120,11 @@ export default function RiskRegisterPage() {
 
       {/* Risk Appetite vs Incurred Exposure Summary */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="p-5 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card space-y-2">
+        <div className="p-5 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card space-y-2">
           <span className="text-xs font-mono font-bold text-emerald-400 block uppercase">
             OVERALL RESIDUAL RISK PROFILE
           </span>
-          <div className="text-2xl font-black font-mono text-emerald-400">
+          <div className="text-2xl font-semibold font-mono text-emerald-400">
             LOW (WITHIN APPETITE)
           </div>
           <p className="text-xs text-[var(--foreground-muted)]">
@@ -132,11 +132,11 @@ export default function RiskRegisterPage() {
           </p>
         </div>
 
-        <div className="p-5 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card space-y-2">
+        <div className="p-5 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card space-y-2">
           <span className="text-xs font-mono font-bold text-blue-400 block uppercase">
             CONTROL EFFECTIVENESS RATIO
           </span>
-          <div className="text-2xl font-black font-mono text-[var(--foreground)]">
+          <div className="text-2xl font-semibold font-mono text-[var(--foreground)]">
             92.4% EFFECTIVE
           </div>
           <p className="text-xs text-[var(--foreground-muted)]">
@@ -144,11 +144,11 @@ export default function RiskRegisterPage() {
           </p>
         </div>
 
-        <div className="p-5 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card space-y-2">
+        <div className="p-5 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card space-y-2">
           <span className="text-xs font-mono font-bold text-amber-400 block uppercase">
             ACTIVE WATCHLIST EXPOSURE
           </span>
-          <div className="text-2xl font-black font-mono text-amber-400">
+          <div className="text-2xl font-semibold font-mono text-amber-400">
             ৳ 142k HELD IN REVIEW
           </div>
           <p className="text-xs text-[var(--foreground-muted)]">
@@ -158,19 +158,19 @@ export default function RiskRegisterPage() {
       </div>
 
       {/* Risk Matrix Table */}
-      <div className="rounded-2xl border border-[var(--card-border)] obsidian-card overflow-hidden">
+      <div className="rounded-lg border border-[var(--card-border)] obsidian-card overflow-hidden">
         <div className="p-4 border-b border-[var(--card-border)] bg-[var(--surface-hover)] flex items-center justify-between text-xs">
-          <span className="font-bold text-[var(--foreground)] font-mono uppercase text-[10px]">
+          <span className="font-bold text-[var(--foreground)] font-mono uppercase text-xs">
             Financial Crime &amp; AML Risk Register Matrix ({riskRegister.length})
           </span>
-          <span className="text-[10px] text-[var(--foreground-muted)] font-mono">
+          <span className="text-xs text-[var(--foreground-muted)] font-mono">
             Methodology: ISO 31000 / FATF Risk-Based Approach
           </span>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[var(--surface-hover)] text-[var(--foreground-muted)] uppercase font-semibold text-[10px] tracking-wider border-b border-[var(--card-border)]">
+            <thead className="bg-[var(--surface-hover)] text-[var(--foreground-muted)] uppercase font-semibold text-xs tracking-wider border-b border-[var(--card-border)]">
               <tr>
                 <th className="py-3 px-4">Risk ID</th>
                 <th className="py-3 px-4">Risk Typology &amp; Threat</th>
@@ -191,13 +191,13 @@ export default function RiskRegisterPage() {
                   </td>
                   <td className="py-3 px-4 font-sans font-semibold text-[var(--foreground)] max-w-xs">
                     <div>{r.typology}</div>
-                    <div className="text-[10px] text-[var(--foreground-muted)] font-mono mt-0.5">{r.kri}</div>
+                    <div className="text-xs text-[var(--foreground-muted)] font-mono mt-0.5">{r.kri}</div>
                   </td>
-                  <td className="py-3 px-4 font-mono text-[10px] text-[var(--foreground-muted)]">
+                  <td className="py-3 px-4 font-mono text-xs text-[var(--foreground-muted)]">
                     {r.category}
                   </td>
                   <td className="py-3 px-4 font-mono">
-                    <span className="px-2 py-0.5 rounded text-[9px] font-bold bg-red-500/10 text-red-400 border border-red-500/20">
+                    <span className="px-2 py-0.5 rounded text-xs font-bold bg-red-500/10 text-red-400 border border-red-500/20">
                       {r.inherentRisk}
                     </span>
                   </td>
@@ -205,12 +205,12 @@ export default function RiskRegisterPage() {
                     {r.controlName}
                   </td>
                   <td className="py-3 px-4">
-                    <span className="px-2 py-0.5 rounded text-[9px] font-bold font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    <span className="px-2 py-0.5 rounded text-xs font-bold font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                       {r.controlEffectiveness}
                     </span>
                   </td>
                   <td className="py-3 px-4 font-mono">
-                    <span className={`px-2 py-0.5 rounded text-[9px] font-bold ${
+                    <span className={`px-2 py-0.5 rounded text-xs font-bold ${
                       r.residualRisk === 'LOW'
                         ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
                         : 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
@@ -218,10 +218,10 @@ export default function RiskRegisterPage() {
                       {r.residualRisk}
                     </span>
                   </td>
-                  <td className="py-3 px-4 font-mono text-[11px] text-[var(--foreground-muted)]">
+                  <td className="py-3 px-4 font-mono text-xs text-[var(--foreground-muted)]">
                     {r.appetiteThreshold}
                   </td>
-                  <td className="py-3 px-4 font-mono text-[11px] font-bold text-emerald-400">
+                  <td className="py-3 px-4 font-mono text-xs font-bold text-emerald-400">
                     {r.currentExposure}
                   </td>
                 </tr>

@@ -186,21 +186,21 @@ function NetworkGraphContent() {
   );
 
   return (
-    <div className="space-y-5 max-w-[1600px] mx-auto h-full flex flex-col transition-colors pb-8">
+    <div className="space-y-5 w-full h-full flex flex-col transition-colors pb-8">
       {/* Top Banner Header */}
-      <div className="surface-card rounded-[14px] p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="surface-card rounded-lg p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
-            <span className="rounded-[6px] border border-[#45BFE8]/30 bg-[#45BFE8]/10 px-2 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-[#45BFE8]">
+            <span className="rounded-lg border border-[var(--verdigris)]/30 bg-[var(--verdigris)]/10 px-2 py-0.5 text-xs font-mono font-semibold uppercase tracking-wider text-[var(--verdigris)]">
               NetworkX Graph Forensics
             </span>
-            <span className="text-[11px] font-mono text-[#38D9A9] flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#38D9A9]" />
+            <span className="text-xs font-mono text-[var(--brass)] flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-lg bg-[var(--brass)]" />
               {activeNodes.length} Nodes · {activeEdges.length} Edges ({depth}-Hop)
             </span>
           </div>
           <h1 className="text-xl md:text-2xl font-semibold text-[var(--foreground)] tracking-tight flex items-center gap-2.5">
-            <GitBranch className="w-5 h-5 text-[#38D9A9]" />
+            <GitBranch className="w-5 h-5 text-[var(--brass)]" />
             Graph Forensics &amp; Transaction Pathways
           </h1>
           <p className="text-xs text-[var(--foreground-muted)] max-w-3xl mt-1">
@@ -210,15 +210,15 @@ function NetworkGraphContent() {
 
         {/* Multi-Hop Controls + Entity Search */}
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex items-center gap-1 rounded-[10px] border border-[var(--card-border)] bg-[#0D1118] p-1">
+          <div className="flex items-center gap-1 rounded-lg border border-[var(--card-border)] bg-[var(--ink-2)] p-1">
             {[1, 2, 3].map((d) => (
               <button
                 key={d}
                 type="button"
                 onClick={() => setDepth(d)}
-                className={`px-2.5 py-1.5 rounded-[7px] text-xs font-mono font-semibold transition-colors cursor-pointer ${
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold transition-colors cursor-pointer ${
                   depth === d
-                    ? "bg-[#38D9A9] text-[#07130F]"
+                    ? "bg-[var(--brass)] text-[#07130F]"
                     : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
                 }`}
               >
@@ -235,12 +235,12 @@ function NetworkGraphContent() {
                 placeholder="Search wallet, customer, device..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-[#0D1118] border border-[var(--card-border)] text-[var(--foreground)] rounded-[10px] pl-9 pr-4 py-2.5 text-xs outline-none focus:border-[#38D9A9] transition-colors"
+                className="w-full bg-[var(--ink-2)] border border-[var(--card-border)] text-[var(--foreground)] rounded-lg pl-9 pr-4 py-2.5 text-xs outline-none focus:border-[var(--brass)] transition-colors"
               />
             </form>
 
             {showDropdown && searchResults.length > 0 && (
-              <div className="absolute top-full left-0 right-0 mt-1.5 rounded-[12px] border border-[var(--card-border)] bg-[#0D1118] shadow-2xl p-2 z-50 space-y-1">
+              <div className="absolute top-full left-0 right-0 mt-1.5 rounded-lg border border-[var(--card-border)] bg-[var(--ink-2)]  p-2 z-50 space-y-1">
                 {searchResults.map((res: any) => {
                   const entityCode = res.code || res.id;
                   return (
@@ -248,11 +248,11 @@ function NetworkGraphContent() {
                       key={entityCode}
                       type="button"
                       onClick={() => handleSelectTarget(entityCode)}
-                      className="w-full flex items-center justify-between p-2 rounded-[8px] hover:bg-[#38D9A9]/10 text-left text-xs transition-colors cursor-pointer"
+                      className="w-full flex items-center justify-between p-2 rounded-lg hover:bg-[var(--brass)]/10 text-left text-xs transition-colors cursor-pointer"
                     >
                       <div>
                         <span className="font-semibold font-mono text-[var(--foreground)] block">{entityCode}</span>
-                        <span className="text-[10px] text-[var(--foreground-muted)]">{res.label}</span>
+                        <span className="text-xs text-[var(--foreground-muted)]">{res.label}</span>
                       </div>
                       <RiskBadge score={res.risk || res.risk_score || 85} />
                     </button>
@@ -273,14 +273,14 @@ function NetworkGraphContent() {
               key={scen.code}
               type="button"
               onClick={() => handleSelectTarget(scen.code)}
-              className={`p-3.5 rounded-[12px] border text-left transition-colors cursor-pointer ${
+              className={`p-3.5 rounded-lg border text-left transition-colors cursor-pointer ${
                 isSelected
-                  ? "border-[#38D9A9]/50 bg-[#38D9A9]/10"
+                  ? "border-[var(--brass)]/50 bg-[var(--brass)]/10"
                   : "surface-card hover:border-[var(--card-border-hover)]"
               }`}
             >
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-[6px] bg-[#E5534B]/12 text-[#F47067] border border-[#E5534B]/25 font-semibold">
+                <span className="text-xs font-mono px-2 py-0.5 rounded-lg bg-[#E5534B]/12 text-[#F47067] border border-[#E5534B]/25 font-semibold">
                   {scen.type}
                 </span>
                 <span className="text-xs font-mono font-semibold text-[#E3B341] tabular-nums">
@@ -288,7 +288,7 @@ function NetworkGraphContent() {
                 </span>
               </div>
               <h4 className="text-xs font-semibold text-[var(--foreground)] truncate">{scen.label}</h4>
-              <p className="text-[11px] text-[var(--foreground-muted)] mt-0.5">{scen.desc}</p>
+              <p className="text-xs text-[var(--foreground-muted)] mt-0.5">{scen.desc}</p>
             </button>
           );
         })}
@@ -309,7 +309,7 @@ function NetworkGraphContent() {
 
         {/* Entity Selection & Edge Pathway Analysis Panel */}
         <div className="xl:col-span-3 space-y-4">
-          <div className="surface-card rounded-[14px] p-4 space-y-3">
+          <div className="surface-card rounded-lg p-4 space-y-3">
             <div className="flex items-center justify-between border-b border-[var(--card-border)] pb-2.5">
               <span className="text-xs font-semibold uppercase tracking-wider text-[var(--foreground)]">
                 Entity Inspector
@@ -319,17 +319,17 @@ function NetworkGraphContent() {
 
             {focusedNode && (
               <div className="space-y-2 text-xs">
-                <div className="p-3 rounded-[10px] bg-[#0D1118] border border-[var(--card-border)]">
-                  <div className="font-mono font-semibold text-[#38D9A9] text-sm">{focusedNode.code}</div>
+                <div className="p-3 rounded-lg bg-[var(--ink-2)] border border-[var(--card-border)]">
+                  <div className="font-mono font-semibold text-[var(--brass)] text-sm">{focusedNode.code}</div>
                   <div className="text-[var(--foreground)] font-medium mt-0.5">{focusedNode.label}</div>
-                  <div className="text-[10px] font-mono text-[var(--foreground-muted)] uppercase mt-1">
+                  <div className="text-xs font-mono text-[var(--foreground-muted)] uppercase mt-1">
                     Node Type: {focusedNode.type} {focusedNode.group ? `· Role: ${focusedNode.group}` : ""}
                   </div>
                 </div>
 
                 <Link
                   href={`/investigations?txn=TXN-982173`}
-                  className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-[9px] bg-[#38D9A9] text-[#07130F] text-xs font-semibold hover:opacity-90 transition-opacity"
+                  className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[var(--brass)] text-[#07130F] text-xs font-semibold hover:opacity-90 transition-opacity"
                 >
                   Pivot to AI Investigation Workspace
                 </Link>
@@ -337,12 +337,12 @@ function NetworkGraphContent() {
             )}
           </div>
 
-          <div className="surface-card rounded-[14px] p-4 space-y-3">
+          <div className="surface-card rounded-lg p-4 space-y-3">
             <div className="flex items-center justify-between border-b border-[var(--card-border)] pb-2.5">
               <span className="text-xs font-semibold uppercase tracking-wider text-[var(--foreground)]">
                 Edge &amp; Pathway Analysis
               </span>
-              <span className="text-[10px] font-mono text-[#45BFE8]">
+              <span className="text-xs font-mono text-[var(--verdigris)]">
                 {connectedEdges.length} Direct
               </span>
             </div>
@@ -351,14 +351,14 @@ function NetworkGraphContent() {
               {(connectedEdges.length > 0 ? connectedEdges : activeEdges.slice(0, 6)).map((edge, idx) => (
                 <div
                   key={`${edge.source}-${edge.target}-${idx}`}
-                  className="p-2.5 rounded-[9px] bg-[#0D1118] border border-[var(--card-border)] text-[11px] space-y-1"
+                  className="p-2.5 rounded-lg bg-[var(--ink-2)] border border-[var(--card-border)] text-xs space-y-1"
                 >
                   <div className="flex items-center justify-between font-mono">
-                    <span className="text-[#45BFE8] truncate">{edge.source}</span>
+                    <span className="text-[var(--verdigris)] truncate">{edge.source}</span>
                     <ArrowRight className="w-3 h-3 text-[var(--foreground-muted)] shrink-0 mx-1" />
-                    <span className="text-[#38D9A9] truncate">{edge.target}</span>
+                    <span className="text-[var(--brass)] truncate">{edge.target}</span>
                   </div>
-                  <div className="flex items-center justify-between text-[10px] font-mono text-[var(--foreground-muted)]">
+                  <div className="flex items-center justify-between text-xs font-mono text-[var(--foreground-muted)]">
                     <span className="uppercase">{edge.type}</span>
                     <span className="text-[var(--foreground)] font-semibold tabular-nums">
                       {edge.amount ? formatBDT(edge.amount) : edge.label || `wt ${edge.weight}`}

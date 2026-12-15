@@ -81,20 +81,20 @@ export default function KYCManagementPage() {
   );
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-6 w-full">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--card-border)] pb-5">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+            <span className="px-2 py-0.5 rounded text-xs font-mono font-bold bg-[var(--card-bg)] text-[var(--brass-text)] border border-[var(--brass)]">
               IDENTITY &amp; E-KYC LIFECYCLE
             </span>
-            <span className="text-[10px] font-mono text-[var(--foreground-muted)]">
+            <span className="text-xs font-mono text-[var(--foreground-muted)]">
               Porichoy National ID Gateway
             </span>
           </div>
-          <h1 className="text-2xl font-extrabold text-[var(--foreground)] tracking-tight flex items-center gap-2">
-            <UserCheck className="w-6 h-6 text-indigo-400" />
+          <h1 className="text-2xl font-semibold text-[var(--foreground)] tracking-tight flex items-center gap-2">
+            <UserCheck className="w-6 h-6 text-[var(--brass-text)]" />
             <span>KYC Verification &amp; Biometric Lifecycle</span>
           </h1>
           <p className="text-xs text-[var(--foreground-muted)] mt-1">
@@ -103,7 +103,7 @@ export default function KYCManagementPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="px-3 py-1.5 rounded-xl text-xs font-mono font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <span className="px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
             Gov Gateway Status: CONNECTED (99.8% Uptime)
           </span>
         </div>
@@ -111,35 +111,35 @@ export default function KYCManagementPage() {
 
       {/* KYC KPI Scorecards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="p-4 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card">
-          <span className="text-[10px] font-mono text-[var(--foreground-muted)] uppercase block">TODAY'S INTAKE</span>
+        <div className="p-4 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card">
+          <span className="text-xs font-mono text-[var(--foreground-muted)] uppercase block">TODAY'S INTAKE</span>
           <div className="text-2xl font-bold font-mono text-[var(--foreground)] mt-1">1,428 Profiles</div>
-          <span className="text-[11px] text-emerald-400 font-mono">100% Porichoy validated</span>
+          <span className="text-xs text-emerald-400 font-mono">100% Porichoy validated</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card">
-          <span className="text-[10px] font-mono text-[var(--foreground-muted)] uppercase block">AUTO-APPROVAL RATE</span>
+        <div className="p-4 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card">
+          <span className="text-xs font-mono text-[var(--foreground-muted)] uppercase block">AUTO-APPROVAL RATE</span>
           <div className="text-2xl font-bold font-mono text-emerald-400 mt-1">94.2%</div>
-          <span className="text-[11px] text-[var(--foreground-muted)] font-mono">Liveness &gt; 95%</span>
+          <span className="text-xs text-[var(--foreground-muted)] font-mono">Liveness &gt; 95%</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card">
-          <span className="text-[10px] font-mono text-[var(--foreground-muted)] uppercase block">MANUAL REVIEW QUEUE</span>
+        <div className="p-4 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card">
+          <span className="text-xs font-mono text-[var(--foreground-muted)] uppercase block">MANUAL REVIEW QUEUE</span>
           <div className="text-2xl font-bold font-mono text-amber-400 mt-1">14 Pending</div>
-          <span className="text-[11px] text-amber-400 font-mono">Requires L1 officer signoff</span>
+          <span className="text-xs text-amber-400 font-mono">Requires L1 officer signoff</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card">
-          <span className="text-[10px] font-mono text-[var(--foreground-muted)] uppercase block">SYNTHETIC FRAUD BLOCKED</span>
+        <div className="p-4 rounded-lg bg-[var(--card-bg)] border border-[var(--card-border)] obsidian-card">
+          <span className="text-xs font-mono text-[var(--foreground-muted)] uppercase block">SYNTHETIC FRAUD BLOCKED</span>
           <div className="text-2xl font-bold font-mono text-red-400 mt-1">6 Attempted</div>
-          <span className="text-[11px] text-[var(--foreground-muted)] font-mono">Deepfake facial injection</span>
+          <span className="text-xs text-[var(--foreground-muted)] font-mono">Deepfake facial injection</span>
         </div>
       </div>
 
       {/* KYC Table */}
-      <div className="rounded-2xl border border-[var(--card-border)] obsidian-card overflow-hidden">
+      <div className="rounded-lg border border-[var(--card-border)] obsidian-card overflow-hidden">
         <div className="p-4 border-b border-[var(--card-border)] bg-[var(--surface-hover)] flex items-center justify-between text-xs">
-          <span className="font-bold text-[var(--foreground)] font-mono uppercase text-[10px]">
+          <span className="font-bold text-[var(--foreground)] font-mono uppercase text-xs">
             Live Ingestion Queue ({filtered.length})
           </span>
           <div className="flex items-center gap-1.5 font-mono">
@@ -147,7 +147,7 @@ export default function KYCManagementPage() {
               <button
                 key={btn}
                 onClick={() => setFilter(btn)}
-                className={`px-2.5 py-1 rounded text-[10px] font-bold cursor-pointer ${
+                className={`px-2.5 py-1 rounded text-xs font-bold cursor-pointer ${
                   filter === btn
                     ? 'bg-[var(--accent-primary)] text-white'
                     : 'bg-transparent text-[var(--foreground-muted)] hover:text-[var(--foreground)]'
@@ -161,7 +161,7 @@ export default function KYCManagementPage() {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[var(--surface-hover)] text-[var(--foreground-muted)] uppercase font-semibold text-[10px] tracking-wider border-b border-[var(--card-border)]">
+            <thead className="bg-[var(--surface-hover)] text-[var(--foreground-muted)] uppercase font-semibold text-xs tracking-wider border-b border-[var(--card-border)]">
               <tr>
                 <th className="py-3 px-4">Application ID</th>
                 <th className="py-3 px-4">Applicant Legal Name</th>
@@ -200,7 +200,7 @@ export default function KYCManagementPage() {
                     </span>
                   </td>
                   <td className="py-3 px-4">
-                    <span className={`px-2 py-0.5 rounded text-[9px] font-bold font-mono ${
+                    <span className={`px-2 py-0.5 rounded text-xs font-bold font-mono ${
                       item.ocrStatus === 'VERIFIED'
                         ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
                         : 'bg-red-500/10 text-red-400 border border-red-500/20'
@@ -209,7 +209,7 @@ export default function KYCManagementPage() {
                     </span>
                   </td>
                   <td className="py-3 px-4">
-                    <span className={`px-2 py-0.5 rounded text-[9px] font-bold font-mono ${
+                    <span className={`px-2 py-0.5 rounded text-xs font-bold font-mono ${
                       item.decision === 'APPROVED'
                         ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
                         : item.decision === 'MANUAL_REVIEW'
@@ -219,7 +219,7 @@ export default function KYCManagementPage() {
                       {item.decision.replace(/_/g, ' ')}
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-right text-[var(--foreground-muted)] font-mono text-[11px]">
+                  <td className="py-3 px-4 text-right text-[var(--foreground-muted)] font-mono text-xs">
                     {item.timestamp}
                   </td>
                 </tr>

@@ -1,9 +1,13 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import {
+  InkThemeTransition,
+  type InkTransitionTrigger,
+} from "@/components/ui/InkThemeTransition";
 
 export type ThemeMode = "dark" | "light";
-export type ThemeId = ThemeMode; // Compatibility
+export type ThemeId = ThemeMode;
 
 export interface ThemeContextType {
   theme: ThemeMode;
@@ -16,169 +20,89 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<ThemeMode>("dark");
-  const [mounted, setMounted] = useState(false);
+  const [inkTrigger, setInkTrigger] = useState<InkTransitionTrigger | null>(null);
 
   const applyThemeToDOM = useCallback((t: ThemeMode) => {
-    if (typeof document === "undefined") return;
     const root = document.documentElement;
-
-    root.classList.remove(
-      "dark",
-      "light",
-      "theme-obsidian",
-      "theme-crimson",
-      "theme-emerald",
-      "theme-sapphire",
-      "theme-alabaster"
-    );
+    root.classList.remove("dark", "light", "theme-obsidian", "theme-alabaster");
 
     if (t === "light") {
       root.classList.add("light", "theme-alabaster");
       root.setAttribute("data-theme", "light");
-      root.style.colorScheme = "light";
     } else {
       root.classList.add("dark", "theme-obsidian");
       root.setAttribute("data-theme", "dark");
-      root.style.colorScheme = "dark";
     }
   }, []);
 
-  // Initialize from storage or default to dark (Obsidian)
   useEffect(() => {
     try {
-      const stored = localStorage.getItem("nexusguard_theme") as string | null;
-      let initialTheme: ThemeMode = "dark";
-
-      if (stored === "light" || stored === "alabaster") {
-        initialTheme = "light";
-      } else {
-        initialTheme = "dark";
-      }
-
+      const stored = localStorage.getItem("nexusguard_theme");
+      const initialTheme: ThemeMode =
+        stored === "light" || stored === "alabaster" ? "light" : "dark";
       setThemeState(initialTheme);
       applyThemeToDOM(initialTheme);
     } catch {
       applyThemeToDOM("dark");
-    } finally {
-      setMounted(true);
     }
   }, [applyThemeToDOM]);
 
-  // Circular clip-path wipe transition matching the video showcase
-  const triggerTransition = useCallback(
-    (
-      newTheme: ThemeMode,
-      e?: React.MouseEvent | MouseEvent | { clientX: number; clientY: number }
-    ) => {
-      if (typeof window === "undefined" || typeof document === "undefined") {
-        setThemeState(newTheme);
-        return;
-      }
-
-      // Determine click origin point
-      let x = window.innerWidth / 2;
-      let y = window.innerHeight / 2;
-
-      if (e && "clientX" in e && typeof e.clientX === "number") {
-        x = e.clientX;
-        y = e.clientY;
-      } else {
-        const toggleEl = document.querySelector('[data-theme-toggle="true"]');
-        if (toggleEl) {
-          const rect = toggleEl.getBoundingClientRect();
-          x = rect.left + rect.width / 2;
-          y = rect.top + rect.height / 2;
-        }
-      }
-
-      // Calculate max radius needed to cover the entire viewport
-      const endRadius = Math.hypot(
-        Math.max(x, window.innerWidth - x),
-        Math.max(y, window.innerHeight - y)
-      );
-
-      const commitChange = () => {
-        setThemeState(newTheme);
-        applyThemeToDOM(newTheme);
-        try {
-          localStorage.setItem("nexusguard_theme", newTheme);
-        } catch (err) {
-          console.error("Failed to save theme in localStorage", err);
-        }
-      };
-
-      // Native View Transitions API support (Chrome, Edge, Safari 18+)
-      if ("startViewTransition" in document) {
-        try {
-          const transition = (document as any).startViewTransition(() => {
-            commitChange();
-          });
-
-          transition.ready
-            .then(() => {
-              document.documentElement.animate(
-                {
-                  clipPath: [
-                    `circle(0px at ${x}px ${y}px)`,
-                    `circle(${endRadius}px at ${x}px ${y}px)`,
-                  ],
-                },
-                {
-                  duration: 650,
-                  easing: "cubic-bezier(0.16, 1, 0.3, 1)",
-                  pseudoElement: "::view-transition-new(root)",
-                }
-              );
-            })
-            .catch(() => {
-              commitChange();
-            });
-          return;
-        } catch {
-          // Fall through
-        }
-      }
-
-      // Fallback circular reveal overlay
+  const commitTheme = useCallback(
+    (newTheme: ThemeMode) => {
+      setThemeState(newTheme);
+      applyThemeToDOM(newTheme);
       try {
-        const ripple = document.createElement("div");
-        ripple.className = "fixed inset-0 pointer-events-none z-[999999]";
-        ripple.style.backgroundColor = newTheme === "dark" ? "#050607" : "#f8f9fa";
-        ripple.style.clipPath = `circle(0px at ${x}px ${y}px)`;
-        ripple.style.transition = "clip-path 600ms cubic-bezier(0.16, 1, 0.3, 1), opacity 150ms ease 500ms";
-        document.body.appendChild(ripple);
-
-        commitChange();
-
-        requestAnimationFrame(() => {
-          ripple.style.clipPath = `circle(${endRadius}px at ${x}px ${y}px)`;
-          setTimeout(() => {
-            ripple.style.opacity = "0";
-            setTimeout(() => {
-              ripple.remove();
-            }, 200);
-          }, 600);
-        });
+        localStorage.setItem("nexusguard_theme", newTheme);
       } catch {
-        commitChange();
+        // ignore
       }
     },
     [applyThemeToDOM]
   );
 
-  const setTheme = useCallback(
-    (newTheme: ThemeMode, e?: React.MouseEvent | MouseEvent | { clientX: number; clientY: number }) => {
-      triggerTransition(newTheme, e);
+  const applyWithInkTransition = useCallback(
+    (
+      newTheme: ThemeMode,
+      e?: React.MouseEvent | MouseEvent | { clientX: number; clientY: number }
+    ) => {
+      if (newTheme === theme) return;
+
+      const originX =
+        e && typeof e.clientX === "number" && e.clientX > 0
+          ? e.clientX
+          : typeof window !== "undefined"
+            ? window.innerWidth - 64
+            : 800;
+      const originY =
+        e && typeof e.clientY === "number" && e.clientY > 0
+          ? e.clientY
+          : 36;
+
+      setInkTrigger({
+        id: Date.now(),
+        targetTheme: newTheme,
+        originX,
+        originY,
+      });
     },
-    [triggerTransition]
+    [theme]
+  );
+
+  const setTheme = useCallback(
+    (
+      newTheme: ThemeMode,
+      e?: React.MouseEvent | MouseEvent | { clientX: number; clientY: number }
+    ) => {
+      applyWithInkTransition(newTheme, e);
+    },
+    [applyWithInkTransition]
   );
 
   const toggleTheme = useCallback(
     (e?: React.MouseEvent | MouseEvent | { clientX: number; clientY: number }) => {
-      const nextTheme = theme === "dark" ? "light" : "dark";
-      triggerTransition(nextTheme, e);
+      applyWithInkTransition(theme === "dark" ? "light" : "dark", e);
     },
-    [theme, triggerTransition]
+    [theme, applyWithInkTransition]
   );
 
   return (
@@ -191,14 +115,19 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }}
     >
       {children}
+      <InkThemeTransition
+        trigger={inkTrigger}
+        onCommitTheme={commitTheme}
+        onComplete={() => setInkTrigger(null)}
+      />
     </ThemeContext.Provider>
   );
 };
 
-export const useTheme = () => {
-  const context = useContext(ThemeContext);
-  if (!context) {
+export const useTheme = (): ThemeContextType => {
+  const ctx = useContext(ThemeContext);
+  if (!ctx) {
     throw new Error("useTheme must be used within a ThemeProvider");
   }
-  return context;
+  return ctx;
 };

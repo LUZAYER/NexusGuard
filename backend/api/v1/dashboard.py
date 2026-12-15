@@ -84,7 +84,7 @@ def get_dashboard_summary(
         for r in recent_rows
     ]
 
-    # 4. Hourly activity trend points (bounded by scored_at window)
+    # 4. Hourly activity trend points (bounded by recent scored_at window via ix_risk_scores_scored_at)
     trend_rows = db.execute(text("""
         SELECT 
             to_char(rs.scored_at, 'YYYY-MM-DD HH24:00') as hr,
@@ -92,6 +92,7 @@ def get_dashboard_summary(
             count(*) FILTER (WHERE rs.overall_risk >= 50) as high_risk,
             count(*) FILTER (WHERE rs.ato_risk >= 60) as ato
         FROM risk_scores rs
+        WHERE rs.scored_at >= (SELECT MAX(scored_at) - INTERVAL '48 hours' FROM risk_scores)
         GROUP BY hr
         ORDER BY hr DESC
         LIMIT 14
@@ -106,6 +107,14 @@ def get_dashboard_summary(
         )
         for r in reversed(trend_rows)
     ]
+
+    case_prio_rows = db.execute(text("""
+        SELECT priority, count(*)
+        FROM cases
+        WHERE status IN ('open', 'in_review', 'in_progress')
+        GROUP BY priority
+    """)).all()
+    case_prio_map = {r[0]: int(r[1]) for r in case_prio_rows}
 
     return DashboardSummaryResponse(
         kpis=[
@@ -139,8 +148,8 @@ def get_dashboard_summary(
             "impossible_travel_events": 16,
         },
         investigation_queue_summary={
-            "critical_cases": 4,
-            "high_priority_cases": 8,
+            "critical_cases": case_prio_map.get("critical", 0),
+            "high_priority_cases": case_prio_map.get("high", 0),
             "median_resolution_time_hours": 3.4,
         },
     )

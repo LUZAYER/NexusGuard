@@ -1,0 +1,18 @@
+{
+  "name": "NexusGuard Mobile Command",
+  "short_name": "NexusGuard",
+  "description": "Mobile AML, ATO, and Forensic Investigation Command for Bangladesh MFS",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0F1311",
+  "theme_color": "#0F1311",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

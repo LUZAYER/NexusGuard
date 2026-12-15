@@ -33,13 +33,13 @@ class AIInvestigator:
         sanitized_ctx, findings = sanitize_context(structured_context)
         user_prompt = build_investigation_user_prompt(sanitized_ctx)
 
-        # 1. Attempt primary model (qwen3:8b)
-        report_data, model_used = await self._call_ollama(self.primary_model, user_prompt)
+        # 1. Attempt primary model with bounded latency so UI requests stay responsive
+        report_data, model_used, timed_out = await self._call_ollama(self.primary_model, user_prompt)
         
-        # 2. If primary failed, attempt fallback (llama3.1:8b)
-        if report_data is None and self.fallback_model:
+        # 2. If primary failed cleanly (not a cold CPU read timeout), attempt fallback
+        if report_data is None and not timed_out and self.fallback_model:
             log.warning("Primary model %s failed, attempting fallback %s", self.primary_model, self.fallback_model)
-            report_data, model_used = await self._call_ollama(self.fallback_model, user_prompt)
+            report_data, model_used, _ = await self._call_ollama(self.fallback_model, user_prompt)
 
         latency_ms = int((time.time() - t0) * 1000)
 
@@ -63,25 +63,27 @@ class AIInvestigator:
             "latency_ms": latency_ms,
         }
 
-    async def _call_ollama(self, model: str, prompt: str) -> tuple[AIInvestigationReport | None, str | None]:
+    async def _call_ollama(self, model: str, prompt: str) -> tuple[AIInvestigationReport | None, str | None, bool]:
         payload = {
             "model": model,
             "system": INVESTIGATOR_SYSTEM_PROMPT,
             "prompt": prompt,
             "stream": False,
+            "think": False,
             "format": "json",
             "options": {
                 "temperature": 0.1,
                 "top_p": 0.9,
-                "num_predict": 512,
+                "num_predict": 384,
             },
         }
         try:
-            async with httpx.AsyncClient(timeout=self.timeout) as client:
+            bounded = httpx.Timeout(timeout=min(float(self.timeout), 10.0), connect=2.0)
+            async with httpx.AsyncClient(timeout=bounded) as client:
                 res = await client.post(f"{self.base_url}/api/generate", json=payload)
                 if res.status_code != 200:
                     log.error("Ollama error %d: %s", res.status_code, res.text)
-                    return None, None
+                    return None, None, False
                 data = res.json()
                 raw_response = data.get("response", "{}")
                 
@@ -95,10 +97,13 @@ class AIInvestigator:
 
                 parsed_json = json.loads(clean_text)
                 validated = AIInvestigationReport(**parsed_json)
-                return validated, model
+                return validated, model, False
+        except httpx.TimeoutException as e:
+            log.warning("Ollama generation timed out with model %s: %s", model, e)
+            return None, None, True
         except Exception as e:
             log.warning("Ollama generation exception with model %s: %s", model, e)
-            return None, None
+            return None, None, False
 
     def _generate_graceful_fallback(self, context: dict[str, Any]) -> AIInvestigationReport:
         """Deterministic, evidence-grounded report when LLM service is offline."""

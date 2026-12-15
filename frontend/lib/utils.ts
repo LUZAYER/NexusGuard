@@ -69,38 +69,43 @@ export function getRiskBadgeClasses(level: string): {
   text: string;
   border: string;
   dot: string;
+  glyph: string;
 } {
   const norm = level.toLowerCase();
   switch (norm) {
     case "critical":
       return {
-        bg: "bg-[#E5534B]/12",
-        text: "text-[#F47067]",
-        border: "border-[#E5534B]/30",
-        dot: "bg-[#E5534B]",
+        bg: "bg-rose-500/10",
+        text: "text-rose-600 dark:text-rose-400",
+        border: "border-rose-500/35",
+        dot: "bg-rose-500",
+        glyph: "◆",
       };
     case "high":
       return {
-        bg: "bg-[#E3B341]/12",
-        text: "text-[#E3B341]",
-        border: "border-[#E3B341]/30",
-        dot: "bg-[#E3B341]",
+        bg: "bg-amber-500/10",
+        text: "text-amber-600 dark:text-amber-400",
+        border: "border-amber-500/35",
+        dot: "bg-amber-500",
+        glyph: "▲",
       };
     case "moderate":
     case "medium":
       return {
-        bg: "bg-[#45BFE8]/12",
-        text: "text-[#45BFE8]",
-        border: "border-[#45BFE8]/30",
-        dot: "bg-[#45BFE8]",
+        bg: "bg-sky-500/10",
+        text: "text-sky-600 dark:text-sky-400",
+        border: "border-sky-500/30",
+        dot: "bg-sky-500",
+        glyph: "●",
       };
     case "low":
     default:
       return {
-        bg: "bg-[#38D9A9]/12",
-        text: "text-[#38D9A9]",
-        border: "border-[#38D9A9]/28",
-        dot: "bg-[#38D9A9]",
+        bg: "bg-emerald-500/10",
+        text: "text-emerald-600 dark:text-emerald-400",
+        border: "border-emerald-500/30",
+        dot: "bg-emerald-500",
+        glyph: "✓",
       };
   }
 }

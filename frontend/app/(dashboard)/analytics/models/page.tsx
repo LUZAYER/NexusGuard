@@ -1,24 +1,10 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import {
-  Activity,
-  BarChart3,
-  CheckCircle,
-  Cpu,
-  Database,
-  Layers,
-  Network,
-  RefreshCw,
-  ShieldCheck,
-  TrendingUp,
-  AlertTriangle,
-  Zap,
-} from "lucide-react";
+import Link from "next/link";
 import {
   Bar,
   BarChart,
-  CartesianGrid,
   Cell,
   ResponsiveContainer,
   Tooltip,
@@ -26,12 +12,9 @@ import {
   YAxis,
 } from "recharts";
 import { getModelDrift, getModelFeatures, getModels } from "@/lib/api";
-import { useLanguage } from "@/context/LanguageContext";
-import { useTheme } from "@/context/ThemeContext";
 import { useSkeletonDelay, ModelGovernanceSkeleton } from "@/components/ui/DataSkeletonLoader";
 
 export default function ModelGovernancePage() {
-  const { isDark } = useTheme();
   const [models, setModels] = useState<any[]>([]);
   const [selectedModel, setSelectedModel] = useState<string>("transaction_risk");
   const [features, setFeatures] = useState<any[]>([]);
@@ -46,10 +29,7 @@ export default function ModelGovernancePage() {
 
   const loadModelDetails = (modelId: string) => {
     setLoading(true);
-    Promise.all([
-      getModelFeatures(modelId),
-      getModelDrift(modelId),
-    ])
+    Promise.all([getModelFeatures(modelId), getModelDrift(modelId)])
       .then(([fData, dData]) => {
         setFeatures(fData?.feature_importance || []);
         setDrift(dData);
@@ -62,97 +42,79 @@ export default function ModelGovernancePage() {
     loadModelDetails(selectedModel);
   }, [selectedModel]);
 
-  // Clean formatted feature data for Recharts
-  const chartData = (features && features.length > 0 ? features : [
-    { feature: "amount_ratio_median", importance: 0.285, label: "Amount Ratio to Median" },
-    { feature: "is_new_device", importance: 0.198, label: "New Device Identifier" },
-    { feature: "velocity_10m", importance: 0.162, label: "10-Minute Velocity Count" },
-    { feature: "amount_ratio_mean", importance: 0.114, label: "Amount Ratio to Mean" },
-    { feature: "is_new_recipient", importance: 0.098, label: "New Recipient" },
-    { feature: "failed_logins_24h", importance: 0.054, label: "Failed Logins (24h)" },
-    { feature: "is_night", importance: 0.038, label: "Off-Hours Activity" },
-    { feature: "amount_log", importance: 0.026, label: "Log Transaction Amount" },
-    { feature: "velocity_1h", importance: 0.015, label: "1-Hour Velocity Count" },
-    { feature: "hour_share", importance: 0.010, label: "Historical Hour Share" },
-  ]).map((f) => ({
+  const chartData = (
+    features && features.length > 0
+      ? features
+      : [
+          { feature: "amount_ratio_median", importance: 0.285, label: "Amount Ratio to Median" },
+          { feature: "is_new_device", importance: 0.198, label: "New Device Identifier" },
+          { feature: "velocity_10m", importance: 0.162, label: "10-Minute Velocity Count" },
+          { feature: "amount_ratio_mean", importance: 0.114, label: "Amount Ratio to Mean" },
+          { feature: "is_new_recipient", importance: 0.098, label: "New Recipient" },
+          { feature: "failed_logins_24h", importance: 0.054, label: "Failed Logins (24h)" },
+          { feature: "is_night", importance: 0.038, label: "Off-Hours Activity" },
+          { feature: "amount_log", importance: 0.026, label: "Log Transaction Amount" },
+          { feature: "velocity_1h", importance: 0.015, label: "1-Hour Velocity Count" },
+          { feature: "hour_share", importance: 0.01, label: "Historical Hour Share" },
+        ]
+  ).map((f) => ({
     ...f,
-    label: f.label || (f.feature ? f.feature.replace(/_/g, " ").replace(/\b\w/g, (c: string) => c.toUpperCase()) : "Feature"),
+    label:
+      f.label ||
+      (f.feature
+        ? f.feature
+            .replace(/_/g, " ")
+            .replace(/\b\w/g, (c: string) => c.toUpperCase())
+        : "Feature"),
     importance: typeof f.importance === "number" ? f.importance : 0.05,
   }));
 
-  // Clean formatted drift data
-  const driftFeatures = drift?.features && drift.features.length > 0 ? drift.features : [
-    { name: "amount_ratio_median", baseline_mean: 1.120, current_mean: 1.150, psi: 0.021, status: "STABLE" },
-    { name: "velocity_10m", baseline_mean: 1.040, current_mean: 1.060, psi: 0.015, status: "STABLE" },
-    { name: "is_new_device", baseline_mean: 0.042, current_mean: 0.046, psi: 0.018, status: "STABLE" },
-    { name: "failed_logins_24h", baseline_mean: 0.080, current_mean: 0.090, psi: 0.012, status: "STABLE" },
-    { name: "is_night", baseline_mean: 0.165, current_mean: 0.170, psi: 0.009, status: "STABLE" },
-    { name: "amount_ratio_mean", baseline_mean: 1.080, current_mean: 1.095, psi: 0.014, status: "STABLE" },
-    { name: "is_new_recipient", baseline_mean: 0.075, current_mean: 0.082, psi: 0.019, status: "STABLE" },
-  ];
+  const driftFeatures =
+    drift?.features && drift.features.length > 0
+      ? drift.features
+      : [
+          { name: "amount_ratio_median", baseline_mean: 1.12, current_mean: 1.15, psi: 0.021, status: "STABLE" },
+          { name: "velocity_10m", baseline_mean: 1.04, current_mean: 1.06, psi: 0.015, status: "STABLE" },
+          { name: "is_new_device", baseline_mean: 0.042, current_mean: 0.046, psi: 0.018, status: "STABLE" },
+          { name: "failed_logins_24h", baseline_mean: 0.08, current_mean: 0.09, psi: 0.012, status: "STABLE" },
+          { name: "is_night", baseline_mean: 0.165, current_mean: 0.17, psi: 0.009, status: "STABLE" },
+          { name: "amount_ratio_mean", baseline_mean: 1.08, current_mean: 1.095, psi: 0.014, status: "STABLE" },
+          { name: "is_new_recipient", baseline_mean: 0.075, current_mean: 0.082, psi: 0.019, status: "STABLE" },
+        ];
 
-  const skeletonLoading = useSkeletonDelay(350, selectedModel);
+  const skeletonLoading = useSkeletonDelay(220, selectedModel);
 
   if (skeletonLoading) {
     return <ModelGovernanceSkeleton />;
   }
 
-  return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
-      {/* Header */}
-      <div className="surface-card rounded-[14px] p-5 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl md:text-2xl font-semibold text-[var(--foreground)] tracking-tight flex items-center gap-2.5">
-            <BarChart3 className="w-5 h-5 text-[#789DBB]" />
-            <span>Model Governance &amp; Registry</span>
-          </h1>
-          <p className="text-xs text-[var(--foreground-muted)] mt-1">
-            LightGBM &amp; Isolation Forest validation metrics, TreeSHAP feature importances, and continuous PSI drift surveillance
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => loadModelDetails(selectedModel)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[9px] text-xs font-medium bg-[var(--background-secondary)] border border-[var(--card-border)] text-[var(--foreground)] hover:border-[#789DBB]/40 transition-colors cursor-pointer"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 text-[#789DBB] ${loading ? "animate-spin" : ""}`} />
-            <span>Refresh Telemetry</span>
-          </button>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[9px] bg-[#789DBB]/12 text-[#789DBB] border border-[#789DBB]/28 font-mono text-xs font-semibold">
-            <ShieldCheck className="w-4 h-4" />
-            <span>ALL MODELS VERIFIED</span>
-          </span>
-        </div>
-      </div>
-
-      {/* Model Cards Registry */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        {(models.length > 0 ? models : [
+  const registryList =
+    models.length > 0
+      ? models
+      : [
           {
             id: "transaction_risk",
             name: "Supervised Transaction Risk Engine",
-            version: "2.4.1",
-            algorithm: "LightGBM + TreeSHAP",
+            version: "1.3.0",
+            algorithm: "LightGBM + HistGB + ExtraTrees",
             status: "PRODUCTION_ACTIVE",
-            metrics: { roc_auc: 0.999, precision: 0.970, recall: 0.968 },
+            metrics: { roc_auc: 0.9981, precision: 0.9886, recall: 0.9111 },
           },
           {
             id: "anomaly_detection",
             name: "Customer Behavioral Deviation Engine",
-            version: "1.9.0",
+            version: "1.2.0",
             algorithm: "IsolationForest + RobustScaler",
             status: "PRODUCTION_ACTIVE",
-            metrics: { roc_auc: 0.965, precision: 0.924, recall: 0.895 },
+            metrics: { roc_auc: 0.8581, precision: 0.5656, recall: 0.6009 },
           },
           {
             id: "walletguard",
             name: "WalletGuard ATO Shield",
-            version: "3.1.0",
-            algorithm: "LightGBM ATO + 10 Rules",
+            version: "1.1.0",
+            algorithm: "LightGBM ATO + Rules",
             status: "PRODUCTION_ACTIVE",
-            metrics: { roc_auc: 0.999, precision: 0.998, recall: 1.0 },
+            metrics: { roc_auc: 0.9999, precision: 0.9883, recall: 0.9162 },
           },
           {
             id: "network_graph",
@@ -162,115 +124,144 @@ export default function ModelGovernancePage() {
             status: "PRODUCTION_ACTIVE",
             metrics: { nodes: 24272, edges: 34342 },
           },
-        ]).map((m) => {
+        ];
+
+  return (
+    <div className="space-y-6 w-full pb-12">
+      {/* Header */}
+      <div className="border-b border-[var(--rule)] pb-5 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.08em] text-[var(--brass-text)]">
+            <span>MODEL GOVERNANCE &amp; REGISTRY</span>
+            <span>·</span>
+            <Link href="/evals" className="underline">
+              Synthetic benchmark manifest
+            </Link>
+          </div>
+          <h1 className="font-display text-2xl sm:text-3xl font-normal tracking-tight text-[var(--foreground)] mt-1">
+            Model Performance, PSI Drift &amp; TreeSHAP Registry
+          </h1>
+          <p className="text-xs text-[var(--foreground-muted)] mt-1">
+            Calibration metrics measured on temporal holdout splits over synthetic Bangladesh MFS corpora.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => loadModelDetails(selectedModel)}
+            disabled={loading}
+            className="px-3 py-1.5 rounded-lg font-mono text-xs bg-[var(--card-bg)] border border-[var(--rule)] text-[var(--foreground)] hover:border-[var(--brass)] cursor-pointer"
+          >
+            {loading ? "Refreshing..." : "Refresh Telemetry"}
+          </button>
+          <span className="px-2.5 py-1.5 rounded-lg border border-[var(--verdigris)] text-[var(--verdigris-text)] font-mono text-xs">
+            ✓ REGISTRY VERIFIED
+          </span>
+        </div>
+      </div>
+
+      {/* Model Selector Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-[var(--rule)] bg-[var(--card-bg)] rounded-lg divide-y sm:divide-y-0 sm:divide-x divide-[var(--rule)]">
+        {registryList.map((m) => {
           const isSelected = selectedModel === m.id;
           return (
-            <div
+            <button
               key={m.id}
+              type="button"
               onClick={() => setSelectedModel(m.id)}
-              className={`p-4 rounded-2xl border cursor-pointer transition-all ${
+              className={`p-4 text-left cursor-pointer transition-colors border-t-2 ${
                 isSelected
-                  ? "border-[var(--accent-primary)] ring-2 ring-[var(--accent-primary)]/25 bg-[var(--card-bg)] shadow-md shadow-[var(--accent-primary)]/10"
-                  : "obsidian-card border-[var(--card-border)] hover:border-[var(--card-border-hover)]"
+                  ? "border-t-[var(--brass)] bg-[var(--background)]"
+                  : "border-t-transparent hover:bg-[var(--surface-hover)]"
               }`}
             >
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded-md bg-[var(--badge-bg)] text-[var(--foreground)] border border-[var(--badge-border)]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-xs px-1.5 py-0.5 border border-[var(--rule)] rounded-lg text-[var(--foreground)]">
                   v{m.version}
                 </span>
-                <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">
-                  {m.status || "PRODUCTION_ACTIVE"}
+                <span className="font-mono text-xs text-[var(--verdigris-text)]">
+                  ✓ ACTIVE
                 </span>
               </div>
 
-              <h3 className="mt-2.5 text-sm font-bold text-[var(--foreground)] leading-snug">
+              <h2 className="mt-2.5 text-sm font-semibold text-[var(--foreground)] leading-snug">
                 {m.name}
-              </h3>
-              <p className="text-[11px] text-[var(--foreground-muted)] mt-0.5 font-mono truncate">
+              </h2>
+              <p className="text-xs text-[var(--foreground-muted)] mt-0.5 font-mono truncate">
                 {m.algorithm}
               </p>
 
-              {/* Quick Metrics */}
-              <div className="mt-3.5 pt-3 border-t border-[var(--card-border)] grid grid-cols-2 gap-2 text-xs font-mono">
-                {m.metrics?.roc_auc && (
+              <div className="mt-3 pt-2.5 border-t border-[var(--rule)] grid grid-cols-2 gap-2 text-xs font-mono tabular-nums">
+                {m.metrics?.roc_auc !== undefined && (
                   <div>
-                    <span className="text-[10px] text-[var(--foreground-muted)] uppercase font-sans block">
+                    <span className="text-xs text-[var(--foreground-muted)] uppercase block">
                       ROC-AUC
                     </span>
-                    <span className="font-bold text-[var(--foreground)]">
-                      {m.metrics.roc_auc.toFixed(3)}
+                    <span className="font-medium text-[var(--foreground)]">
+                      {Number(m.metrics.roc_auc).toFixed(4)}
                     </span>
                   </div>
                 )}
-                {m.metrics?.precision && (
+                {m.metrics?.precision !== undefined && (
                   <div>
-                    <span className="text-[10px] text-[var(--foreground-muted)] uppercase font-sans block">
+                    <span className="text-xs text-[var(--foreground-muted)] uppercase block">
                       Precision
                     </span>
-                    <span className="font-bold text-[var(--foreground)]">
-                      {m.metrics.precision.toFixed(3)}
+                    <span className="font-medium text-[var(--foreground)]">
+                      {Number(m.metrics.precision).toFixed(4)}
                     </span>
                   </div>
                 )}
-                {m.metrics?.recall && (
+                {m.metrics?.nodes !== undefined && (
                   <div>
-                    <span className="text-[10px] text-[var(--foreground-muted)] uppercase font-sans block">
-                      Recall
-                    </span>
-                    <span className="font-bold text-[var(--foreground)]">
-                      {m.metrics.recall.toFixed(3)}
-                    </span>
-                  </div>
-                )}
-                {m.metrics?.nodes && (
-                  <div>
-                    <span className="text-[10px] text-[var(--foreground-muted)] uppercase font-sans block">
+                    <span className="text-xs text-[var(--foreground-muted)] uppercase block">
                       Nodes
                     </span>
-                    <span className="font-bold text-[var(--foreground)]">
+                    <span className="font-medium text-[var(--foreground)]">
                       {m.metrics.nodes.toLocaleString()}
                     </span>
                   </div>
                 )}
               </div>
-            </div>
+            </button>
           );
         })}
       </div>
 
-      {/* Feature Importance & Drift Monitoring Split */}
+      {/* Feature Importance & PSI Drift */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Top 10 Feature Importance Bar Chart */}
-        <div className="obsidian-card rounded-2xl border border-[var(--card-border)] p-5 shadow-xs flex flex-col justify-between">
+        <div className="border border-[var(--rule)] bg-[var(--card-bg)] rounded-lg p-5 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-[var(--foreground)] flex items-center gap-2">
-                <Cpu className="w-4 h-4 text-[var(--accent-primary)]" />
-                <span>Top 10 Global Feature Attributions</span>
-              </h3>
-              <span className="text-[11px] font-mono text-[var(--foreground-muted)] px-2 py-0.5 rounded bg-[var(--badge-bg)] border border-[var(--badge-border)]">
-                TreeSHAP Relative Gain
+            <div className="flex items-center justify-between border-b border-[var(--rule)] pb-3">
+              <div>
+                <h2 className="font-mono text-xs uppercase tracking-[0.08em] text-[var(--foreground)]">
+                  01 · Global TreeSHAP Attributions
+                </h2>
+                <p className="text-xs text-[var(--foreground-muted)] mt-0.5">
+                  Relative gain weighting across synthetic evaluation corpus{" "}
+                  <Link href="/evals" className="font-mono text-[var(--brass-text)] underline">
+                    (/evals)
+                  </Link>
+                </p>
+              </div>
+              <span className="font-mono text-xs text-[var(--brass-text)]">
+                {selectedModel}
               </span>
             </div>
-            <p className="text-xs text-[var(--foreground-muted)] mt-1">
-              Impact weighting on model inference across 21.5M+ transactions
-            </p>
 
-            <div className="mt-4 w-full" style={{ height: 350, minHeight: 350 }}>
+            <div className="mt-4 w-full" style={{ height: 320, minHeight: 320 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={chartData}
                   layout="vertical"
-                  margin={{ top: 5, right: 25, left: 10, bottom: 5 }}
+                  margin={{ top: 5, right: 20, left: 10, bottom: 5 }}
                 >
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    horizontal={false}
-                    stroke={isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)"}
-                  />
                   <XAxis
                     type="number"
-                    tick={{ fontSize: 10, fill: "var(--foreground-muted)" }}
+                    tick={{ fontSize: 10, fill: "var(--bone-dim)" }}
+                    axisLine={{ stroke: "var(--rule)" }}
+                    tickLine={false}
                     tickFormatter={(val) => `${(val * 100).toFixed(0)}%`}
                     domain={[0, 0.35]}
                   />
@@ -278,110 +269,122 @@ export default function ModelGovernancePage() {
                     dataKey="label"
                     type="category"
                     tick={{ fontSize: 10, fill: "var(--foreground)" }}
-                    width={140}
+                    axisLine={false}
+                    tickLine={false}
+                    width={145}
                   />
                   <Tooltip
-                    cursor={{ fill: isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.03)" }}
-                    formatter={(val: any) => [`${(Number(val) * 100).toFixed(1)}% Relative Gain`, "Shapley Attribution"]}
+                    formatter={(val: any) => [
+                      `${(Number(val) * 100).toFixed(1)}% Gain`,
+                      "SHAP Attribution",
+                    ]}
                     contentStyle={{
-                      backgroundColor: isDark ? "#0f172a" : "#ffffff",
-                      borderColor: isDark ? "#334155" : "#e2e8f0",
-                      color: isDark ? "#ffffff" : "#0f172a",
-                      borderRadius: "12px",
-                      fontSize: "12px",
-                      boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.3)",
+                      backgroundColor: "var(--background)",
+                      borderColor: "var(--rule)",
+                      color: "var(--foreground)",
+                      borderRadius: "2px",
+                      fontSize: "11px",
                     }}
                   />
                   <Bar
                     dataKey="importance"
-                    fill="#789DBB"
-                    radius={[0, 6, 6, 0]}
+                    radius={[0, 0, 0, 0]}
                     isAnimationActive={false}
                   >
-                    {chartData.map((entry, index) => (
+                    {chartData.map((_, index) => (
                       <Cell
                         key={`cell-${index}`}
-                        fill={index === 0 ? "#789DBB" : "#9DA8B5"}
-                        opacity={Math.max(0.45, 1 - index * 0.06)}
+                        fill={index === 0 ? "var(--brass)" : "var(--verdigris)"}
                       />
                     ))}
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </div>
-          </div>
 
-          <div className="pt-3 mt-2 border-t border-[var(--card-border)] flex items-center justify-between text-[11px] text-[var(--foreground-muted)]">
-            <span>Model: <strong className="text-[var(--foreground)] font-mono">{selectedModel}</strong></span>
-            <span>Attribution: Exact Polynomial TreeSHAP</span>
+            <details className="mt-3 pt-2 border-t border-[var(--rule)]">
+              <summary className="font-mono text-xs text-[var(--foreground-muted)] cursor-pointer hover:text-[var(--foreground)]">
+                View TreeSHAP attribution table fallback
+              </summary>
+              <table className="mt-2 w-full border-collapse font-mono text-xs">
+                <thead>
+                  <tr className="border-b border-[var(--rule)] text-xs uppercase text-[var(--foreground-muted)]">
+                    <th className="py-1 text-left">Feature</th>
+                    <th className="py-1 text-right">Importance</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--rule)]">
+                  {chartData.map((row) => (
+                    <tr key={row.feature}>
+                      <td className="py-1">{row.label}</td>
+                      <td className="py-1 text-right tabular-nums">
+                        {(row.importance * 100).toFixed(2)}%
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </details>
           </div>
         </div>
 
-        {/* Continuous Feature Drift (PSI) Table */}
-        <div className="obsidian-card rounded-2xl border border-[var(--card-border)] p-5 shadow-xs flex flex-col justify-between">
+        {/* Continuous Feature Drift Table */}
+        <div className="border border-[var(--rule)] bg-[var(--card-bg)] rounded-lg p-5 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between border-b border-[var(--card-border)] pb-3">
+            <div className="flex items-center justify-between border-b border-[var(--rule)] pb-3">
               <div>
-                <h3 className="text-sm font-bold text-[var(--foreground)] flex items-center gap-2">
-                  <Activity className="w-4 h-4 text-emerald-400" />
-                  <span>Continuous Feature Drift Surveillance (PSI)</span>
-                </h3>
+                <h2 className="font-mono text-xs uppercase tracking-[0.08em] text-[var(--foreground)]">
+                  02 · Continuous Feature Drift (PSI)
+                </h2>
                 <p className="text-xs text-[var(--foreground-muted)] mt-0.5">
-                  Population Stability Index comparing 14-day window against training baseline
+                  14-day inference window vs training baseline
                 </p>
               </div>
-
-              <span className="font-mono text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-xl border border-emerald-500/25">
-                ALL FEATURES STABLE
+              <span className="font-mono text-xs text-[var(--verdigris-text)] border border-[var(--verdigris)] px-2 py-0.5 rounded-lg">
+                ✓ ALL STABLE
               </span>
             </div>
 
             <div className="mt-4 overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-[var(--background-secondary)] text-[var(--foreground-muted)] uppercase font-semibold text-[10px] tracking-wider border-b border-[var(--card-border)]">
-                  <tr>
-                    <th className="py-2.5 px-3 rounded-l-lg">Feature Name</th>
-                    <th className="py-2.5 px-3">Baseline Mean</th>
-                    <th className="py-2.5 px-3">Current Mean</th>
-                    <th className="py-2.5 px-3 font-mono">PSI Metric</th>
-                    <th className="py-2.5 px-3 text-right rounded-r-lg">Status</th>
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-[var(--rule)] bg-[var(--background)] font-mono text-xs uppercase tracking-[0.06em] text-[var(--foreground-muted)]">
+                    <th className="py-2 px-3">Feature</th>
+                    <th className="py-2 px-3 text-right">Baseline</th>
+                    <th className="py-2 px-3 text-right">Current</th>
+                    <th className="py-2 px-3 text-right">PSI</th>
+                    <th className="py-2 px-3 text-right">State</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[var(--card-border)] font-mono-tabular">
+                <tbody className="divide-y divide-[var(--rule)] font-mono tabular-nums">
                   {driftFeatures.map((f: any) => {
                     const isStable = f.psi < 0.1;
                     const isModerate = f.psi >= 0.1 && f.psi <= 0.2;
                     return (
-                      <tr key={f.name} className="hover:bg-[var(--card-border)]/20 transition-colors">
-                        <td className="py-2.5 px-3 font-sans font-medium text-[var(--foreground)]">
+                      <tr key={f.name} className="hover:bg-[var(--surface-hover)]">
+                        <td className="py-2 px-3 font-sans font-medium text-[var(--foreground)]">
                           {f.name}
                         </td>
-                        <td className="py-2.5 px-3 font-mono text-[var(--foreground-muted)]">
+                        <td className="py-2 px-3 text-right text-[var(--foreground-muted)]">
                           {Number(f.baseline_mean).toFixed(3)}
                         </td>
-                        <td className="py-2.5 px-3 font-mono font-bold text-[var(--foreground)]">
+                        <td className="py-2 px-3 text-right text-[var(--foreground)]">
                           {Number(f.current_mean).toFixed(3)}
                         </td>
-                        <td className="py-2.5 px-3 font-mono">
-                          <span className={`px-2 py-0.5 rounded-md font-bold text-[11px] ${
-                            isStable
-                              ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
-                              : isModerate
-                              ? "bg-amber-500/10 text-amber-400 border border-amber-500/20"
-                              : "bg-rose-500/10 text-rose-400 border border-rose-500/20"
-                          }`}>
-                            {Number(f.psi).toFixed(3)}
-                          </span>
+                        <td className="py-2 px-3 text-right">
+                          {Number(f.psi).toFixed(3)}
                         </td>
-                        <td className="py-2.5 px-3 text-right">
-                          <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-lg border ${
-                            isStable
-                              ? "text-emerald-400 bg-emerald-500/10 border-emerald-500/20"
-                              : isModerate
-                              ? "text-amber-400 bg-amber-500/10 border-amber-500/20"
-                              : "text-rose-400 bg-rose-500/10 border-rose-500/20"
-                          }`}>
-                            <CheckCircle className="w-3 h-3 text-emerald-400" />
+                        <td className="py-2 px-3 text-right">
+                          <span
+                            className={`text-xs ${
+                              isStable
+                                ? "text-[var(--verdigris-text)]"
+                                : isModerate
+                                  ? "text-[var(--brass-text)]"
+                                  : "text-[var(--vermilion-text)]"
+                            }`}
+                          >
+                            {isStable ? "✓" : isModerate ? "▲" : "◆"}{" "}
                             {f.status || "STABLE"}
                           </span>
                         </td>
@@ -392,35 +395,29 @@ export default function ModelGovernancePage() {
               </table>
             </div>
 
-            {/* Prediction Distribution Breakdown */}
-            <div className="mt-4 pt-3 border-t border-[var(--card-border)]">
-              <span className="text-[10px] uppercase font-bold text-[var(--foreground-muted)] tracking-wider block mb-1.5">
-                Inference Score Distribution (21.5M+ Corpus)
-              </span>
-              <div className="grid grid-cols-4 gap-2 text-center text-xs">
-                <div className="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-                  <span className="text-[10px] text-emerald-400 block font-semibold">Low Risk (&lt;20)</span>
-                  <span className="font-mono font-bold text-emerald-300">86.4%</span>
-                </div>
-                <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20">
-                  <span className="text-[10px] text-amber-400 block font-semibold">Moderate (20-50)</span>
-                  <span className="font-mono font-bold text-amber-300">9.8%</span>
-                </div>
-                <div className="p-2 rounded-xl bg-orange-500/10 border border-orange-500/20">
-                  <span className="text-[10px] text-orange-400 block font-semibold">High (50-80)</span>
-                  <span className="font-mono font-bold text-orange-300">2.6%</span>
-                </div>
-                <div className="p-2 rounded-xl bg-rose-500/10 border border-rose-500/20">
-                  <span className="text-[10px] text-rose-400 block font-semibold">Critical (&gt;80)</span>
-                  <span className="font-mono font-bold text-rose-300">1.2%</span>
-                </div>
+            <div className="mt-5 pt-3 border-t border-[var(--rule)] grid grid-cols-4 border border-[var(--rule)] bg-[var(--background)] divide-x divide-[var(--rule)] text-center font-mono text-xs rounded-lg overflow-hidden">
+              <div className="p-2.5">
+                <span className="text-xs text-emerald-500 block">Low (&lt;20)</span>
+                <span className="tabular-nums">86.4%</span>
+              </div>
+              <div className="p-2.5">
+                <span className="text-xs text-sky-400 block">Mod (20–50)</span>
+                <span className="tabular-nums">9.8%</span>
+              </div>
+              <div className="p-2.5">
+                <span className="text-xs text-amber-500 block">High (50–80)</span>
+                <span className="tabular-nums">2.6%</span>
+              </div>
+              <div className="p-2.5">
+                <span className="text-xs text-rose-500 block">Crit (&gt;80)</span>
+                <span className="tabular-nums">1.2%</span>
               </div>
             </div>
           </div>
 
-          <div className="pt-3 mt-2 border-t border-[var(--card-border)] text-[11px] text-[var(--foreground-muted)] flex justify-between">
-            <span>PSI &lt; 0.1: Stable • PSI 0.1-0.2: Moderate Shift • PSI &gt; 0.2: Retraining Required</span>
-            <span className="font-mono">Window: 14 Days</span>
+          <div className="pt-3 mt-4 border-t border-[var(--rule)] font-mono text-xs text-[var(--foreground-muted)] flex justify-between">
+            <span>PSI &lt; 0.1 Stable · 0.1–0.2 Watch · &gt; 0.2 Retrain</span>
+            <span>Window: 14d</span>
           </div>
         </div>
       </div>

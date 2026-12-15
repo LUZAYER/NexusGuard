@@ -1,49 +1,53 @@
-import type { Metadata } from 'next'
-import Navbar from '@/components/layout/Navbar'
-import Footer from '@/components/layout/Footer'
+import type { Metadata } from "next";
+import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/layout/Footer";
+
+const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://nexusguard.luzayer.xyz"
+).replace(/\/+$/, "");
 
 export const metadata: Metadata = {
   title: {
-    default: 'NexusGuard — Autonomous Financial Crime Intelligence & Real-Time AML Defense',
-    template: '%s | NexusGuard',
+    default: "NexusGuard — Financial Crime Intelligence for Banks & MFS",
+    template: "%s | NexusGuard",
   },
   description:
-    'ML Assesses. Graphs Connect. AI Investigates. Humans Decide. Full-stack observability, real-time tracing, cost analytics, and enterprise governance for every LLM and agent framework.',
+    "ML assesses. Graphs connect. AI investigates. Humans decide. Real-time fraud scoring, graph forensics, and maker-checker AML dossiers built for banking and Mobile Financial Services in Bangladesh.",
   openGraph: {
-    type: 'website',
-    siteName: 'NexusGuard',
-    title: 'NexusGuard — Autonomous Financial Crime Intelligence & Real-Time AML Defense',
+    type: "website",
+    url: SITE_URL,
+    siteName: "NexusGuard",
+    title: "NexusGuard — Financial Crime Intelligence for Banks & MFS",
     description:
-      'ML Assesses. Graphs Connect. AI Investigates. Humans Decide.',
-    images: [{ url: '/og-image.png', width: 1200, height: 630 }],
+      "ML assesses. Graphs connect. AI investigates. Humans decide.",
+    images: [
+      {
+        url: `${SITE_URL}/og-image.png`,
+        width: 1200,
+        height: 630,
+        alt: "NexusGuard Financial Crime Intelligence Dossier",
+      },
+    ],
   },
   twitter: {
-    card: 'summary_large_image',
-    title: 'NexusGuard — Autonomous Financial Crime Intelligence & Real-Time AML Defense',
-    description: 'ML Assesses. Graphs Connect. AI Investigates. Humans Decide.',
-    images: ['/og-image.png'],
+    card: "summary_large_image",
+    title: "NexusGuard — Financial Crime Intelligence for Banks & MFS",
+    description:
+      "ML assesses. Graphs connect. AI investigates. Humans decide.",
+    images: [`${SITE_URL}/og-image.png`],
   },
-  icons: {
-    icon: [
-      { url: '/logo.png', type: 'image/png' },
-      { url: '/icon.png', type: 'image/png', sizes: '128x128' },
-      { url: '/favicon.ico', sizes: 'any' },
-    ],
-    shortcut: '/logo.png',
-    apple: '/apple-touch-icon.png',
-  },
-}
+};
 
 export default function LandingLayout({
   children,
 }: {
-  children: React.ReactNode
+  children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] antialiased transition-colors">
+    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] antialiased flex flex-col">
       <Navbar />
-      <main>{children}</main>
+      <main className="flex-1">{children}</main>
       <Footer />
     </div>
-  )
+  );
 }

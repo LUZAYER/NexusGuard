@@ -22,7 +22,7 @@ export default function SettingsOverviewPage() {
       desc: 'Manage workspace members and analyst assignment preferences.',
       href: '/settings/team',
       icon: Users,
-      accent: 'text-[#789DBB]',
+      accent: 'text-[var(--brass)]',
     },
     {
       title: 'API Keys & Access Tokens',
@@ -43,7 +43,7 @@ export default function SettingsOverviewPage() {
       desc: 'Configure enterprise user clearance, roles, and access control policies.',
       href: '/admin/users',
       icon: Shield,
-      accent: 'text-[#789DBB]',
+      accent: 'text-[var(--brass)]',
       requiredPermission: 'users:manage',
     },
     {
@@ -59,14 +59,14 @@ export default function SettingsOverviewPage() {
       desc: 'Monitor MFS rails, core banking adapters, KYC webhooks, and ingestion sync.',
       href: '/admin/integrations',
       icon: Layers,
-      accent: 'text-[#789DBB]',
+      accent: 'text-[var(--brass)]',
       requiredPermission: 'users:manage',
     },
   ].filter((sec) => !sec.requiredPermission || hasPermission(sec.requiredPermission));
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-10">
-      <div className="surface-card rounded-[14px] p-5">
+    <div className="space-y-6 w-full pb-10">
+      <div className="surface-card rounded-lg p-5">
         <h1 className="text-xl font-semibold text-[var(--foreground)] tracking-tight">
           System Settings &amp; Platform Configuration
         </h1>
@@ -82,10 +82,10 @@ export default function SettingsOverviewPage() {
             <Link
               key={sec.title}
               href={sec.href}
-              className="surface-card rounded-[12px] p-5 flex flex-col justify-between group"
+              className="surface-card rounded-lg p-5 flex flex-col justify-between group"
             >
               <div>
-                <div className="w-9 h-9 rounded-[10px] bg-[var(--background-secondary)] border border-[var(--card-border)] flex items-center justify-center mb-3.5">
+                <div className="w-9 h-9 rounded-lg bg-[var(--background-secondary)] border border-[var(--card-border)] flex items-center justify-center mb-3.5">
                   <Icon className={`w-4 h-4 ${sec.accent}`} />
                 </div>
                 <h3 className="font-semibold text-[var(--foreground)] text-sm mb-1">
@@ -95,7 +95,7 @@ export default function SettingsOverviewPage() {
                   {sec.desc}
                 </p>
               </div>
-              <div className="mt-5 pt-3 border-t border-[var(--card-border)] text-xs font-medium text-[#789DBB] flex items-center justify-between">
+              <div className="mt-5 pt-3 border-t border-[var(--card-border)] text-xs font-medium text-[var(--brass)] flex items-center justify-between">
                 <span>Configure</span>
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
               </div>

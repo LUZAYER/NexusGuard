@@ -1,184 +1,297 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import Link from 'next/link';
-import {
-  ArrowRight,
-  ShieldAlert,
-  GitBranch,
-  Cpu,
-  Fingerprint,
-  FileCheck,
-  Zap,
-  Activity,
-  Layers,
-  CheckCircle2,
-} from 'lucide-react';
+import React, { useState } from "react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
-const stats = [
-  { label: 'Dataset Scale', value: '21,500,000', sub: 'MFS Transactions Evaluated' },
-  { label: 'Client Accounts', value: '2,050,000+', sub: 'Verified Mobile Wallets (20.5L+)' },
-  { label: 'Decision Latency', value: '<25ms', sub: 'Dual ML Ensemble Inference' },
-  { label: 'False Positive Drop', value: '-94.8%', sub: 'SHAP & Calibrated Thresholds' },
-];
+interface Scenario {
+  id: string;
+  tabLabel: string;
+  code: string;
+  typology: string;
+  location: string;
+  amount: string;
+  baselineDelta: string;
+  compositeRisk: number;
+  decision: string;
+  latencyMs: string;
+  engines: { name: string; model: string; score: number }[];
+  signals: string[];
+  route: string;
+}
 
-const demoScenarios = [
+const SCENARIOS: Scenario[] = [
   {
-    id: 'mule_ring',
-    name: 'Money Mule Network',
-    icon: <GitBranch className="h-4 w-4 text-orange-400" />,
-    badge: 'Syndicate',
-    summary: '12 accounts funneling micro-transfers into 2 intermediary nodes before rapid outbound drain.',
-    actionUrl: '/intelligence/network',
+    id: "wash-loop",
+    tabLabel: "Mule Wash Loop",
+    code: "TXN-982173",
+    typology: "Circular 4-hop mule syndicate + unseen device",
+    location: "Sylhet · 02:13 BST",
+    amount: "৳18,700",
+    baselineDelta: "+1,408% vs 30d median",
+    compositeRisk: 94.3,
+    decision: "Hold · 4-Eyes Review",
+    latencyMs: "14.8 ms",
+    engines: [
+      { name: "Transaction risk", model: "LightGBM + HistGB", score: 86 },
+      { name: "Behavioral anomaly", model: "IsolationForest", score: 94 },
+      { name: "WalletGuard ATO", model: "LightGBM ATO", score: 91 },
+      { name: "ScamShield graph", model: "NetworkX 4-hop", score: 78 },
+    ],
+    signals: [
+      "Unseen hardware fingerprint DEV-8821",
+      "12-wallet closed cycle A -> B -> C -> A",
+      "5 outbound velocity splits within 120s",
+    ],
+    route: "/investigations?txn=TXN-982173",
   },
   {
-    id: 'circular',
-    name: 'Circular Flow Laundering',
-    icon: <Cpu className="h-4 w-4 text-amber-400" />,
-    badge: 'AML Alert',
-    summary: 'Cyclic transaction loop A → B → C → D → A masking beneficial ownership across 3 financial entities.',
-    actionUrl: '/monitoring/transactions',
+    id: "ato-takeover",
+    tabLabel: "Account Takeover",
+    code: "ALT-S6DC07A301C",
+    typology: "SIM-swap credential stuffing & PIN reset burst",
+    location: "Chattogram · 23:58 UTC",
+    amount: "৳32,400",
+    baselineDelta: "3 failed PIN attempts in 4m",
+    compositeRisk: 89.2,
+    decision: "Step-Up Block",
+    latencyMs: "11.4 ms",
+    engines: [
+      { name: "Transaction risk", model: "LightGBM + HistGB", score: 82 },
+      { name: "Behavioral anomaly", model: "IsolationForest", score: 88 },
+      { name: "WalletGuard ATO", model: "LightGBM ATO", score: 96 },
+      { name: "ScamShield graph", model: "Device shared", score: 84 },
+    ],
+    signals: [
+      "Shared IMEI linked to 4 unrelated wallets",
+      "Impossible travel delta (Dhaka -> Chattogram 14m)",
+      "Off-hours beneficiary addition before cash-out",
+    ],
+    route: "/intelligence/walletguard",
   },
   {
-    id: 'ato_biometrics',
-    name: 'Biometric Account Takeover',
-    icon: <Fingerprint className="h-4 w-4 text-rose-400" />,
-    badge: 'ATO Detected',
-    summary: 'Sudden deviation in keystroke flight time and mouse jitter entropy combined with new hardware device hash.',
-    actionUrl: '/monitoring/walletguard',
-  },
-  {
-    id: 'ai_sar',
-    name: 'Autonomous AI Case File',
-    icon: <FileCheck className="h-4 w-4 text-emerald-400" />,
-    badge: 'Audit Ready',
-    summary: 'Autonomous agent synthesizes multi-tool graph evidence into a Bangladesh Bank compliant SAR dossier.',
-    actionUrl: '/investigations/cases',
+    id: "merchant-smurf",
+    tabLabel: "Merchant Layering",
+    code: "TXN-829232",
+    typology: "Structured cash-out smurfing across agent nodes",
+    location: "Dhaka · 19:42 UTC",
+    amount: "৳24,910",
+    baselineDelta: "19 inbound wallets -> 1 terminal",
+    compositeRisk: 92.0,
+    decision: "Escalate to STR",
+    latencyMs: "13.2 ms",
+    engines: [
+      { name: "Transaction risk", model: "LightGBM + HistGB", score: 92 },
+      { name: "Behavioral anomaly", model: "IsolationForest", score: 85 },
+      { name: "WalletGuard ATO", model: "LightGBM ATO", score: 68 },
+      { name: "ScamShield graph", model: "Louvain Cluster", score: 95 },
+    ],
+    signals: [
+      "High fan-in ratio across newly onboarded agents",
+      "Just-below-reporting-threshold split amounts",
+      "Consolidated cash-out within 18 minutes",
+    ],
+    route: "/intelligence/network",
   },
 ];
 
 export default function HeroSection() {
-  const [selectedScenario, setSelectedScenario] = useState(0);
+  const [activeId, setActiveId] = useState<string>("wash-loop");
+  const active = SCENARIOS.find((s) => s.id === activeId) || SCENARIOS[0];
 
   return (
-    <section className="relative flex flex-col items-center justify-center px-4 pt-24 pb-12 bg-[var(--background)] text-[var(--foreground)]">
-      <div className="relative z-10 mx-auto max-w-5xl text-center">
-        {/* Minimal Event Header Pill */}
-        <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--card-border)] bg-[var(--card-bg)] px-3.5 py-1 text-xs font-medium text-[var(--foreground-muted)] shadow-xs">
-          <span className="flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="font-semibold text-[var(--foreground)]">NexusGuard FCMS v4.0</span>
-          <span className="opacity-40">|</span>
-          <span>Enterprise Financial Crime Management System &amp; AML Defense</span>
-        </div>
+    <section className="relative bg-[var(--background)] text-[var(--foreground)] pt-12 pb-16 lg:pt-16 lg:pb-24 border-b border-[var(--rule)]">
+      <div className="w-full px-6 sm:px-10 lg:px-14">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Left Column: Editorial Headline + Concrete SaaS Value + Verified Stats */}
+          <div className="lg:col-span-6 space-y-6">
+            <div className="flex items-center gap-2.5 text-xs text-[var(--foreground-muted)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--verdigris)]" />
+              <span>
+                Real-time financial crime engine · Bangladesh MFS &amp; Banking
+              </span>
+            </div>
 
-        {/* Minimal Authoritative Headline */}
-        <h1 className="mb-5 text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight text-[var(--foreground)]">
-          <span className="block tracking-wider font-serif-luxury font-normal text-5xl sm:text-7xl md:text-8xl">
-            NexusGuard
-          </span>
-          <span className="mt-3 block text-lg sm:text-2xl md:text-3xl font-semibold tracking-normal text-[var(--foreground-muted)] font-sans">
-            ML Assesses. Graphs Connect. AI Investigates. Humans Decide.
-          </span>
-        </h1>
+            <h1 className="font-serif-editorial text-5xl sm:text-6xl lg:text-[72px] font-normal tracking-[-0.025em] leading-[0.98] text-[var(--foreground)]">
+              Quiet interfaces for{" "}
+              <em className="italic text-[var(--accent-primary)] font-normal">relentless</em>{" "}
+              AML defense.
+            </h1>
 
-        {/* Minimal Sub-headline */}
-        <p className="mx-auto mb-9 max-w-2xl text-xs sm:text-sm md:text-base text-[var(--foreground-muted)] leading-relaxed">
-          The enterprise financial crime management system for Banks and Mobile Financial Services.
-          Unifying sub-25ms LightGBM detection, multi-hop graph topology forensics, and autonomous AI evidence dossiers across <strong className="text-[var(--foreground)] font-mono">21,500,000</strong> transactions and <strong className="text-[var(--foreground)] font-mono">20.5 Lakh+</strong> users.
-        </p>
+            <p className="text-base sm:text-[17px] text-[var(--foreground-muted)] leading-[1.6] max-w-xl">
+              Score transactions in 14.8 ms with a LightGBM ensemble, expose 4-hop mule networks,
+              stop SIM-swap account takeovers, and seal every BFIU decision with 4-eyes Maker-Checker custody.
+            </p>
 
-        {/* Primary CTA Buttons */}
-        <div className="mb-12 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-          <Link
-            href="/dashboard"
-            className="flex items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-7 py-3 text-sm font-bold text-white shadow-md hover:opacity-90 transition-all group"
-          >
-            <ShieldAlert className="h-4 w-4 text-white" />
-            <span>Open FCMS Command Center</span>
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-          </Link>
-          <Link
-            href="/docs"
-            className="flex items-center gap-2 rounded-xl border border-[var(--card-border)] obsidian-card px-6 py-3 text-sm font-semibold text-[var(--foreground)] hover:border-[var(--card-border-hover)] transition-all"
-          >
-            <Zap className="h-4 w-4 text-[var(--accent-primary)]" />
-            <span>Live System /docs</span>
-          </Link>
-          <Link
-            href="/monitoring/transactions"
-            className="flex items-center gap-2 rounded-xl border border-[var(--card-border)] obsidian-card px-5 py-3 text-sm font-semibold text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:border-[var(--card-border-hover)] transition-all"
-          >
-            <Activity className="h-4 w-4" />
-            <span>Stream (212K Txns)</span>
-          </Link>
-        </div>
+            <div className="pt-1 flex flex-wrap items-center gap-5">
+              <Link
+                href="/dashboard"
+                className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-[var(--foreground)] text-[var(--background)] text-sm font-medium hover:opacity-88 transition-opacity"
+              >
+                <span>Open Command Center</span>
+                <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+              </Link>
 
-        {/* Minimal Stats Bar */}
-        <div className="mx-auto mb-12 max-w-4xl grid grid-cols-2 md:grid-cols-4 gap-3">
-          {stats.map((s) => (
-            <div
-              key={s.label}
-              className="obsidian-card rounded-xl p-3.5 border border-[var(--card-border)] text-left"
-            >
-              <div className="text-xl md:text-2xl font-bold font-mono text-[var(--foreground)]">
-                {s.value}
+              <Link
+                href="/investigations?txn=TXN-982173"
+                className="text-sm text-[var(--foreground-muted)] hover:text-[var(--foreground)] underline underline-offset-4 decoration-[var(--rule)] hover:decoration-[var(--accent-primary)] transition-colors"
+              >
+                Inspect live case TXN-982173
+              </Link>
+            </div>
+
+            {/* Verified Corpus & Inference Telemetry */}
+            <div className="pt-6 border-t border-[var(--rule)] grid grid-cols-2 sm:grid-cols-4 gap-5">
+              <div>
+                <div className="font-display text-2xl font-medium text-[var(--foreground)] tabular-nums">
+                  14.8 ms
+                </div>
+                <div className="text-xs text-[var(--foreground-muted)] mt-0.5">
+                  p95 scoring latency
+                </div>
               </div>
-              <div className="text-xs font-semibold text-[var(--foreground)] mt-0.5">
-                {s.label}
+              <div>
+                <div className="font-display text-2xl font-medium text-[var(--foreground)] tabular-nums">
+                  0.9981
+                </div>
+                <div className="text-xs text-[var(--foreground-muted)] mt-0.5">
+                  Ensemble ROC-AUC
+                </div>
               </div>
-              <div className="text-[10px] text-[var(--foreground-muted)] truncate mt-0.5">
-                {s.sub}
+              <div>
+                <div className="font-display text-2xl font-medium text-[var(--foreground)] tabular-nums">
+                  21.5M+
+                </div>
+                <div className="text-xs text-[var(--foreground-muted)] mt-0.5">
+                  Indexed transactions
+                </div>
+              </div>
+              <div>
+                <div className="font-display text-2xl font-medium text-[var(--foreground)] tabular-nums">
+                  3.1M
+                </div>
+                <div className="text-xs text-[var(--foreground-muted)] mt-0.5">
+                  Protected wallets
+                </div>
               </div>
             </div>
-          ))}
-        </div>
-
-        {/* Clean Scenario Selector */}
-        <div className="mx-auto max-w-4xl rounded-2xl border border-[var(--card-border)] obsidian-card p-4">
-          <div className="mb-3 flex items-center justify-between text-left">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
-              Real-Time Forensic Scenarios
-            </span>
-            <span className="text-[11px] font-mono text-[var(--accent-primary)]">
-              Synthetic Ground Truth Verified
-            </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 mb-3">
-            {demoScenarios.map((scenario, index) => (
-              <button
-                key={scenario.id}
-                onClick={() => setSelectedScenario(index)}
-                className={`flex flex-col items-start gap-1 rounded-xl p-3 text-left transition-all cursor-pointer ${
-                  selectedScenario === index
-                    ? 'border border-[var(--accent-primary)] bg-[var(--accent-primary)]/10 text-[var(--foreground)] shadow-xs'
-                    : 'border border-[var(--card-border)] obsidian-card text-[var(--foreground-muted)] hover:text-[var(--foreground)]'
-                }`}
-              >
-                <div className="flex w-full items-center justify-between">
-                  {scenario.icon}
-                  <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-white/10 text-[var(--foreground-muted)]">
-                    {scenario.badge}
-                  </span>
+          {/* Right Column: Interactive Typology & Scoring Simulator */}
+          <div className="lg:col-span-6">
+            <div className="rounded-xl border border-[var(--rule)] bg-[var(--card-bg)] overflow-hidden">
+              {/* Interactive Scenario Selector Header */}
+              <div className="px-4 py-3 border-b border-[var(--rule)] bg-[var(--background)] flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {SCENARIOS.map((sc) => {
+                    const selected = sc.id === active.id;
+                    return (
+                      <button
+                        key={sc.id}
+                        type="button"
+                        onClick={() => setActiveId(sc.id)}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer border ${
+                          selected
+                            ? "bg-[var(--background-tertiary)] text-[var(--foreground)] border-[var(--rule)] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                            : "bg-transparent text-[var(--foreground-muted)] border-transparent hover:text-[var(--foreground)]"
+                        }`}
+                      >
+                        {sc.tabLabel}
+                      </button>
+                    );
+                  })}
                 </div>
-                <span className="text-xs font-bold mt-1 text-[var(--foreground)]">
-                  {scenario.name}
+                <span className="font-mono text-xs text-[var(--foreground-muted)] tabular-nums">
+                  {active.latencyMs} inference
                 </span>
-              </button>
-            ))}
-          </div>
+              </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl bg-[var(--surface-hover)] border border-[var(--card-border)] text-left text-xs">
-            <p className="text-[var(--foreground-muted)] max-w-2xl leading-relaxed">
-              <strong className="text-[var(--foreground)]">Active Profile:</strong>{' '}
-              {demoScenarios[selectedScenario].summary}
-            </p>
-            <Link
-              href={demoScenarios[selectedScenario].actionUrl}
-              className="inline-flex items-center gap-1 font-semibold text-[var(--accent-primary)] hover:underline shrink-0 text-xs"
-            >
-              Examine Forensic View →
-            </Link>
+              {/* Active Scenario Header */}
+              <div className="p-5 sm:p-6 border-b border-[var(--rule)] flex flex-wrap items-start justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 font-mono text-xs">
+                    <span className="text-[var(--foreground)] font-medium">{active.code}</span>
+                    <span className="text-[var(--foreground-muted)]">·</span>
+                    <span className="text-[var(--foreground-muted)]">{active.location}</span>
+                  </div>
+                  <p className="text-sm font-medium text-[var(--foreground)]">
+                    {active.typology}
+                  </p>
+                  <div className="font-mono text-xs text-[var(--foreground-muted)] tabular-nums">
+                    {active.amount} · {active.baselineDelta}
+                  </div>
+                </div>
+
+                <div className="text-right">
+                  <div className="font-display text-3xl font-medium text-[var(--accent-primary)] tabular-nums leading-none">
+                    {active.compositeRisk.toFixed(1)}
+                  </div>
+                  <div className="text-xs font-mono text-[var(--foreground-muted)] mt-1">
+                    {active.decision}
+                  </div>
+                </div>
+              </div>
+
+              {/* 4-Engine Model Score Breakdown */}
+              <div className="p-5 sm:p-6 border-b border-[var(--rule)] space-y-3">
+                <div className="flex items-center justify-between text-xs text-[var(--foreground-muted)]">
+                  <span>Multi-engine score breakdown</span>
+                  <span className="font-mono">0 — 100 scale</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  {active.engines.map((eng) => (
+                    <div
+                      key={eng.name}
+                      className="rounded-lg border border-[var(--rule)] bg-[var(--background)] p-3 space-y-2"
+                    >
+                      <div className="flex items-baseline justify-between gap-2">
+                        <div>
+                          <div className="text-xs font-medium text-[var(--foreground)]">
+                            {eng.name}
+                          </div>
+                          <div className="font-mono text-[11px] text-[var(--foreground-muted)]">
+                            {eng.model}
+                          </div>
+                        </div>
+                        <span className="font-mono text-sm font-medium text-[var(--foreground)] tabular-nums">
+                          {eng.score}
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full rounded-full bg-[var(--background-tertiary)] overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-[width] duration-300 ${
+                            eng.score >= 85
+                              ? "bg-[var(--accent-primary)]"
+                              : "bg-[var(--foreground-muted)]"
+                          }`}
+                          style={{ width: `${eng.score}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Evidence Signals + Action Bar */}
+              <div className="px-5 sm:px-6 py-4 bg-[var(--background)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <ul className="space-y-1 text-xs text-[var(--foreground-muted)]">
+                  {active.signals.map((sig) => (
+                    <li key={sig} className="flex items-center gap-2">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)] shrink-0" />
+                      <span>{sig}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <Link
+                  href={active.route}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[var(--rule)] bg-[var(--card-bg)] hover:border-[var(--card-border-hover)] text-xs font-medium text-[var(--foreground)] shrink-0 transition-colors"
+                >
+                  <span>Inspect in workspace</span>
+                  <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       </div>

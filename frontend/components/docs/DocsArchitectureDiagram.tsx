@@ -94,10 +94,10 @@ export function DocsArchitectureDiagram() {
   const [selectedNode, setSelectedNode] = useState<NodeInfo>(NODES[3]);
 
   return (
-    <div className="rounded-2xl border border-[var(--card-border)] obsidian-card p-6 md:p-8 space-y-6">
+    <div className="rounded-lg border border-[var(--card-border)] obsidian-card p-6 md:p-8 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <span className="text-[10px] font-mono uppercase tracking-wider text-[var(--accent-primary)] font-bold">
+          <span className="text-xs font-mono uppercase tracking-wider text-[var(--accent-primary)] font-bold">
             Interactive System Blueprint
           </span>
           <h3 className="text-lg font-bold text-[var(--foreground)] mt-0.5">
@@ -107,7 +107,7 @@ export function DocsArchitectureDiagram() {
             Click any component node in the pipeline below to inspect its stack, performance SLA, and operational role.
           </p>
         </div>
-        <span className="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[11px] font-mono font-bold shrink-0">
+        <span className="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-mono font-bold shrink-0">
           ● REAL-TIME TESTED: 11.2ms ML P99
         </span>
       </div>
@@ -120,24 +120,24 @@ export function DocsArchitectureDiagram() {
             <button
               key={node.id}
               onClick={() => setSelectedNode(node)}
-              className={`p-4 rounded-xl border text-left transition-all cursor-pointer relative ${
+              className={`p-4 rounded-lg border text-left transition-colors cursor-pointer relative ${
                 isSelected
-                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/10 shadow-md ring-1 ring-[var(--accent-primary)]/40'
+                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/10  ring-1 ring-[var(--accent-primary)]/40'
                   : 'border-[var(--card-border)] bg-[var(--card-bg)] hover:border-[var(--card-border-hover)] hover:bg-[var(--surface-hover)]'
               }`}
             >
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] font-mono uppercase text-[var(--foreground-muted)]">
+                <span className="text-xs font-mono uppercase text-[var(--foreground-muted)]">
                   {node.layer}
                 </span>
-                <span className="text-[10px] font-mono text-[var(--accent-primary)] font-bold">
+                <span className="text-xs font-mono text-[var(--accent-primary)] font-bold">
                   {node.sla}
                 </span>
               </div>
               <h4 className="font-bold text-xs text-[var(--foreground)] truncate">
                 {node.name}
               </h4>
-              <p className="text-[11px] text-[var(--foreground-muted)] line-clamp-2 mt-1">
+              <p className="text-xs text-[var(--foreground-muted)] line-clamp-2 mt-1">
                 {node.tech}
               </p>
             </button>
@@ -146,16 +146,16 @@ export function DocsArchitectureDiagram() {
       </div>
 
       {/* Detail Inspector Card */}
-      <div className="p-5 rounded-2xl bg-[var(--surface-hover)] border border-[var(--card-border)] text-xs space-y-3">
+      <div className="p-5 rounded-lg bg-[var(--surface-hover)] border border-[var(--card-border)] text-xs space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--card-border)] pb-3">
           <div className="flex items-center gap-2">
-            <div className="w-2.5 h-2.5 rounded-full bg-[var(--accent-primary)] animate-pulse" />
+            <div className="w-2.5 h-2.5 rounded-lg bg-[var(--accent-primary)] " />
             <span className="font-bold text-sm text-[var(--foreground)]">{selectedNode.name}</span>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[var(--card-bg)] text-[var(--foreground-muted)] border border-[var(--card-border)]">
+            <span className="text-xs font-mono px-2 py-0.5 rounded bg-[var(--card-bg)] text-[var(--foreground-muted)] border border-[var(--card-border)]">
               {selectedNode.layer}
             </span>
           </div>
-          <div className="flex items-center gap-2 font-mono text-[11px]">
+          <div className="flex items-center gap-2 font-mono text-xs">
             <span className="text-[var(--foreground-muted)]">Target SLA:</span>
             <span className="font-bold text-emerald-400">{selectedNode.sla}</span>
           </div>
@@ -163,18 +163,18 @@ export function DocsArchitectureDiagram() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <span className="text-[10px] uppercase font-mono text-[var(--foreground-muted)] block mb-1">
+            <span className="text-xs uppercase font-mono text-[var(--foreground-muted)] block mb-1">
               Underlying Technology & Protocols
             </span>
-            <p className="font-mono text-xs text-[var(--foreground)] bg-[var(--card-bg)] p-2.5 rounded-xl border border-[var(--card-border)]">
+            <p className="font-mono text-xs text-[var(--foreground)] bg-[var(--card-bg)] p-2.5 rounded-lg border border-[var(--card-border)]">
               {selectedNode.tech}
             </p>
           </div>
           <div>
-            <span className="text-[10px] uppercase font-mono text-[var(--foreground-muted)] block mb-1">
+            <span className="text-xs uppercase font-mono text-[var(--foreground-muted)] block mb-1">
               Mission-Critical Operational Responsibility
             </span>
-            <p className="text-xs text-[var(--foreground)] leading-relaxed bg-[var(--card-bg)] p-2.5 rounded-xl border border-[var(--card-border)]">
+            <p className="text-xs text-[var(--foreground)] leading-relaxed bg-[var(--card-bg)] p-2.5 rounded-lg border border-[var(--card-border)]">
               {selectedNode.desc}
             </p>
           </div>

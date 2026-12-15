@@ -18,11 +18,11 @@ export function PageHeader({
   actions,
 }: PageHeaderProps) {
   return (
-    <div className="surface-card rounded-[14px] px-5 py-4 md:px-6 md:py-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+    <div className="surface-card rounded-lg px-5 py-4 md:px-6 md:py-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
       <div className="space-y-1.5 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
           {eyebrow && (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[8px] bg-[#789DBB]/10 border border-[#789DBB]/25 text-[11px] font-mono font-semibold text-[#789DBB] uppercase tracking-wider">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-[var(--brass)]/10 border border-[var(--brass)]/25 text-xs font-mono font-semibold text-[var(--brass)] uppercase tracking-wider">
               {eyebrow}
             </span>
           )}

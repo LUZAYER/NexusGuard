@@ -1,166 +1,184 @@
-'use client'
+import Link from "next/link";
 
-import Link from 'next/link'
-import { Check, ShieldCheck, Building2, Sparkles, ArrowRight } from 'lucide-react'
-
-export interface PricingTier {
-  name: string
-  price: string
-  annualPrice?: string
-  description: string
-  events: string
-  features: string[]
-  cta: string
-  ctaHref: string
-  highlighted?: boolean
-  badge?: string
-  icon: React.ReactNode
-}
-
-const tiers: PricingTier[] = [
+const COMPARISON_ROWS = [
   {
-    name: 'FinTech Pilot & Growth',
-    price: '$499',
-    annualPrice: '$399',
-    description: 'Entry-level FRAML intelligence for digital wallets, micro-lenders & sandbox pilots',
-    events: 'Up to 50k txns / month',
-    icon: <Sparkles className="h-5 w-5" />,
-    features: [
-      'Up to 50,000 transactions per month',
-      'Dual ML: LightGBM + Isolation Forest (<25ms)',
-      'Basic Rule Engine with real-time webhooks',
-      'WalletGuard ATO biometric anomaly detection',
-      '21,500,000 evaluated benchmark dataset access',
-      'Standard REST API & documentation access',
-      'Email & developer community support',
-    ],
-    cta: 'Start FinTech Pilot',
-    ctaHref: '/dashboard',
+    capability: "Monthly evaluated volume",
+    pilot: "Up to 50,000 txns",
+    enterprise: "Up to 500,000 txns",
+    sovereign: "5M+ / Unlimited TPS",
   },
   {
-    name: 'Enterprise Core FCMS',
-    price: '$4,500',
-    annualPrice: '$3,800',
-    description: 'Production-ready financial crime management system for MFS operators & commercial banks',
-    events: 'Up to 500k txns / month',
-    icon: <ShieldCheck className="h-5 w-5" />,
-    highlighted: true,
-    badge: 'Recommended Production',
-    features: [
-      'Up to 500,000 transactions per month (<12ms p95)',
-      'Customer 360° CRM & unified identity timeline',
-      'Sanctions, PEP & adverse media screening engine',
-      'NetworkX 4-hop money-mule graph forensics',
-      'Maker-Checker 4-eyes approval & SLA case queues',
-      'Autonomous LangGraph SAR regulatory report generator',
-      'BFIU compliance calendar & filing automation',
-      'Cryptographic SHA-256 tamper-evident audit ledger',
-      '99.95% enterprise uptime SLA with 24/7 support',
-    ],
-    cta: 'Deploy Enterprise Core',
-    ctaHref: '/dashboard',
+    capability: "Inference latency target (p95)",
+    pilot: "< 25 ms",
+    enterprise: "< 15 ms",
+    sovereign: "< 12 ms dedicated",
   },
   {
-    name: 'Tier-1 Bank & Sovereign Ops',
-    price: 'Custom',
-    annualPrice: 'From $12k/mo',
-    description: 'Institutional-grade multi-entity deployment with on-premise sovereign execution',
-    events: '5M+ to Unlimited txns',
-    icon: <Building2 className="h-5 w-5" />,
-    features: [
-      '5 Million+ to unlimited throughput (15,000+ TPS)',
-      'Air-gapped on-premise deployment (vLLM / Ollama)',
-      'Zero external cloud egress for strict banking PII',
-      'Direct BFIU / Central Bank automated filing gateway',
-      'Custom Graph neural topologies & federated learning',
-      'Role-based multi-tenant organizational isolation',
-      'Enterprise integration hub (Finacle, Temenos, NPSB)',
-      'Dedicated 24/7 financial crime engineering pod',
-    ],
-    cta: 'Contact Banking Solutions',
-    ctaHref: '/about',
+    capability: "Engines included",
+    pilot: "LightGBM + Isolation Forest",
+    enterprise: "All 4 Engines + TreeSHAP",
+    sovereign: "Custom ensemble + GNN",
   },
-]
+  {
+    capability: "Network graph traversal",
+    pilot: "2-hop wallet adjacency",
+    enterprise: "4-hop cycle detection",
+    sovereign: "Full multi-rail topology",
+  },
+  {
+    capability: "WalletGuard ATO & device telemetry",
+    pilot: "Included",
+    enterprise: "Included + SIM-swap rules",
+    sovereign: "Included + custom signals",
+  },
+  {
+    capability: "Maker-Checker 4-eyes custody",
+    pilot: "Single reviewer",
+    enterprise: "Dual-control countersign",
+    sovereign: "Multi-entity MLRO quorum",
+  },
+  {
+    capability: "BFIU STR & FATF Rec. 10/16 export",
+    pilot: "JSON + CSV",
+    enterprise: "Signed PDF + BFIU pack",
+    sovereign: "Direct central bank relay",
+  },
+  {
+    capability: "Audit trail retention",
+    pilot: "30 days",
+    enterprise: "1 year chained SHA-256",
+    sovereign: "7+ years immutable WORM",
+  },
+  {
+    capability: "Deployment model",
+    pilot: "Managed Sandbox",
+    enterprise: "Single-tenant VPC",
+    sovereign: "Air-gapped on-premise",
+  },
+  {
+    capability: "Monthly licensing (USD)",
+    pilot: "$499 / mo",
+    enterprise: "$4,500 / mo",
+    sovereign: "Custom engagement",
+  },
+];
 
 interface PricingCardsProps {
-  annual?: boolean
-  compact?: boolean
+  annual?: boolean;
+  compact?: boolean;
 }
 
-export default function PricingCards({ annual = false, compact = false }: PricingCardsProps) {
+export default function PricingCards({ annual = false }: PricingCardsProps) {
+  const rows = COMPARISON_ROWS.map((row) => {
+    if (!annual || row.capability !== "Monthly licensing (USD)") return row;
+    return {
+      ...row,
+      pilot: "$399 / mo (billed annually)",
+      enterprise: "$3,800 / mo (billed annually)",
+      sovereign: "Annual institutional agreement",
+    };
+  });
+
   return (
-    <div className={`grid gap-6 ${compact ? 'grid-cols-1 md:grid-cols-3' : 'grid-cols-1 lg:grid-cols-3'}`}>
-      {tiers.map((tier) => (
-        <div
-          key={tier.name}
-          className={`relative flex flex-col rounded-2xl border p-7 transition-all ${
-            tier.highlighted
-              ? 'border-[var(--accent-primary)] bg-[var(--card-bg)] shadow-xl'
-              : 'border-[var(--card-border)] obsidian-card hover:border-[var(--card-border-hover)]'
-          }`}
-        >
-          {tier.badge && (
-            <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-              <span className="rounded-full bg-[var(--accent-primary)] px-3.5 py-0.5 text-[10px] font-bold text-white shadow-xs uppercase tracking-wider font-mono">
-                {tier.badge}
+    <div className="border border-[var(--rule)] bg-[var(--card-bg)] rounded-xl overflow-x-auto">
+      <table className="w-full border-collapse text-left text-xs sm:text-[13px]">
+        <thead>
+          <tr className="border-b border-[var(--rule)] bg-[var(--background)]">
+            <th className="py-4 px-4 text-xs font-medium text-[var(--foreground-muted)] w-[34%]">
+              Specification
+            </th>
+            <th className="py-4 px-4 font-display text-base font-medium text-[var(--foreground)] border-l border-[var(--rule)] w-[22%]">
+              FinTech Pilot
+              <span className="block text-xs font-normal text-[var(--foreground-muted)] mt-1">
+                Wallets &amp; sandbox
               </span>
-            </div>
-          )}
-
-          <div className="mb-4 flex items-center gap-3">
-            <div
-              className={`flex h-9 w-9 items-center justify-center rounded-xl border ${
-                tier.highlighted
-                  ? 'bg-[var(--accent-primary)]/10 text-[var(--accent-primary)] border-[var(--accent-primary)]/30'
-                  : 'bg-[var(--surface-hover)] text-[var(--foreground-muted)] border-[var(--card-border)]'
-              }`}
-            >
-              {tier.icon}
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-[var(--foreground)]">{tier.name}</h3>
-              <p className="text-[11px] font-mono text-[var(--accent-primary)]">{tier.events}</p>
-            </div>
-          </div>
-
-          <div className="mb-4">
-            <div className="flex items-baseline gap-1">
-              <span className="text-3xl font-extrabold font-mono text-[var(--foreground)]">
-                {tier.price}
+            </th>
+            <th className="py-4 px-4 font-display text-base font-medium text-[var(--accent-primary)] border-l border-[var(--rule)] w-[22%]">
+              Enterprise Core
+              <span className="block text-xs font-normal text-[var(--foreground-muted)] mt-1">
+                MFS &amp; commercial banks
               </span>
-              {tier.price !== 'Free' && tier.price !== 'Custom' && (
-                <span className="text-xs text-[var(--foreground-muted)]">/ month</span>
-              )}
-            </div>
-            <p className="text-xs text-[var(--foreground-muted)] mt-1 leading-relaxed">
-              {tier.description}
-            </p>
-          </div>
-
-          <div className="my-5 border-t border-[var(--card-border)]" />
-
-          <ul className="mb-8 space-y-2.5 flex-1">
-            {tier.features.map((feat) => (
-              <li key={feat} className="flex items-start gap-2 text-xs text-[var(--foreground-muted)]">
-                <Check className="h-3.5 w-3.5 text-[var(--accent-primary)] shrink-0 mt-0.5" />
-                <span className="leading-snug">{feat}</span>
-              </li>
-            ))}
-          </ul>
-
-          <Link
-            href={tier.ctaHref}
-            className={`flex items-center justify-center gap-2 rounded-xl py-2.5 px-4 text-xs font-bold transition-all ${
-              tier.highlighted
-                ? 'bg-[var(--accent-primary)] text-white hover:opacity-90 shadow-md'
-                : 'border border-[var(--card-border)] obsidian-card text-[var(--foreground)] hover:border-[var(--card-border-hover)]'
-            }`}
-          >
-            <span>{tier.cta}</span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-      ))}
+            </th>
+            <th className="py-4 px-4 font-display text-base font-medium text-[var(--foreground)] border-l border-[var(--rule)] w-[22%]">
+              Sovereign Bank
+              <span className="block text-xs font-normal text-[var(--foreground-muted)] mt-1">
+                Air-gapped on-premise
+              </span>
+            </th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-[var(--rule)]">
+          {rows.map((row) => {
+            const isPrice = row.capability === "Monthly licensing (USD)";
+            return (
+              <tr
+                key={row.capability}
+                className="hover:bg-[var(--surface-hover)] transition-colors"
+              >
+                <td className="py-3 px-4 font-medium text-[var(--foreground)]">
+                  {row.capability}
+                </td>
+                <td
+                  className={`py-3 px-4 border-l border-[var(--rule)] font-mono text-xs tabular-nums ${
+                    isPrice
+                      ? "text-[var(--foreground)] font-medium"
+                      : "text-[var(--foreground-muted)]"
+                  }`}
+                >
+                  {row.pilot}
+                </td>
+                <td
+                  className={`py-3 px-4 border-l border-[var(--rule)] font-mono text-xs tabular-nums ${
+                    isPrice
+                      ? "text-[var(--brass-text)] font-medium"
+                      : "text-[var(--foreground)]"
+                  }`}
+                >
+                  {row.enterprise}
+                </td>
+                <td
+                  className={`py-3 px-4 border-l border-[var(--rule)] font-mono text-xs tabular-nums ${
+                    isPrice
+                      ? "text-[var(--foreground)] font-medium"
+                      : "text-[var(--foreground-muted)]"
+                  }`}
+                >
+                  {row.sovereign}
+                </td>
+              </tr>
+            );
+          })}
+          <tr className="bg-[var(--background)]">
+            <td className="py-4 px-4 text-xs font-medium text-[var(--foreground-muted)]">
+              Next step
+            </td>
+            <td className="py-4 px-4 border-l border-[var(--rule)]">
+              <Link
+                href="/demo?tier=pilot"
+                className="inline-block px-4 py-2 border border-[var(--rule)] text-[var(--foreground)] text-xs font-medium rounded-full hover:border-[var(--card-border-hover)] transition-colors"
+              >
+                Request pilot demo
+              </Link>
+            </td>
+            <td className="py-4 px-4 border-l border-[var(--rule)]">
+              <Link
+                href="/demo?tier=enterprise"
+                className="inline-block px-4 py-2 bg-[var(--foreground)] text-[var(--background)] text-xs font-medium rounded-full hover:opacity-88 transition-opacity"
+              >
+                Schedule walkthrough
+              </Link>
+            </td>
+            <td className="py-4 px-4 border-l border-[var(--rule)]">
+              <Link
+                href="/demo?tier=sovereign"
+                className="inline-block px-4 py-2 border border-[var(--rule)] text-[var(--foreground)] text-xs font-medium rounded-full hover:border-[var(--card-border-hover)] transition-colors"
+              >
+                Request sovereign brief
+              </Link>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
-  )
+  );
 }

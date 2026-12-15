@@ -383,18 +383,18 @@ export const NetworkGraph: React.FC<NetworkGraphProps> = ({
   };
 
   const getNodeColor = (type: string, risk: number) => {
-    if (risk >= 80) return "#C65357";
+    if (risk >= 80) return "var(--vermilion)";
     switch (type) {
       case "customer":
-        return "#9DA8B5";
+        return "var(--bone-dim)";
       case "wallet":
-        return "#789DBB";
+        return "var(--verdigris)";
       case "device":
-        return "#A17C52";
+        return "var(--brass)";
       case "merchant":
-        return "#9DA8B5";
+        return "var(--bone)";
       default:
-        return "#8B97A8";
+        return "var(--bone-dim)";
     }
   };
 
@@ -415,11 +415,10 @@ export const NetworkGraph: React.FC<NetworkGraphProps> = ({
 
   return (
     <div
-      className={`rounded-2xl border flex flex-col h-[780px] overflow-hidden transition-all shadow-xl obsidian-card border-[var(--card-border)] ${className || ""}`}
+      className={`rounded-lg border flex flex-col h-[780px] overflow-hidden bg-[var(--card-bg)] border-[var(--rule)] ${className || ""}`}
     >
       {/* ── Top Toolbar ── */}
-      <div className="px-4 py-3 border-b border-[var(--card-border)] bg-[var(--background-secondary)] flex flex-wrap items-center justify-between gap-3 text-xs">
-        {/* Left: Search & Filter */}
+      <div className="px-4 py-3 border-b border-[var(--rule)] bg-[var(--background)] flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-3 flex-wrap">
           <div className="relative">
             <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-[var(--foreground-muted)]" />
@@ -428,21 +427,23 @@ export const NetworkGraph: React.FC<NetworkGraphProps> = ({
               placeholder="Search graph entities..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-8 pr-3 py-1.5 rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)] text-[var(--foreground)] text-xs outline-none focus:border-[var(--accent-primary)] transition-colors w-44 sm:w-52"
+              className="pl-8 pr-3 py-1.5 rounded-lg border border-[var(--rule)] bg-[var(--card-bg)] text-[var(--foreground)] font-mono text-xs w-44 sm:w-52"
             />
           </div>
 
-          {/* Filter Pills */}
-          <div className="flex items-center gap-1.5">
-            <span className="text-[var(--foreground-muted)] font-semibold hidden md:inline text-[11px]">Filter:</span>
+          <div className="flex items-center gap-1">
+            <span className="text-[var(--foreground-muted)] font-mono hidden md:inline text-xs uppercase tracking-wider mr-1">
+              Filter:
+            </span>
             {(["all", "wallet", "customer", "device", "merchant"] as const).map((type) => (
               <button
                 key={type}
+                type="button"
                 onClick={() => setFilterType(type)}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase transition-all cursor-pointer ${
+                className={`px-2.5 py-1 rounded-lg font-mono text-xs uppercase border transition-colors cursor-pointer ${
                   filterType === type
-                    ? "bg-rose-600 text-white shadow-xs"
-                    : "border border-[var(--card-border)] hover:border-[var(--card-border-hover)] text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
+                    ? "bg-[var(--brass)] text-[var(--ink)] border-[var(--brass)] font-medium"
+                    : "border-[var(--rule)] text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:border-[var(--brass)]"
                 }`}
               >
                 {type}
@@ -451,93 +452,94 @@ export const NetworkGraph: React.FC<NetworkGraphProps> = ({
           </div>
         </div>
 
-        {/* Center: Layout Mode View Switcher */}
-        <div className="flex items-center gap-1 p-1 rounded-xl obsidian-card border border-[var(--card-border)] bg-[var(--card-bg)]">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--foreground-muted)] px-2">
-            Layout:
-          </span>
+        <div className="flex items-center border border-[var(--rule)] rounded-lg bg-[var(--card-bg)] divide-x divide-[var(--rule)]">
           <button
+            type="button"
             onClick={() => setLayoutMode("pipeline")}
-            className={`px-3 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+            className={`px-3 py-1.5 font-mono text-xs flex items-center gap-1.5 cursor-pointer ${
               layoutMode === "pipeline"
-                ? "bg-[var(--accent-primary)] text-white shadow-xs"
+                ? "bg-[var(--brass)] text-[var(--ink)] font-medium"
                 : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
             }`}
             title="Multi-stage Left-to-Right pipeline view"
           >
             <GitBranch className="w-3.5 h-3.5" />
-            <span>Pipeline Flow</span>
+            <span>Pipeline</span>
           </button>
           <button
+            type="button"
             onClick={() => setLayoutMode("orbit")}
-            className={`px-3 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+            className={`px-3 py-1.5 font-mono text-xs flex items-center gap-1.5 cursor-pointer ${
               layoutMode === "orbit"
-                ? "bg-[var(--accent-primary)] text-white shadow-xs"
+                ? "bg-[var(--brass)] text-[var(--ink)] font-medium"
                 : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
             }`}
             title="Concentric orbit ring layout"
           >
             <Radio className="w-3.5 h-3.5" />
-            <span>Syndicate Orbit</span>
+            <span>Orbit</span>
           </button>
           <button
+            type="button"
             onClick={() => setLayoutMode("force")}
-            className={`px-3 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+            className={`px-3 py-1.5 font-mono text-xs flex items-center gap-1.5 cursor-pointer ${
               layoutMode === "force"
-                ? "bg-[var(--accent-primary)] text-white shadow-xs"
+                ? "bg-[var(--brass)] text-[var(--ink)] font-medium"
                 : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
             }`}
-            title="Spacious organic force graph"
+            title="Spacious force topology"
           >
             <Layers className="w-3.5 h-3.5" />
-            <span>Force Topology</span>
+            <span>Force</span>
           </button>
         </div>
 
-        {/* Right: Controls & Zoom */}
         <div className="flex items-center gap-2">
-          {/* Mule Ring Pulse Toggle */}
           <button
+            type="button"
             onClick={() => setShowMulePulse(!showMulePulse)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[11px] font-bold transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border font-mono text-xs uppercase cursor-pointer ${
               showMulePulse
-                ? "border-rose-500/50 bg-rose-500/15 text-rose-400 shadow-xs"
-                : "border-[var(--card-border)] text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
+                ? "border-[var(--vermilion)] text-[var(--vermilion-text)] bg-[var(--card-bg)]"
+                : "border-[var(--rule)] text-[var(--foreground-muted)]"
             }`}
           >
-            <Flame className={`w-3.5 h-3.5 text-rose-500 ${showMulePulse ? "animate-bounce" : ""}`} />
-            <span>Ring Pulse</span>
+            <span>◆ Cycle Ring</span>
           </button>
 
-          {/* Flow Animation Toggle */}
           <button
+            type="button"
             onClick={() => setAnimateFlow(!animateFlow)}
-            className="p-1.5 rounded-xl border border-[var(--card-border)] hover:border-[var(--card-border-hover)] text-[var(--foreground-muted)] hover:text-[var(--foreground)] transition-colors cursor-pointer"
-            title={animateFlow ? "Pause Flow Animation" : "Play Flow Animation"}
+            className="p-1.5 rounded-lg border border-[var(--rule)] text-[var(--foreground-muted)] hover:text-[var(--foreground)] cursor-pointer"
+            title={animateFlow ? "Hide Edge Arrows" : "Highlight Risk Edges"}
           >
-            {animateFlow ? <Pause className="w-3.5 h-3.5 text-rose-400" /> : <Play className="w-3.5 h-3.5" />}
+            {animateFlow ? <Pause className="w-3.5 h-3.5 text-[var(--vermilion-text)]" /> : <Play className="w-3.5 h-3.5" />}
           </button>
 
-          {/* Zoom Controls */}
-          <div className="flex items-center border border-[var(--card-border)] rounded-xl overflow-hidden bg-[var(--card-bg)]">
+          <div className="flex items-center border border-[var(--rule)] rounded-lg bg-[var(--card-bg)]">
             <button
+              type="button"
               onClick={() => setZoom((z) => Math.min(1.8, z + 0.15))}
-              className="p-1.5 hover:bg-white/10 text-[var(--foreground-muted)] hover:text-[var(--foreground)] transition-colors cursor-pointer"
+              className="p-1.5 hover:bg-[var(--surface-hover)] text-[var(--foreground-muted)] hover:text-[var(--foreground)] cursor-pointer"
               title="Zoom In"
             >
               <ZoomIn className="w-3.5 h-3.5" />
             </button>
-            <span className="px-2 font-mono text-[10px] text-[var(--foreground-muted)]">{Math.round(zoom * 100)}%</span>
+            <span className="px-2 font-mono text-xs text-[var(--foreground-muted)] tabular-nums">
+              {Math.round(zoom * 100)}%
+            </span>
             <button
+              type="button"
               onClick={() => setZoom((z) => Math.max(0.6, z - 0.15))}
-              className="p-1.5 hover:bg-white/10 text-[var(--foreground-muted)] hover:text-[var(--foreground)] transition-colors cursor-pointer"
+              className="p-1.5 hover:bg-[var(--surface-hover)] text-[var(--foreground-muted)] hover:text-[var(--foreground)] cursor-pointer"
               title="Zoom Out"
             >
               <ZoomOut className="w-3.5 h-3.5" />
             </button>
             <button
+              type="button"
               onClick={() => setZoom(1)}
-              className="px-2 py-1.5 text-[10px] font-semibold border-l border-[var(--card-border)] hover:bg-white/10 text-[var(--foreground-muted)] hover:text-[var(--foreground)] transition-colors cursor-pointer"
+              className="px-2 py-1.5 font-mono text-xs border-l border-[var(--rule)] hover:bg-[var(--surface-hover)] text-[var(--foreground-muted)] hover:text-[var(--foreground)] cursor-pointer"
               title="Reset View"
             >
               Reset
@@ -548,27 +550,29 @@ export const NetworkGraph: React.FC<NetworkGraphProps> = ({
 
       {/* ── Main Canvas Area ── */}
       <div className="flex-1 flex overflow-hidden relative">
-        <div className="flex-1 relative overflow-hidden select-none cursor-grab active:cursor-grabbing bg-[var(--card-bg)]">
-          {/* Subtle Forensic Grid Backdrop */}
-          <div
-            className="absolute inset-0 opacity-[0.05] pointer-events-none"
-            style={{
-              backgroundImage: isDark
-                ? "radial-gradient(#9DA8B5 1px, transparent 1px)"
-                : "radial-gradient(#64748b 1px, transparent 1px)",
-              backgroundSize: "24px 24px",
-            }}
-          />
+        <div className="flex-1 relative overflow-hidden select-none cursor-grab active:cursor-grabbing bg-[var(--background)]">
+          {/* Subtle Hairline Rule Grid Backdrop (SVG pattern, zero CSS gradients) */}
+          <svg
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full pointer-events-none opacity-25"
+          >
+            <defs>
+              <pattern id="hairline-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+                <path d="M 32 0 L 0 0 0 32" fill="none" stroke="var(--rule)" strokeWidth="0.6" />
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#hairline-grid)" />
+          </svg>
 
           {/* Pipeline Stage Column Labels (shown in pipeline mode) */}
           {layoutMode === "pipeline" && (
-            <div className="absolute top-2 left-0 right-0 pointer-events-none px-6 flex justify-between text-[10px] font-mono uppercase tracking-wider text-[var(--foreground-muted)] opacity-60">
-              <span className="w-36 text-center">Infiltration / Origin</span>
-              <span className="w-36 text-center">Ingestion Hub</span>
-              <span className="w-36 text-center">Layer 1 Splits</span>
-              <span className="w-36 text-center">Intermediary Mules</span>
-              <span className="w-36 text-center">Consolidators</span>
-              <span className="w-36 text-center">Cash-Out Terminals</span>
+            <div className="absolute top-2.5 left-0 right-0 pointer-events-none px-4 grid grid-cols-6 gap-2 text-[11px] font-mono uppercase tracking-wider text-[var(--foreground-muted)] opacity-75">
+              <span className="text-center truncate">Origin</span>
+              <span className="text-center truncate">Ingestion Hub</span>
+              <span className="text-center truncate">Layer 1</span>
+              <span className="text-center truncate">Mule Hops</span>
+              <span className="text-center truncate">Consolidator</span>
+              <span className="text-center truncate">Cash-Out</span>
             </div>
           )}
 
@@ -594,15 +598,8 @@ export const NetworkGraph: React.FC<NetworkGraphProps> = ({
                 markerHeight="6"
                 orient="auto-start-reverse"
               >
-                <path d="M 0 0 L 10 5 L 0 10 z" fill={isDark ? "#ef4444" : "#dc2626"} opacity="0.8" />
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--vermilion)" opacity="0.9" />
               </marker>
-              <filter id="mule-glow" x="-50%" y="-50%" width="200%" height="200%">
-                <feGaussianBlur stdDeviation="5" result="coloredBlur" />
-                <feMerge>
-                  <feMergeNode in="coloredBlur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
             </defs>
 
             {/* Edge Connections with Smooth Curving Beziers */}
@@ -618,9 +615,7 @@ export const NetworkGraph: React.FC<NetworkGraphProps> = ({
                 edge.type.includes("cashout") ||
                 edge.weight >= 3;
 
-              // Bezier Control Points for fluid curved filaments
               const dx = tgtPos.x - srcPos.x;
-              const dy = tgtPos.y - srcPos.y;
               const cx1 = srcPos.x + dx * 0.45;
               const cy1 = srcPos.y;
               const cx2 = tgtPos.x - dx * 0.45;
@@ -632,48 +627,16 @@ export const NetworkGraph: React.FC<NetworkGraphProps> = ({
 
               return (
                 <g key={`edge-${idx}`}>
-                  {/* Outer glow stroke for high risk */}
-                  {isSuspicious && (
-                    <path
-                      d={pathD}
-                      fill="none"
-                      stroke={isDark ? "#ef4444" : "#dc2626"}
-                      strokeWidth={4}
-                      opacity={0.15}
-                    />
-                  )}
-
-                  {/* Main Curving Edge Path */}
                   <path
                     d={pathD}
                     fill="none"
-                    stroke={
-                      isSuspicious
-                        ? isDark
-                          ? "#ef4444"
-                          : "#dc2626"
-                        : isDark
-                        ? "#475569"
-                        : "#94a3b8"
-                    }
-                    strokeWidth={isSuspicious ? 2.5 : 1.5}
+                    stroke={isSuspicious ? "var(--vermilion)" : "var(--rule)"}
+                    strokeWidth={isSuspicious ? 2.25 : 1.25}
                     strokeDasharray={isSuspicious ? "5,3" : "none"}
-                    opacity={isSuspicious ? 0.9 : 0.45}
-                    markerEnd="url(#network-arrow)"
+                    opacity={isSuspicious ? 0.95 : 0.85}
+                    markerEnd={isSuspicious ? "url(#network-arrow)" : undefined}
                   />
 
-                  {/* Flow Particle Animation along the Bezier curve */}
-                  {animateFlow && (
-                    <circle r={isSuspicious ? 3.5 : 2.5} fill={isSuspicious ? "#ef4444" : "#38bdf8"}>
-                      <animateMotion
-                        path={pathD}
-                        dur={`${Math.max(1.8, 4.5 - edge.weight * 0.6)}s`}
-                        repeatCount="indefinite"
-                      />
-                    </circle>
-                  )}
-
-                  {/* High-Contrast Badge Pill for Edge Label */}
                   {edge.label && (
                     <g transform={`translate(${midX}, ${midY})`}>
                       <rect
@@ -681,19 +644,19 @@ export const NetworkGraph: React.FC<NetworkGraphProps> = ({
                         y="-10"
                         width="80"
                         height="20"
-                        rx="6"
-                        fill={isDark ? "rgba(15, 23, 42, 0.95)" : "rgba(255, 255, 255, 0.95)"}
-                        stroke={isSuspicious ? "rgba(239, 68, 68, 0.5)" : "rgba(148, 163, 184, 0.3)"}
+                        rx="2"
+                        fill="var(--card-bg)"
+                        stroke={isSuspicious ? "var(--vermilion)" : "var(--rule)"}
                         strokeWidth="1"
-                        className="select-none pointer-events-none shadow-xs"
+                        className="select-none pointer-events-none"
                       />
                       <text
                         x="0"
                         y="4"
-                        fill={isSuspicious ? (isDark ? "#f87171" : "#b91c1c") : isDark ? "#cbd5e1" : "#475569"}
+                        fill={isSuspicious ? "var(--vermilion-text)" : "var(--bone-dim)"}
                         fontSize="9"
-                        fontWeight="bold"
-                        fontFamily="monospace"
+                        fontWeight="500"
+                        fontFamily="var(--font-mono)"
                         textAnchor="middle"
                         className="select-none pointer-events-none"
                       >
@@ -705,12 +668,20 @@ export const NetworkGraph: React.FC<NetworkGraphProps> = ({
               );
             })}
 
-            {/* Render Nodes with Contrast Badges & Icons */}
+            {/* Render Nodes */}
             {filteredNodes.map((node) => {
               const pos = getNodePos(node.id, node.x, node.y);
               const isSelected = selectedNode?.id === node.id || selectedNode?.code === node.code;
               const isHighRisk = node.risk_score >= 80;
               const color = getNodeColor(node.type, node.risk_score);
+              const codeTag =
+                node.type === "device"
+                  ? "DEV"
+                  : node.type === "merchant"
+                    ? "MRC"
+                    : node.type === "customer"
+                      ? "CUS"
+                      : "WAL";
 
               return (
                 <g
@@ -719,58 +690,52 @@ export const NetworkGraph: React.FC<NetworkGraphProps> = ({
                   onMouseDown={() => handleMouseDown(node.id)}
                   className="cursor-pointer group"
                 >
-                  {/* High-risk subtle outer indicator ring */}
                   {showMulePulse && isHighRisk && (
-                    <circle r="25" fill="none" stroke="#C65357" strokeWidth="1" strokeDasharray="3,3" opacity="0.55" />
+                    <circle r="24" fill="none" stroke="var(--vermilion)" strokeWidth="1" strokeDasharray="3,3" />
                   )}
 
-                  {/* Selection Indicator */}
                   {isSelected && (
                     <circle
                       r="27"
                       fill="none"
-                      stroke="#789DBB"
+                      stroke="var(--brass)"
                       strokeWidth="2"
-                      strokeDasharray="4,2"
                     />
                   )}
 
-                  {/* Main Node Circle */}
                   <circle
-                    r="19"
-                    fill={isDark ? "#0B0E14" : "#ffffff"}
+                    r="18"
+                    fill="var(--card-bg)"
                     stroke={color}
-                    strokeWidth={isSelected ? 3 : isHighRisk ? 2.5 : 1.75}
+                    strokeWidth={isSelected ? 2.5 : isHighRisk ? 2 : 1.25}
                   />
 
-                  {/* Centered Node Icon Representation */}
-                  <circle r="12" fill={isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)"} />
                   <text
                     x="0"
                     y="3"
                     textAnchor="middle"
-                    fontSize="10"
-                    fontWeight="bold"
+                    fontSize="8.5"
+                    fontWeight="600"
+                    fontFamily="var(--font-mono)"
                     fill={color}
                     className="select-none pointer-events-none"
                   >
-                    {node.type === "device" ? "📱" : node.type === "merchant" ? "🏪" : node.type === "customer" ? "👤" : "💳"}
+                    {codeTag}
                   </text>
 
-                  {/* Top-Right Risk Score Pill Badge */}
                   <g transform="translate(13, -13)">
                     <circle
                       r="8"
-                      fill={isHighRisk ? "#ef4444" : "#10b981"}
-                      stroke={isDark ? "#0f172a" : "#ffffff"}
+                      fill={isHighRisk ? "var(--vermilion)" : "var(--verdigris)"}
+                      stroke="var(--background)"
                       strokeWidth="1.5"
                     />
                     <text
                       x="0"
                       y="3"
-                      fill="#ffffff"
+                      fill="var(--bone)"
                       fontSize="7.5"
-                      fontWeight="bold"
+                      fontWeight="600"
                       textAnchor="middle"
                       className="select-none pointer-events-none font-mono"
                     >
@@ -778,40 +743,37 @@ export const NetworkGraph: React.FC<NetworkGraphProps> = ({
                     </text>
                   </g>
 
-                  {/* High-Contrast Bottom Pill for Entity Code */}
-                  <g transform="translate(0, 24)">
+                  <g transform="translate(0, 23)">
                     <rect
-                      x="-48"
+                      x="-46"
                       y="0"
-                      width="96"
-                      height="20"
-                      rx="6"
-                      fill={isDark ? "rgba(15, 23, 42, 0.94)" : "rgba(255, 255, 255, 0.94)"}
-                      stroke={isSelected ? "var(--accent-primary)" : isDark ? "rgba(255,255,255,0.14)" : "rgba(0,0,0,0.12)"}
+                      width="92"
+                      height="18"
+                      rx="2"
+                      fill="var(--card-bg)"
+                      stroke={isSelected ? "var(--brass)" : "var(--rule)"}
                       strokeWidth={isSelected ? 1.5 : 1}
-                      className="select-none pointer-events-none shadow-xs"
+                      className="select-none pointer-events-none"
                     />
                     <text
                       x="0"
-                      y="14"
-                      fill={isSelected ? "var(--accent-primary)" : isDark ? "#f1f5f9" : "#0f172a"}
-                      fontSize="9.5"
-                      fontWeight={isSelected ? "bold" : "600"}
+                      y="12.5"
+                      fill={isSelected ? "var(--brass-text)" : "var(--foreground)"}
+                      fontSize="9"
+                      fontWeight={isSelected ? "600" : "500"}
                       textAnchor="middle"
-                      fontFamily="monospace"
+                      fontFamily="var(--font-mono)"
                       className="select-none pointer-events-none"
                     >
                       {node.code}
                     </text>
                   </g>
 
-                  {/* Sublabel below code pill */}
                   <text
                     x="0"
-                    y="53"
-                    fill={isDark ? "#94a3b8" : "#64748b"}
+                    y="51"
+                    fill="var(--bone-dim)"
                     fontSize="8.5"
-                    fontWeight="500"
                     textAnchor="middle"
                     className="select-none pointer-events-none"
                   >
@@ -823,70 +785,65 @@ export const NetworkGraph: React.FC<NetworkGraphProps> = ({
           </svg>
         </div>
 
-        {/* ── Right Inspection Side-Drawer ── */}
+        {/* ── Right Inspection Drawer ── */}
         {!hideInspector && selectedNode && (
-          <div
-            className={`w-72 sm:w-84 border-l p-4 flex flex-col justify-between overflow-y-auto shrink-0 transition-colors ${
-              isDark ? "bg-slate-900/90 border-[var(--card-border)]" : "bg-slate-50/95 border-[var(--card-border)]"
-            }`}
-          >
+          <div className="w-72 sm:w-84 border-l border-[var(--rule)] bg-[var(--card-bg)] p-4 flex flex-col justify-between overflow-y-auto shrink-0">
             <div className="space-y-4">
-              {/* Header */}
-              <div className="flex items-start justify-between">
+              <div className="flex items-start justify-between gap-2">
                 <div>
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-rose-500 font-bold">
+                  <span className="text-xs font-mono uppercase tracking-wider text-[var(--brass-text)]">
                     Forensic Node Dossier
                   </span>
-                  <h4 className="text-base font-bold text-[var(--foreground)] mt-0.5">{selectedNode.code}</h4>
+                  <h4 className="text-sm font-semibold font-mono text-[var(--foreground)] mt-0.5">
+                    {selectedNode.code}
+                  </h4>
                   <p className="text-xs text-[var(--foreground-muted)]">{selectedNode.label}</p>
                 </div>
                 <RiskBadge score={selectedNode.risk_score} />
               </div>
 
-              {/* Status Pill */}
               <div
-                className={`p-3 rounded-xl border text-xs flex items-center gap-2.5 ${
+                className={`p-3 rounded-lg border text-xs flex items-center gap-2.5 bg-[var(--background)] ${
                   selectedNode.risk_score >= 80
-                    ? "bg-rose-500/15 border-rose-500/30 text-rose-300"
-                    : "bg-emerald-500/15 border-emerald-500/30 text-emerald-300"
+                    ? "border-[var(--vermilion)] text-[var(--vermilion-text)]"
+                    : "border-[var(--verdigris)] text-[var(--verdigris-text)]"
                 }`}
               >
                 {selectedNode.risk_score >= 80 ? (
-                  <ShieldAlert className="w-4 h-4 text-rose-400 shrink-0" />
+                  <ShieldAlert className="w-4 h-4 shrink-0" />
                 ) : (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
                 )}
                 <div>
-                  <span className="font-bold block text-[var(--foreground)]">
-                    {selectedNode.risk_score >= 80 ? "Critical Threat Node" : "Verified Entity"}
+                  <span className="font-semibold block text-[var(--foreground)]">
+                    {selectedNode.risk_score >= 80 ? "High-Risk Cluster Node" : "Baseline Entity"}
                   </span>
-                  <span className="text-[11px] opacity-80">
+                  <span className="text-xs text-[var(--foreground-muted)]">
                     {selectedNode.risk_score >= 80
-                      ? "Flagged for Money Mule Syndication"
-                      : "Compliant Historical Baseline"}
+                      ? "Flagged for mule relay activity"
+                      : "Consistent with historical baseline"}
                   </span>
                 </div>
               </div>
 
-              {/* Node Metadata Table */}
-              <div className="space-y-2 text-xs border-y border-[var(--card-border)] py-3">
+              <div className="space-y-2 text-xs border-y border-[var(--rule)] py-3">
                 <div className="flex justify-between">
-                  <span className="text-[var(--foreground-muted)]">Entity Type:</span>
-                  <span className="font-mono uppercase font-bold text-rose-400">{selectedNode.type}</span>
+                  <span className="text-[var(--foreground-muted)]">Type</span>
+                  <span className="font-mono uppercase text-[var(--foreground)]">{selectedNode.type}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[var(--foreground-muted)]">Topological Role:</span>
-                  <span className="font-semibold text-[var(--foreground)]">{selectedNode.group || "Intermediary Relay"}</span>
+                  <span className="text-[var(--foreground-muted)]">Role</span>
+                  <span className="font-medium text-[var(--foreground)]">{selectedNode.group || "Intermediary Relay"}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[var(--foreground-muted)]">Connected Hops:</span>
-                  <span className="font-mono font-bold text-[var(--foreground)]">
-                    {rawEdges.filter((e) => e.source === selectedNode.id || e.target === selectedNode.id).length} Counterparties
+                  <span className="text-[var(--foreground-muted)]">Counterparties</span>
+                  <span className="font-mono tabular-nums text-[var(--foreground)]">
+                    {rawEdges.filter((e) => e.source === selectedNode.id || e.target === selectedNode.id).length}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[var(--foreground-muted)]">Aggregated Volume:</span>
-                  <span className="font-mono font-bold text-emerald-400">
+                  <span className="text-[var(--foreground-muted)]">Volume</span>
+                  <span className="font-mono tabular-nums text-[var(--brass-text)]">
                     ৳{" "}
                     {rawEdges
                       .filter((e) => e.source === selectedNode.id || e.target === selectedNode.id)
@@ -896,9 +853,8 @@ export const NetworkGraph: React.FC<NetworkGraphProps> = ({
                 </div>
               </div>
 
-              {/* Red-Flag Signals */}
               <div>
-                <span className="text-[11px] font-bold text-[var(--foreground-muted)] uppercase tracking-wider block mb-2">
+                <span className="text-xs font-mono text-[var(--foreground-muted)] uppercase tracking-wider block mb-2">
                   Observed Graph Tripwires
                 </span>
                 <div className="space-y-1.5">
@@ -906,16 +862,15 @@ export const NetworkGraph: React.FC<NetworkGraphProps> = ({
                     ? indicators
                     : [
                         "Rapid fan-out structuring under BFIU threshold",
-                        "New device DEV-8821 attached off-hours (02:13 AM)",
+                        "New device DEV-8821 attached at 02:13 BST",
                         "Immediate liquidation to agent cash-out node",
-                        "High PageRank centrality in money laundering ring",
                       ]
                   ).map((ind, i) => (
                     <div
                       key={i}
-                      className="p-2 rounded-xl bg-rose-500/10 border border-rose-500/20 text-[11px] text-rose-300 flex items-start gap-1.5"
+                      className="p-2 rounded-lg bg-[var(--background)] border border-[var(--vermilion)] text-xs text-[var(--foreground)] flex items-start gap-1.5"
                     >
-                      <AlertTriangle className="w-3.5 h-3.5 text-rose-400 shrink-0 mt-0.5" />
+                      <AlertTriangle className="w-3.5 h-3.5 text-[var(--vermilion-text)] shrink-0 mt-0.5" />
                       <span>{ind}</span>
                     </div>
                   ))}
@@ -923,20 +878,19 @@ export const NetworkGraph: React.FC<NetworkGraphProps> = ({
               </div>
             </div>
 
-            {/* Bottom Action Buttons */}
-            <div className="pt-4 border-t border-[var(--card-border)] space-y-2">
+            <div className="pt-4 border-t border-[var(--rule)] space-y-2">
               <a
-                href={`/investigations/cases?search=${selectedNode.code}`}
-                className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-bold text-xs shadow-md shadow-rose-600/30 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                href={`/investigations?txn=${encodeURIComponent(selectedNode.code)}`}
+                className="w-full py-2 px-3 rounded-lg bg-[var(--brass)] text-[var(--ink)] font-mono font-medium text-xs flex items-center justify-center gap-1.5 hover:opacity-90"
               >
-                <span>Launch AI Investigation</span>
+                <span>Open Investigation</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </a>
               <a
                 href={`/monitoring/transactions?search=${selectedNode.code}`}
-                className="w-full py-2 px-3 rounded-xl border border-[var(--card-border)] obsidian-card hover:border-[var(--card-border-hover)] text-xs font-semibold text-[var(--foreground)] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                className="w-full py-2 px-3 rounded-lg border border-[var(--rule)] bg-[var(--background)] hover:border-[var(--brass)] font-mono text-xs text-[var(--foreground)] flex items-center justify-center gap-1.5"
               >
-                <span>View Raw Stream Records</span>
+                <span>View Raw Records</span>
                 <ExternalLink className="w-3 h-3" />
               </a>
             </div>
@@ -945,23 +899,19 @@ export const NetworkGraph: React.FC<NetworkGraphProps> = ({
       </div>
 
       {/* ── Bottom Summary Bar ── */}
-      <div className="px-4 py-2.5 border-t border-[var(--card-border)] bg-[var(--background-secondary)] flex flex-wrap items-center justify-between text-xs text-[var(--foreground-muted)]">
+      <div className="px-4 py-2 border-t border-[var(--rule)] bg-[var(--background)] flex flex-wrap items-center justify-between font-mono text-xs text-[var(--foreground-muted)]">
         <div className="flex items-center gap-4 flex-wrap">
-          <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
-            <span className="font-semibold text-[var(--foreground)]">{filteredNodes.length}</span> Active Entities
+          <span>
+            <strong className="text-[var(--foreground)] tabular-nums">{filteredNodes.length}</strong> Entities
           </span>
-          <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-cyan-400" />
-            <span className="font-semibold text-[var(--foreground)]">{rawEdges.length}</span> Transaction Filaments
+          <span>
+            <strong className="text-[var(--foreground)] tabular-nums">{rawEdges.length}</strong> Edges
           </span>
-          <span className="text-rose-400 font-semibold hidden md:inline">
-            Topology Engine: NetworkX Multi-Hop Cycle & Centrality Detection
+          <span className="text-[var(--vermilion-text)] hidden md:inline">
+            ◆ Wash Cycles Traced in Vermilion
           </span>
         </div>
-        <div className="text-[11px] font-mono">
-          Interactive: Drag nodes • Switch Layouts • Click to inspect dossier
-        </div>
+        <span>Drag nodes · Switch layouts · Click to inspect</span>
       </div>
     </div>
   );

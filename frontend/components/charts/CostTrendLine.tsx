@@ -1,17 +1,16 @@
-'use client';
+"use client";
 
-import React from 'react';
+import React from "react";
 import {
   LineChart,
   Line,
   XAxis,
   YAxis,
-  CartesianGrid,
   Tooltip,
   ResponsiveContainer,
   ReferenceLine,
-} from 'recharts';
-import { clsx } from 'clsx';
+} from "recharts";
+import { clsx } from "clsx";
 
 interface CostDataPoint {
   time: string;
@@ -38,16 +37,14 @@ const CustomTooltip = ({
 }) => {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-lg border border-slate-700 bg-slate-900 p-3 shadow-xl">
-      <p className="mb-1.5 text-xs font-medium text-slate-400">{label}</p>
+    <div className="rounded-lg border border-[var(--rule)] bg-[var(--background)] px-3 py-2 font-mono text-xs">
+      <p className="mb-1 text-xs uppercase tracking-wider text-[var(--foreground-muted)]">
+        {label}
+      </p>
       {payload.map((p) => (
-        <div key={p.name} className="flex items-center gap-2 text-xs">
-          <span
-            className="h-2 w-2 rounded-full"
-            style={{ backgroundColor: p.color }}
-          />
-          <span className="text-slate-400">{p.name}:</span>
-          <span className="font-semibold text-white">
+        <div key={p.name} className="flex items-center gap-2">
+          <span className="text-[var(--foreground-muted)]">{p.name}:</span>
+          <span className="font-medium text-[var(--foreground)] tabular-nums">
             ${p.value.toFixed(4)}
           </span>
         </div>
@@ -64,24 +61,21 @@ export function CostTrendLine({
   budgetValue,
 }: CostTrendLineProps) {
   return (
-    <div className={clsx('w-full', className)}>
+    <div className={clsx("w-full", className)}>
+      <div className="mb-2 flex items-center justify-between font-mono text-xs uppercase tracking-[0.08em] text-[var(--foreground-muted)]">
+        <span>Inference Cost Series (USD)</span>
+        <span className="text-[var(--brass-text)]">— Spend</span>
+      </div>
       <ResponsiveContainer width="100%" height={height}>
-        <LineChart data={data} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-          <defs>
-            <linearGradient id="costLineGrad" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#789DBB" />
-              <stop offset="100%" stopColor="#9DA8B5" />
-            </linearGradient>
-          </defs>
-          <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
+        <LineChart data={data} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
           <XAxis
             dataKey="time"
-            tick={{ fill: '#64748b', fontSize: 11 }}
-            axisLine={false}
+            tick={{ fill: "var(--bone-dim)", fontSize: 10 }}
+            axisLine={{ stroke: "var(--rule)" }}
             tickLine={false}
           />
           <YAxis
-            tick={{ fill: '#64748b', fontSize: 11 }}
+            tick={{ fill: "var(--bone-dim)", fontSize: 10 }}
             axisLine={false}
             tickLine={false}
             tickFormatter={(v: number) => `$${v.toFixed(2)}`}
@@ -90,24 +84,24 @@ export function CostTrendLine({
           {showBudgetLine && budgetValue && (
             <ReferenceLine
               y={budgetValue}
-              stroke="#f59e0b"
-              strokeDasharray="4 4"
+              stroke="var(--vermilion)"
+              strokeDasharray="3 3"
               label={{
-                value: 'Budget',
-                fill: '#f59e0b',
+                value: "Ceiling",
+                fill: "var(--vermilion)",
                 fontSize: 10,
-                position: 'right',
+                position: "right",
               }}
             />
           )}
           <Line
-            type="monotone"
+            type="linear"
             dataKey="cost"
             name="Cost"
-            stroke="url(#costLineGrad)"
-            strokeWidth={2.5}
+            stroke="var(--brass)"
+            strokeWidth={2}
             dot={false}
-            activeDot={{ r: 4, fill: '#a855f7', strokeWidth: 0 }}
+            activeDot={{ r: 3, fill: "var(--brass)", strokeWidth: 0 }}
           />
         </LineChart>
       </ResponsiveContainer>

@@ -1,107 +1,83 @@
-'use client';
+"use client";
 
-import React from 'react';
-import {
-  Cpu,
-  Layers,
-  Zap,
-  Gauge,
-  CheckCircle,
-  ExternalLink,
-} from 'lucide-react';
+import React from "react";
+import { Cpu, Gauge } from "lucide-react";
+
+const MODELS = [
+  { name: "Gemini 2.0 Flash", provider: "Google AI", context: "1.0M", cost: "$0.10 / $0.40", latencyMs: 240, quality: 94.2, tags: ["Fast", "Multimodal"] },
+  { name: "Claude 3.5 Sonnet", provider: "Anthropic", context: "200k", cost: "$3.00 / $15.0", latencyMs: 450, quality: 96.8, tags: ["Citations", "Tools"] },
+  { name: "Llama 3.1 70B", provider: "Ollama Local", context: "128k", cost: "$0.00 Local", latencyMs: 310, quality: 91.4, tags: ["Air-Gapped", "0 Egress"] },
+  { name: "DeepSeek V3", provider: "DeepSeek", context: "64k", cost: "$0.14 / $0.28", latencyMs: 280, quality: 92.6, tags: ["Cost Opt", "Reasoning"] },
+];
 
 export default function ModelsPage() {
-  const models = [
-    {
-      name: 'Gemini 2.0 Flash',
-      provider: 'Google AI',
-      context: '1,048,576 tokens',
-      inputCost: '$0.10 / 1M',
-      outputCost: '$0.40 / 1M',
-      latency: '240ms',
-      quality: '94.2%',
-      tags: ['Multimodal', 'Reasoning', 'Fast Ingestion'],
-    },
-    {
-      name: 'Claude 3.5 Sonnet',
-      provider: 'Anthropic',
-      context: '200,000 tokens',
-      inputCost: '$3.00 / 1M',
-      outputCost: '$15.00 / 1M',
-      latency: '450ms',
-      quality: '96.8%',
-      tags: ['Tool Calling', 'Faithful Explanations'],
-    },
-    {
-      name: 'Llama 3.1 70B (Ollama)',
-      provider: 'Meta / Local',
-      context: '128,000 tokens',
-      inputCost: '$0.00 (Self-hosted)',
-      outputCost: '$0.00 (Self-hosted)',
-      latency: '310ms',
-      quality: '91.4%',
-      tags: ['Air-Gapped', 'Zero Cloud Egress'],
-    },
-    {
-      name: 'DeepSeek V3',
-      provider: 'DeepSeek',
-      context: '64,000 tokens',
-      inputCost: '$0.14 / 1M',
-      outputCost: '$0.28 / 1M',
-      latency: '280ms',
-      quality: '92.6%',
-      tags: ['Cost-Efficient', 'Code & Math'],
-    },
-  ];
-
   return (
-    <div className="space-y-6 max-w-7xl mx-auto p-4 md:p-6 text-slate-100">
-      {/* Header */}
-      <div className="border-b border-slate-800 pb-5">
-        <h1 className="text-2xl font-black text-white tracking-tight">Model Registry & Latency Benchmarks</h1>
-        <p className="text-xs text-slate-400 mt-1">
-          Catalog of connected foundation models, prompt caching support, and evaluated empirical latency.
-        </p>
+    <div className="space-y-6 w-full pb-10">
+      <div className="border-b border-[var(--rule)] pb-4 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span className="font-mono text-xs uppercase tracking-[0.08em] text-[var(--brass-text)]">
+            FOUNDATION REGISTRY
+          </span>
+          <h1 className="font-display text-2xl sm:text-3xl font-normal tracking-tight text-[var(--foreground)]">
+            LLM Weights &amp; Latency Profile
+          </h1>
+        </div>
+        <span className="font-mono text-xs text-[var(--verdigris-text)] border border-[var(--rule)] bg-[var(--card-bg)] px-2.5 py-1">
+          ✓ 4 MODELS REGISTERED
+        </span>
       </div>
 
-      {/* Models Grid */}
-      <div className="grid md:grid-cols-2 gap-6">
-        {models.map((m) => (
-          <div
-            key={m.name}
-            className="p-6 rounded-2xl border border-slate-800 bg-slate-900/50 hover:border-indigo-500/40 transition-all flex flex-col justify-between"
-          >
-            <div>
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-mono px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+      <div className="grid md:grid-cols-2 gap-4">
+        {MODELS.map((m) => (
+          <div key={m.name} className="p-5 rounded-lg border border-[var(--rule)] bg-[var(--card-bg)] space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Cpu className="w-4 h-4 text-[var(--brass-text)]" />
+                <span className="font-mono text-xs text-[var(--brass-text)] border border-[var(--brass)] px-2 py-0.5 rounded-lg">
                   {m.provider}
                 </span>
-                <span className="text-xs font-mono text-emerald-400 flex items-center gap-1">
-                  <Gauge className="w-3.5 h-3.5" />
-                  P95: {m.latency}
-                </span>
               </div>
+              <span className="font-mono text-xs text-[var(--verdigris-text)] flex items-center gap-1 tabular-nums">
+                <Gauge className="w-3.5 h-3.5" /> {m.latencyMs} ms p95
+              </span>
+            </div>
 
-              <h3 className="text-lg font-bold text-white mb-1">{m.name}</h3>
-              <p className="text-xs text-slate-400 mb-4">Context Window: {m.context}</p>
+            <div className="flex items-baseline justify-between gap-2">
+              <h2 className="font-display text-xl text-[var(--foreground)]">{m.name}</h2>
+              <span className="font-mono text-xs text-[var(--foreground-muted)]">{m.context} ctx</span>
+            </div>
 
-              <div className="flex flex-wrap gap-1.5 mb-4">
+            {/* Visual Accuracy + Latency Bars */}
+            <div className="space-y-2 pt-1">
+              <div className="space-y-1">
+                <div className="flex justify-between font-mono text-xs">
+                  <span className="text-[var(--foreground-muted)]">FAITHFULNESS</span>
+                  <span className="text-[var(--foreground)] tabular-nums">{m.quality}%</span>
+                </div>
+                <div className="h-1.5 w-full bg-[var(--background)] border border-[var(--rule)]">
+                  <div className="h-full bg-[var(--verdigris)]" style={{ width: `${m.quality}%` }} />
+                </div>
+              </div>
+              <div className="space-y-1">
+                <div className="flex justify-between font-mono text-xs">
+                  <span className="text-[var(--foreground-muted)]">LATENCY (500ms CAP)</span>
+                  <span className="text-[var(--brass-text)] tabular-nums">{m.latencyMs} ms</span>
+                </div>
+                <div className="h-1.5 w-full bg-[var(--background)] border border-[var(--rule)]">
+                  <div className="h-full bg-[var(--brass)]" style={{ width: `${(m.latencyMs / 500) * 100}%` }} />
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-[var(--rule)] flex items-center justify-between font-mono text-xs">
+              <div className="flex gap-1.5">
                 {m.tags.map((t) => (
-                  <span key={t} className="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px]">
+                  <span key={t} className="border border-[var(--rule)] bg-[var(--background)] px-2 py-0.5 text-xs text-[var(--foreground-muted)]">
                     {t}
                   </span>
                 ))}
               </div>
-            </div>
-
-            <div className="pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono">
-              <span className="text-slate-400">
-                In: <span className="text-slate-200">{m.inputCost}</span>
-              </span>
-              <span className="text-slate-400">
-                Out: <span className="text-slate-200">{m.outputCost}</span>
-              </span>
-              <span className="text-indigo-400 font-bold">Accuracy: {m.quality}</span>
+              <span className="text-[var(--foreground)]">{m.cost}</span>
             </div>
           </div>
         ))}

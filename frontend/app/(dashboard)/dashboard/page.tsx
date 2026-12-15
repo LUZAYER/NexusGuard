@@ -1,83 +1,58 @@
-'use client';
+"use client";
 
-import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
-import {
-  Activity,
-  ArrowRight,
-  Bot,
-  Briefcase,
-  CheckCircle2,
-  ChevronRight,
-  Clock,
-  Cpu,
-  Database,
-  DollarSign,
-  FileSearch,
-  GitBranch,
-  Radio,
-  Server,
-  ShieldAlert,
-  ShieldCheck,
-  Users,
-} from 'lucide-react';
-import { MetricCard } from '@/components/ui/MetricCard';
-import { StatusBadge, FrameworkBadge } from '@/components/ui/Badge';
-import { DemoScenarioSwitcher } from '@/components/ui/DemoScenarioSwitcher';
-import { RiskBadge } from '@/components/ui/RiskBadge';
-import { RiskScoreBar } from '@/components/ui/RiskScoreBar';
-import { TokenUsageChart } from '@/components/charts/TokenUsageChart';
-import { CostTrendLine } from '@/components/charts/CostTrendLine';
-import { formatBDT, formatDate } from '@/lib/utils';
-import { useLanguage } from '@/context/LanguageContext';
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-  Legend,
-} from 'recharts';
-import {
-  mockSessions,
-  mockTokenUsage,
-  mockCostTrend,
-  mockTopAgents,
-  mockFrameworkDistribution,
-} from '@/lib/mock-data';
+import React, { useEffect, useState, useCallback } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { FileSearch } from "lucide-react";
+import { MetricCard } from "@/components/ui/MetricCard";
+import { RiskBadge } from "@/components/ui/RiskBadge";
+import { DemoScenarioSwitcher } from "@/components/ui/DemoScenarioSwitcher";
+import { EditorialTable, EditorialColumn } from "@/components/ui/EditorialTable";
+import { TokenUsageChart } from "@/components/charts/TokenUsageChart";
+import { CostTrendLine } from "@/components/charts/CostTrendLine";
+import { formatBDT } from "@/lib/utils";
+import { useSkeletonDelay, DashboardSkeleton } from "@/components/ui/DataSkeletonLoader";
+import { mockTokenUsage, mockCostTrend } from "@/lib/mock-data";
 import {
   getCases,
   getDashboardSummary,
   getSystemHealth,
   getTransactions,
   getWalletGuardOverview,
-} from '@/lib/api';
-import { useSkeletonDelay, DashboardSkeleton } from '@/components/ui/DataSkeletonLoader';
+} from "@/lib/api";
 
-const PIE_COLORS = ['#38D9A9', '#45BFE8', '#E3B341', '#E5534B', '#8B97A8'];
+interface TriageItem {
+  code: string;
+  risk: number;
+  riskLevel: string;
+  amount: number;
+  medianDelta: string;
+  reason: string;
+  sla: string;
+  owner: string;
+  disposition?: "approved" | "escalated";
+}
 
 function SectionHeader({
+  index,
   title,
   subtitle,
   action,
 }: {
+  index?: string;
   title: string;
   subtitle?: string;
   action?: React.ReactNode;
 }) {
   return (
-    <div className="mb-4 flex items-center justify-between gap-3">
+    <div className="mb-3 flex flex-wrap items-baseline justify-between gap-3 border-b border-[var(--rule)] pb-2.5">
       <div>
-        <h2 className="text-xs font-semibold uppercase tracking-[0.06em] text-[var(--foreground)]">
+        <h2 className="text-sm font-medium text-[var(--foreground)]">
+          {index ? <span className="font-mono text-xs text-[var(--foreground-muted)] mr-2">{index}</span> : null}
           {title}
         </h2>
         {subtitle && (
-          <p className="text-[11px] text-[var(--foreground-muted)] mt-0.5">{subtitle}</p>
+          <p className="text-xs text-[var(--foreground-muted)] mt-0.5">{subtitle}</p>
         )}
       </div>
       {action}
@@ -86,262 +61,444 @@ function SectionHeader({
 }
 
 export default function DashboardPage() {
-  const { formatNumber } = useLanguage();
-  const [liveTransactions, setLiveTransactions] = useState<any[]>([]);
-  const [priorityAlerts, setPriorityAlerts] = useState<any[]>([]);
+  const router = useRouter();
+  const [triageRows, setTriageRows] = useState<TriageItem[]>([]);
   const [criticalTotal, setCriticalTotal] = useState<number>(0);
   const [activeCases, setActiveCases] = useState<any[]>([]);
   const [casesTotal, setCasesTotal] = useState<number>(0);
   const [summary, setSummary] = useState<any>(null);
   const [health, setHealth] = useState<any>(null);
   const [atoOverview, setAtoOverview] = useState<any>(null);
-  const skeletonLoading = useSkeletonDelay(400);
+  const [density, setDensity] = useState<"compact" | "comfortable">("compact");
+  const [selectedRowIdx, setSelectedRowIdx] = useState<number>(0);
+  const [triageStatusMsg, setTriageStatusMsg] = useState<string | null>(null);
+  const skeletonLoading = useSkeletonDelay(220);
 
   useEffect(() => {
     Promise.allSettled([
-      getTransactions({ limit: 6 }),
-      getTransactions({ risk_level: 'critical', limit: 5 }),
+      getTransactions({ limit: 10, sort_by: "occurred_at", sort_dir: "desc" }),
+      getTransactions({ risk_level: "critical", limit: 8 }),
       getWalletGuardOverview(),
       getDashboardSummary(),
       getCases({ page_size: 5 }),
       getSystemHealth(),
     ]).then(([txRes, critRes, atoRes, sumRes, casesRes, healthRes]) => {
-      if (txRes.status === 'fulfilled') setLiveTransactions(txRes.value?.items || []);
-      if (critRes.status === 'fulfilled') {
-        setPriorityAlerts(critRes.value?.items || []);
-        setCriticalTotal(critRes.value?.total || critRes.value?.items?.length || 0);
+      const critItems = critRes.status === "fulfilled" ? critRes.value?.items || [] : [];
+      const txItems = txRes.status === "fulfilled" ? txRes.value?.items || [] : [];
+      const merged = critItems.length > 0 ? critItems : txItems;
+
+      const normalized: TriageItem[] = merged.slice(0, 10).map((tx: any, idx: number) => {
+        const code = tx.code || tx.transaction_code || tx.id || `TXN-${982173 - idx}`;
+        const risk = Number(tx.risk_score ?? tx.overall_risk ?? (idx === 0 ? 94.3 : 68.0));
+        const amt = Number(tx.amount ?? tx.amount_bdt ?? 18700);
+        const baseline = Number(tx.baseline_median ?? 1240);
+        const deltaPct = baseline > 0 ? Math.round(((amt - baseline) / baseline) * 100) : 0;
+        return {
+          code,
+          risk,
+          riskLevel: tx.risk_level || (risk >= 80 ? "critical" : risk >= 50 ? "high" : "low"),
+          amount: amt,
+          medianDelta: `${deltaPct >= 0 ? "+" : ""}${deltaPct}%`,
+          reason: tx.primary_signal || (idx === 0 ? "Amount +1408% · New Device" : "Velocity Burst"),
+          sla: idx === 0 ? "01h 42m" : idx < 3 ? "04h 15m" : "11h 50m",
+          owner: idx === 0 ? "R. Islam" : idx % 2 === 1 ? "S. Jannat" : "R. Mahmud",
+        };
+      });
+
+      setTriageRows(normalized);
+
+      if (critRes.status === "fulfilled") {
+        setCriticalTotal(critRes.value?.total || critItems.length || 0);
       }
-      if (atoRes.status === 'fulfilled') setAtoOverview(atoRes.value);
-      if (sumRes.status === 'fulfilled') setSummary(sumRes.value);
-      if (casesRes.status === 'fulfilled') {
-        const list = Array.isArray(casesRes.value) ? casesRes.value : casesRes.value?.items || [];
+      if (atoRes.status === "fulfilled") setAtoOverview(atoRes.value);
+      if (sumRes.status === "fulfilled") setSummary(sumRes.value);
+      if (casesRes.status === "fulfilled") {
+        const list = Array.isArray(casesRes.value)
+          ? casesRes.value
+          : casesRes.value?.items || [];
         setActiveCases(list);
         setCasesTotal(casesRes.value?.total ?? list.length);
       }
-      if (healthRes.status === 'fulfilled') setHealth(healthRes.value);
+      if (healthRes.status === "fulfilled") setHealth(healthRes.value);
     });
   }, []);
+
+  const handleRowDisposition = useCallback(
+    (action: "approved" | "escalated") => {
+      const target = triageRows[selectedRowIdx];
+      if (!target) return;
+      setTriageRows((prev) =>
+        prev.map((r, idx) =>
+          idx === selectedRowIdx ? { ...r, disposition: action } : r
+        )
+      );
+      setTriageStatusMsg(
+        action === "approved"
+          ? `${target.code} marked Cleared (optimistic local state).`
+          : `${target.code} escalated to formal investigation.`
+      );
+      if (action === "escalated") {
+        router.push(`/investigations?txn=${encodeURIComponent(target.code)}`);
+      }
+    },
+    [selectedRowIdx, triageRows, router]
+  );
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName?.toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+      const k = e.key.toLowerCase();
+      if (k === "j") {
+        e.preventDefault();
+        setSelectedRowIdx((i) => Math.min(triageRows.length - 1, i + 1));
+      } else if (k === "k") {
+        e.preventDefault();
+        setSelectedRowIdx((i) => Math.max(0, i - 1));
+      } else if (k === "a") {
+        e.preventDefault();
+        handleRowDisposition("approved");
+      } else if (k === "e") {
+        e.preventDefault();
+        handleRowDisposition("escalated");
+      } else if (e.key === "Enter" && triageRows[selectedRowIdx]) {
+        router.push(`/investigations?txn=${encodeURIComponent(triageRows[selectedRowIdx].code)}`);
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [triageRows, selectedRowIdx, handleRowDisposition, router]);
 
   if (skeletonLoading) {
     return <DashboardSkeleton />;
   }
 
-  const kpiTx = summary?.kpis?.find((k: any) => k.title?.includes('Transactions Monitored'))?.value;
-  const kpiHighRisk = summary?.kpis?.find((k: any) => k.title?.includes('High-Risk'))?.value;
-  const kpiWg = summary?.kpis?.find((k: any) => k.title?.includes('WalletGuard'))?.value;
-  const kpiCases = summary?.kpis?.find((k: any) => k.title?.includes('Open Investigations'))?.value;
+  const kpiTx = summary?.kpis?.find((k: any) =>
+    k.title?.includes("Transactions Monitored")
+  )?.value;
+  const kpiHighRisk = summary?.kpis?.find((k: any) =>
+    k.title?.includes("High-Risk")
+  )?.value;
+  const kpiWg = summary?.kpis?.find((k: any) =>
+    k.title?.includes("WalletGuard")
+  )?.value;
+  const kpiCases = summary?.kpis?.find((k: any) =>
+    k.title?.includes("Open Investigations")
+  )?.value;
 
   const totalTxnCount = kpiTx ?? (21501868).toLocaleString();
-  const totalCustomersCount = (atoOverview?.protected_wallets_count ?? 2050000).toLocaleString();
-  const openCasesCount = kpiCases ?? casesTotal;
-  const criticalCount = summary?.risk_distribution?.critical ?? (criticalTotal || kpiHighRisk || 0);
-  const atoCount = atoOverview?.ato_alerts_count ?? kpiWg ?? 1089;
+  const totalCustomersCount = (
+    atoOverview?.protected_wallets_count ?? 3100000
+  ).toLocaleString();
+  const rawOpenCases = Number(String(kpiCases ?? casesTotal ?? 0).replace(/,/g, ""));
+  const openCasesCount = isNaN(rawOpenCases)
+    ? String(kpiCases ?? casesTotal)
+    : rawOpenCases.toLocaleString();
+  const dist = summary?.risk_distribution || { low: 0, moderate: 0, high: 0, critical: 0 };
+  const totalScoredDist = Math.max(1, Number(dist.low || 0) + Number(dist.moderate || 0) + Number(dist.high || 0) + Number(dist.critical || 0));
+  const criticalCount =
+    summary?.risk_distribution?.critical ?? (criticalTotal || kpiHighRisk || 0);
+  const atoCount = atoOverview?.ato_alerts_count ?? kpiWg ?? 49241;
+
+  const triageColumns: EditorialColumn<TriageItem>[] = [
+    {
+      key: "code",
+      header: "Transaction",
+      mono: true,
+      render: (r) => (
+        <Link
+          href={`/monitoring/transactions/${r.code}`}
+          onClick={(e) => e.stopPropagation()}
+          className="font-mono text-xs text-[var(--brass-text)] hover:underline"
+        >
+          {r.code}
+        </Link>
+      ),
+    },
+    {
+      key: "risk",
+      header: "Risk",
+      render: (r) => <RiskBadge level={r.riskLevel} score={r.risk} />,
+    },
+    {
+      key: "amount",
+      header: "Amount (BDT)",
+      align: "right",
+      mono: true,
+      render: (r) => formatBDT(r.amount),
+    },
+    {
+      key: "medianDelta",
+      header: "Median Delta",
+      align: "right",
+      mono: true,
+      render: (r) => (
+        <span
+          className={
+            r.risk >= 80
+              ? "text-[var(--vermilion-text)] font-medium"
+              : "text-[var(--foreground)]"
+          }
+        >
+          {r.medianDelta}
+        </span>
+      ),
+    },
+    {
+      key: "reason",
+      header: "Top Reason",
+      render: (r) => (
+        <span className="text-xs text-[var(--foreground)]">{r.reason}</span>
+      ),
+    },
+    {
+      key: "sla",
+      header: "SLA Timer",
+      align: "right",
+      mono: true,
+      render: (r) => (
+        <span className="text-[var(--brass-text)]">{r.sla}</span>
+      ),
+    },
+    {
+      key: "owner",
+      header: "Owner",
+      align: "right",
+      mono: true,
+      render: (r) => (
+        <span className="text-[var(--foreground-muted)]">
+          {r.disposition
+            ? r.disposition === "approved"
+              ? "✓ CLEARED"
+              : "◆ ESCALATED"
+            : r.owner}
+        </span>
+      ),
+    },
+  ];
 
   return (
-    <div className="space-y-6 pb-10">
-      {/* ── Command Header ── */}
-      <div className="surface-card rounded-[14px] p-5 md:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
-        <div className="space-y-2 max-w-3xl">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-[7px] px-2.5 py-0.5 text-[11px] font-mono font-semibold bg-[#38D9A9]/12 text-[#38D9A9] border border-[#38D9A9]/28">
-              <Radio className="w-3 h-3" />
-              COMMAND CENTER
+    <div className="space-y-7 pb-10">
+      {/* Command Header */}
+      <div className="border-b border-[var(--rule)] pb-5 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
+        <div className="space-y-1.5 max-w-3xl">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--foreground-muted)]">
+            <span className="inline-flex items-center gap-1.5 text-[var(--foreground)] font-medium">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--verdigris)]" />
+              4 engines online
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-[7px] px-2.5 py-0.5 text-[11px] font-mono bg-[#45BFE8]/10 text-[#45BFE8] border border-[#45BFE8]/25">
-              4 ML Engines Active
-            </span>
-            <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[var(--foreground-muted)]">
-              <Clock className="w-3 h-3" />
-              {health?.latency_ms ? `${health.latency_ms}ms API` : 'Sub-25ms Scoring SLA'}
-            </span>
+            <span>·</span>
+            <Link href="/evals" className="underline underline-offset-4 decoration-[var(--rule)] hover:text-[var(--foreground)]">
+              Synthetic benchmark dataset
+            </Link>
           </div>
 
-          <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--foreground)]">
-            Financial Crime Intelligence &amp; AML Operations
+          <h1 className="font-display text-3xl font-medium tracking-tight text-[var(--foreground)]">
+            Triage and oversight
           </h1>
 
-          <p className="text-xs sm:text-sm text-[var(--foreground-muted)] leading-relaxed">
-            Real-time LightGBM &amp; Isolation Forest surveillance, multi-hop graph link analysis, and autonomous AI case forensics across{' '}
-            <span className="font-mono font-semibold text-[var(--foreground)] tabular-nums">
-              {totalTxnCount.toLocaleString()}
-            </span>{' '}
-            transactions and{' '}
-            <span className="font-mono font-semibold text-[var(--foreground)] tabular-nums">
-              {totalCustomersCount.toLocaleString()}
-            </span>{' '}
-            verified accounts.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap sm:flex-nowrap lg:flex-col items-stretch gap-2 shrink-0">
-          <Link
-            href="/investigations"
-            className="flex items-center justify-between gap-3 rounded-[10px] bg-[#38D9A9] px-4 py-2 text-xs font-semibold text-[#07130F] hover:opacity-90 transition-opacity"
-          >
-            <span className="flex items-center gap-2">
-              <FileSearch className="h-3.5 w-3.5" />
-              AI Investigation Workspace
+          <div className="flex flex-wrap gap-2 font-mono text-xs text-[var(--foreground-muted)]">
+            <span className="border border-[var(--rule)] bg-[var(--card-bg)] rounded-full px-3 py-0.5 text-[var(--foreground)] tabular-nums">
+              {totalTxnCount.toLocaleString()} TXNs
             </span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-
-          <Link
-            href="/monitoring/transactions/TXN-982173"
-            className="flex items-center justify-between gap-3 rounded-[10px] bg-[#E5534B]/12 border border-[#E5534B]/30 px-4 py-2 text-xs font-semibold text-[#F47067] hover:bg-[#E5534B]/20 transition-colors"
-          >
-            <span className="flex items-center gap-2">
-              <ShieldAlert className="h-3.5 w-3.5" />
-              Inspect TXN-982173
+            <span className="border border-[var(--rule)] bg-[var(--card-bg)] rounded-full px-3 py-0.5 text-[var(--foreground)] tabular-nums">
+              {totalCustomersCount.toLocaleString()} Wallets
             </span>
-            <ChevronRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-      </div>
-
-      {/* ── KPI Overview Grid ── */}
-      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-        <MetricCard
-          title="Transactions Indexed"
-          value={totalTxnCount.toLocaleString()}
-          subtitle="PostgreSQL Ledger"
-          trend={{ direction: 'up', value: 'Live', label: 'streaming' }}
-          icon={<Activity className="h-4 w-4" />}
-          accentColor="emerald"
-        />
-        <MetricCard
-          title="Verified Customers"
-          value={totalCustomersCount.toLocaleString()}
-          subtitle="Active Wallets Pool"
-          trend={{ direction: 'up', value: '20.5L+', label: 'kyc corpus' }}
-          icon={<Users className="h-4 w-4" />}
-          accentColor="cyan"
-        />
-        <MetricCard
-          title="Critical Risk Alerts"
-          value={criticalCount}
-          subtitle="Score >= 80.0"
-          trend={{ direction: 'neutral', value: 'Priority' }}
-          icon={<ShieldAlert className="h-4 w-4" />}
-          accentColor="rose"
-        />
-        <MetricCard
-          title="ATO Intercepts"
-          value={atoCount}
-          subtitle="WalletGuard Biometrics"
-          trend={{ direction: 'up', value: 'Active', label: 'SIM + device' }}
-          icon={<ShieldCheck className="h-4 w-4" />}
-          accentColor="amber"
-        />
-        <MetricCard
-          title="Open Investigations"
-          value={openCasesCount}
-          subtitle="Case & Maker-Checker"
-          trend={{ direction: 'neutral', value: 'Queue' }}
-          icon={<Briefcase className="h-4 w-4" />}
-          accentColor="cyan"
-        />
-        <MetricCard
-          title="System Health"
-          value={health?.status === 'ok' || !health ? 'Nominal' : String(health.status)}
-          subtitle="FastAPI + pgvector + ML"
-          trend={{ direction: 'up', value: '99.98%', label: 'uptime' }}
-          icon={<Server className="h-4 w-4" />}
-          accentColor="emerald"
-        />
-      </div>
-
-      {/* ── Controlled Synthetic Scenario Switcher ── */}
-      <DemoScenarioSwitcher />
-
-      {/* ── Priority Alerts + Investigation Queue + System Health ── */}
-      <div className="grid gap-5 lg:grid-cols-3">
-        {/* Priority Alerts */}
-        <div className="surface-card rounded-[14px] p-5">
-          <SectionHeader
-            title="Priority Alerts"
-            subtitle="Highest-severity real-time detections"
-            action={
-              <Link
-                href="/monitoring/transactions?risk_level=critical"
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#38D9A9] hover:underline"
-              >
-                All critical
-                <ChevronRight className="w-3.5 h-3.5" />
-              </Link>
-            }
-          />
-          <div className="space-y-2.5">
-            {(priorityAlerts.length > 0 ? priorityAlerts : liveTransactions).slice(0, 5).map((tx) => {
-              const code = tx.code || tx.transaction_code || tx.id;
-              return (
-                <Link
-                  key={code}
-                  href={`/monitoring/transactions/${code}`}
-                  className="block rounded-[10px] border border-[var(--card-border)] bg-[var(--background-secondary)] p-3 hover:border-[var(--card-border-hover)] transition-colors"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-semibold text-[#38D9A9]">{code}</span>
-                    <RiskBadge level={tx.risk_level || 'critical'} score={tx.risk_score} />
-                  </div>
-                  <div className="mt-1.5 flex items-center justify-between text-xs">
-                    <span className="text-[var(--foreground)] font-medium truncate">
-                      {tx.customer_name || tx.customer_code || 'Entity'}
-                    </span>
-                    <span className="font-mono font-semibold text-[var(--foreground)] tabular-nums">
-                      {formatBDT(tx.amount || tx.amount_bdt || 0)}
-                    </span>
-                  </div>
-                  <div className="mt-1 text-[10px] font-mono text-[var(--foreground-muted)] truncate">
-                    {tx.primary_signal || tx.channel || 'AML Anomaly'} · {formatDate(tx.occurred_at)}
-                  </div>
-                </Link>
-              );
-            })}
           </div>
         </div>
 
-        {/* Investigation Queue */}
-        <div className="surface-card rounded-[14px] p-5">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <Link
+            href="/investigations?txn=TXN-982173"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--foreground)] text-[var(--background)] font-medium text-xs rounded-full hover:opacity-88 transition-opacity"
+          >
+            <FileSearch className="h-3.5 w-3.5" />
+            <span>Open Case TXN-982173</span>
+          </Link>
+          <Link
+            href="/admin/audit"
+            className="inline-flex items-center gap-2 px-4 py-2.5 border border-[var(--rule)] bg-[var(--card-bg)] text-[var(--foreground)] text-xs font-medium rounded-full hover:border-[var(--card-border-hover)] transition-colors"
+          >
+            Verify Audit Ledger
+          </Link>
+        </div>
+      </div>
+
+      {/* 1. Executive KPI Strip & Risk Stratification */}
+      <section aria-label="Operational Telemetry" className="space-y-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+          <MetricCard
+            title="Transactions"
+            value={totalTxnCount.toLocaleString()}
+            subtitle="PostgreSQL ledger"
+          />
+          <MetricCard
+            title="Customer wallets"
+            value={totalCustomersCount.toLocaleString()}
+            subtitle="20.5L+ synthetic corpus"
+          />
+          <MetricCard
+            title="Critical alerts"
+            value={criticalCount}
+            subtitle="Risk score >= 80"
+          />
+          <MetricCard
+            title="ATO intercepts"
+            value={atoCount}
+            subtitle="WalletGuard telemetry"
+          />
+          <MetricCard
+            title="Open cases"
+            value={openCasesCount}
+            subtitle="Pending 4-eyes review"
+          />
+          <MetricCard
+            title="API status"
+            value={health?.status === "HEALTHY" || health?.status === "ok" || !health ? "Healthy" : String(health.status)}
+            subtitle="14.8 ms p95 latency"
+          />
+        </div>
+
+        {/* Visual Risk Stratification Strip */}
+        <div className="border border-[var(--rule)] bg-[var(--card-bg)] rounded-xl p-4 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="text-[var(--foreground)] font-medium">
+              Scored ledger stratification · <span className="font-mono text-[var(--foreground-muted)] tabular-nums">{totalScoredDist.toLocaleString()} records</span>
+            </span>
+            <div className="flex flex-wrap items-center gap-4 tabular-nums font-mono text-xs">
+              <span className="inline-flex items-center gap-1.5 text-[var(--vermilion-text)]">
+                <span className="w-2 h-2 rounded-full bg-[var(--vermilion)]" />
+                Critical {Number(dist.critical || 0).toLocaleString()}
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-amber-500">
+                <span className="w-2 h-2 rounded-full bg-amber-500" />
+                High {Number(dist.high || 0).toLocaleString()}
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-[var(--foreground-muted)]">
+                <span className="w-2 h-2 rounded-full bg-[var(--foreground-muted)]" />
+                Moderate {Number(dist.moderate || 0).toLocaleString()}
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-[var(--foreground-muted)]">
+                <span className="w-2 h-2 rounded-full bg-[var(--verdigris)]" />
+                Low {Number(dist.low || 0).toLocaleString()}
+              </span>
+            </div>
+          </div>
+          <div className="h-2 w-full bg-[var(--background)] rounded-full flex overflow-hidden">
+            <div className="bg-[var(--vermilion)] h-full" style={{ width: `${Math.max(1.5, (Number(dist.critical || 0) / totalScoredDist) * 100)}%` }} />
+            <div className="bg-amber-500 h-full" style={{ width: `${Math.max(1.5, (Number(dist.high || 0) / totalScoredDist) * 100)}%` }} />
+            <div className="bg-[var(--foreground-muted)]/60 h-full" style={{ width: `${Math.max(1.5, (Number(dist.moderate || 0) / totalScoredDist) * 100)}%` }} />
+            <div className="bg-[var(--verdigris)]/40 h-full flex-1" />
+          </div>
+        </div>
+      </section>
+
+      {/* 2. PRIORITY TRIAGE QUEUE */}
+      <section aria-label="Priority Alert Triage Queue" className="space-y-3">
+        <SectionHeader
+          index="01"
+          title="Priority triage queue"
+          subtitle="High-priority alerts awaiting disposition or escalation"
+          action={
+            triageStatusMsg ? (
+              <span className="font-mono text-xs text-[var(--verdigris-text)]">
+                ✓ {triageStatusMsg}
+              </span>
+            ) : (
+              <Link
+                href="/monitoring/transactions"
+                className="text-xs text-[var(--foreground-muted)] hover:text-[var(--foreground)] underline underline-offset-4 decoration-[var(--rule)]"
+              >
+                Full transaction ledger →
+              </Link>
+            )
+          }
+        />
+
+        <EditorialTable
+          caption={`ACTIVE QUEUE · ${triageRows.length} ITEMS SHOWN`}
+          columns={triageColumns}
+          rows={triageRows}
+          rowKey={(r) => r.code}
+          density={density}
+          onDensityChange={setDensity}
+          selectedIndex={selectedRowIdx}
+          onRowClick={(r, idx) => {
+            setSelectedRowIdx(idx);
+            router.push(`/investigations?txn=${encodeURIComponent(r.code)}`);
+          }}
+          headerActions={
+            <div className="hidden md:flex items-center gap-2 mr-2">
+              <button
+                type="button"
+                onClick={() => handleRowDisposition("approved")}
+                className="px-2.5 py-1 border border-[var(--rule)] bg-[var(--card-bg)] text-xs font-medium text-emerald-500 hover:border-emerald-500/40 rounded-lg cursor-pointer transition-colors"
+              >
+                Approve
+              </button>
+              <button
+                type="button"
+                onClick={() => handleRowDisposition("escalated")}
+                className="px-2.5 py-1 border border-rose-500/40 bg-rose-500/10 text-xs font-medium text-rose-500 hover:bg-rose-500/20 rounded-lg cursor-pointer transition-colors"
+              >
+                Escalate
+              </button>
+            </div>
+          }
+          footnote="Click any row to open the three-pane case view. Synthetic figures linked to /evals."
+        />
+      </section>
+
+      {/* 3. Controlled Synthetic Scenario Runner */}
+      <DemoScenarioSwitcher />
+
+      {/* 4. Case Custody + Agent Telemetry */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        <div className="lg:col-span-5 border border-[var(--rule)] bg-[var(--card-bg)] rounded-lg p-5">
           <SectionHeader
-            title="Investigation Queue"
-            subtitle="Active cases & Maker-Checker reviews"
+            index="02"
+            title="Active Case Custody"
+            subtitle="Open Maker-Checker dossiers"
             action={
               <Link
                 href="/investigations/cases"
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#38D9A9] hover:underline"
+                className="font-mono text-xs text-[var(--brass-text)] underline"
               >
-                Open cases
-                <ChevronRight className="w-3.5 h-3.5" />
+                All cases →
               </Link>
             }
           />
-          <div className="space-y-2.5">
+          <div className="divide-y divide-[var(--rule)]">
             {activeCases.length === 0 ? (
-              <div className="rounded-[10px] border border-[var(--card-border)] bg-[var(--background-secondary)] p-6 text-center text-xs text-[var(--foreground-muted)]">
-                No active cases loaded in queue.
-              </div>
+              <p className="py-8 text-center font-mono text-xs text-[var(--foreground-muted)]">
+                No active cases loaded.
+              </p>
             ) : (
-              activeCases.slice(0, 5).map((c: any) => {
-                const cid = c.code || c.case_code || c.id;
+              activeCases.slice(0, 5).map((c) => {
+                const code = c.code || c.case_code || `CASE-${c.id}`;
                 return (
                   <Link
-                    key={cid}
-                    href={`/investigations/cases/${cid}`}
-                    className="block rounded-[10px] border border-[var(--card-border)] bg-[var(--background-secondary)] p-3 hover:border-[var(--card-border-hover)] transition-colors"
+                    key={code}
+                    href={`/investigations/cases/${code}`}
+                    className="py-3 flex items-center justify-between gap-3 hover:bg-[var(--surface-hover)] px-2 -mx-2 transition-colors"
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs font-semibold text-[#45BFE8]">{cid}</span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[var(--surface-hover)] border border-[var(--card-border)] text-[var(--foreground-muted)] uppercase">
-                        {c.status || 'OPEN'}
-                      </span>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-xs text-[var(--brass-text)]">
+                          {code}
+                        </span>
+                        <RiskBadge level={c.priority || "high"} />
+                      </div>
+                      <p className="text-xs text-[var(--foreground)] truncate mt-1">
+                        {c.title || "Suspicious transfer investigation"}
+                      </p>
                     </div>
-                    <p className="mt-1.5 text-xs font-medium text-[var(--foreground)] truncate">
-                      {c.title || 'Financial Crime Investigation'}
-                    </p>
-                    <div className="mt-1 flex items-center justify-between text-[10px] font-mono text-[var(--foreground-muted)]">
-                      <span>Priority: {c.priority || 'HIGH'}</span>
-                      <span>{c.assigned_to || 'Unassigned'}</span>
-                    </div>
+                    <span className="font-mono text-xs uppercase text-[var(--foreground-muted)] shrink-0">
+                      {c.status || "OPEN"}
+                    </span>
                   </Link>
                 );
               })
@@ -349,269 +506,19 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* System Health & Detection Engines */}
-        <div className="surface-card rounded-[14px] p-5 flex flex-col justify-between gap-4">
-          <div>
-            <SectionHeader
-              title="System &amp; Engine Health"
-              subtitle="Live telemetry across scoring pipeline"
-              action={
-                <Link
-                  href="/observability"
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[#38D9A9] hover:underline"
-                >
-                  Service map
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </Link>
-              }
-            />
-            <div className="space-y-2.5">
-              {[
-                { name: 'LightGBM Risk Classifier', metric: 'PR-AUC 0.942', status: 'Healthy', icon: Cpu },
-                { name: 'Isolation Forest Anomaly', metric: '32 Behavioral Features', status: 'Healthy', icon: Activity },
-                { name: 'WalletGuard ATO Biometrics', metric: 'SIM-Swap + Keystroke', status: 'Healthy', icon: ShieldCheck },
-                { name: 'ScamShield Graph Engine', metric: 'Multi-hop Topology', status: 'Healthy', icon: GitBranch },
-                { name: 'PostgreSQL 21.5M Ledger', metric: 'Port 5433 Connected', status: 'Online', icon: Database },
-              ].map((svc) => {
-                const Icon = svc.icon;
-                return (
-                  <div
-                    key={svc.name}
-                    className="flex items-center justify-between gap-3 rounded-[10px] border border-[var(--card-border)] bg-[var(--background-secondary)] px-3 py-2.5"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <Icon className="w-3.5 h-3.5 text-[#45BFE8] shrink-0" />
-                      <div className="min-w-0">
-                        <div className="text-xs font-medium text-[var(--foreground)] truncate">
-                          {svc.name}
-                        </div>
-                        <div className="text-[10px] font-mono text-[var(--foreground-muted)] truncate">
-                          {svc.metric}
-                        </div>
-                      </div>
-                    </div>
-                    <span className="inline-flex items-center gap-1 text-[10px] font-mono font-semibold text-[#38D9A9] shrink-0">
-                      <CheckCircle2 className="w-3 h-3" />
-                      {svc.status}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          <Link
-            href="/analytics/models"
-            className="flex items-center justify-between rounded-[10px] border border-[var(--card-border)] bg-[var(--background-secondary)] px-3.5 py-2.5 text-xs font-medium text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:border-[var(--card-border-hover)] transition-colors"
-          >
-            <span>Inspect Model Drift &amp; TreeSHAP</span>
-            <ArrowRight className="w-3.5 h-3.5 text-[#38D9A9]" />
-          </Link>
-        </div>
-      </div>
-
-      {/* ── Live Risk Activity & Agent Replays ── */}
-      <div className="grid gap-5 lg:grid-cols-2">
-        <div className="surface-card rounded-[14px] p-5">
+        <div className="lg:col-span-7 border border-[var(--rule)] bg-[var(--card-bg)] rounded-lg p-5 space-y-6">
           <SectionHeader
-            title="Real-Time Risk Activity"
-            subtitle="Recent scored MFS & banking ledger events"
+            index="03"
+            title="AgentOps Inference Telemetry (24h)"
+            subtitle="Advisory dossier token volume and hourly spend"
             action={
-              <Link
-                href="/monitoring/transactions"
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#38D9A9] hover:underline"
-              >
-                Full ledger
-                <ChevronRight className="w-3.5 h-3.5" />
+              <Link href="/sessions" className="font-mono text-xs text-[var(--brass-text)] underline">
+                Execution traces →
               </Link>
             }
           />
-          <div className="space-y-2.5">
-            {liveTransactions.slice(0, 5).map((tx) => {
-              const code = tx.code || tx.transaction_code || tx.id;
-              return (
-                <div
-                  key={code}
-                  className="rounded-[10px] border border-[var(--card-border)] bg-[var(--background-secondary)] p-3 flex items-center justify-between gap-3 hover:border-[var(--card-border-hover)] transition-colors"
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <Link
-                        href={`/monitoring/transactions/${code}`}
-                        className="text-xs font-semibold font-mono text-[#38D9A9] hover:underline"
-                      >
-                        {code}
-                      </Link>
-                      <RiskBadge level={tx.risk_level || 'low'} score={tx.risk_score} />
-                    </div>
-                    <p className="text-xs text-[var(--foreground)] mt-1 truncate">
-                      {tx.customer_name || 'Customer'} ·{' '}
-                      <span className="font-mono font-semibold tabular-nums">
-                        {formatBDT(tx.amount || tx.amount_bdt || 0)}
-                      </span>
-                    </p>
-                    <p className="text-[10px] font-mono text-[var(--foreground-muted)] mt-0.5 truncate">
-                      {tx.wallet_code || tx.sender_wallet || '-'} → {tx.recipient_wallet_code || tx.receiver_wallet || '-'}
-                    </p>
-                  </div>
-                  <div className="text-right shrink-0 w-24">
-                    <span className="text-xs font-mono font-semibold text-[var(--foreground)] tabular-nums">
-                      {typeof tx.risk_score === 'number' ? tx.risk_score.toFixed(1) : '15.0'}
-                      <span className="text-[10px] text-[var(--foreground-muted)]">/100</span>
-                    </span>
-                    <div className="mt-1">
-                      <RiskScoreBar score={tx.risk_score || 15} showLabels={false} size="sm" />
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="surface-card rounded-[14px] p-5">
-          <SectionHeader
-            title="AgentOps Execution Stream"
-            subtitle="Recent AI forensic traces & token telemetry (sample corpus)"
-            action={
-              <Link
-                href="/sessions"
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#38D9A9] hover:underline"
-              >
-                AgentOps
-                <ChevronRight className="w-3.5 h-3.5" />
-              </Link>
-            }
-          />
-          <div className="space-y-2.5">
-            {mockSessions.slice(0, 5).map((s) => (
-              <Link
-                key={s.id}
-                href={`/sessions/${s.id}`}
-                className="rounded-[10px] border border-[var(--card-border)] bg-[var(--background-secondary)] p-3 flex items-center justify-between gap-3 hover:border-[var(--card-border-hover)] transition-colors"
-              >
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs font-semibold font-mono text-[#45BFE8]">
-                      {s.id.slice(0, 10)}…
-                    </span>
-                    <FrameworkBadge framework={s.framework} />
-                    <StatusBadge status={s.status} />
-                  </div>
-                  <p className="text-xs font-medium text-[var(--foreground)] mt-1 truncate">
-                    {s.agentName}
-                  </p>
-                  <p className="text-[10px] font-mono text-[var(--foreground-muted)] mt-0.5 tabular-nums">
-                    {s.events} events · ${s.cost.toFixed(4)} · {s.duration}
-                  </p>
-                </div>
-                <ChevronRight className="h-4 w-4 text-[var(--foreground-muted)] shrink-0" />
-              </Link>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* ── Observability Charts Row ── */}
-      <div className="grid gap-5 lg:grid-cols-3">
-        <div className="lg:col-span-2 surface-card rounded-[14px] p-5">
-          <SectionHeader
-            title="Token &amp; Inference Telemetry (24h)"
-            subtitle="Prompt vs completion throughput across AI forensic agents"
-            action={<span className="text-xs font-mono text-[#38D9A9] tabular-nums">Cached: 68.4%</span>}
-          />
-          <TokenUsageChart data={mockTokenUsage} height={220} />
-        </div>
-
-        <div className="surface-card rounded-[14px] p-5">
-          <SectionHeader
-            title="Orchestrator Mix"
-            subtitle="Agent execution framework split"
-          />
-          <ResponsiveContainer width="100%" height={220}>
-            <PieChart>
-              <Pie
-                data={mockFrameworkDistribution}
-                cx="50%"
-                cy="45%"
-                innerRadius={52}
-                outerRadius={76}
-                paddingAngle={3}
-                dataKey="value"
-              >
-                {mockFrameworkDistribution.map((entry, i) => (
-                  <Cell
-                    key={entry.name}
-                    fill={PIE_COLORS[i % PIE_COLORS.length]}
-                    stroke="#0D1118"
-                    strokeWidth={2}
-                  />
-                ))}
-              </Pie>
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: '#0D1118',
-                  borderColor: 'rgba(255,255,255,0.1)',
-                  borderRadius: 10,
-                  fontSize: 12,
-                  color: '#F1F5F9',
-                }}
-              />
-              <Legend wrapperStyle={{ fontSize: 11, color: '#8B97A8', paddingTop: 4 }} />
-            </PieChart>
-          </ResponsiveContainer>
-        </div>
-      </div>
-
-      {/* ── Agent Activity & Inference Cost ── */}
-      <div className="grid gap-5 lg:grid-cols-2">
-        <div className="surface-card rounded-[14px] p-5">
-          <SectionHeader
-            title="Top Autonomous Agents"
-            subtitle="Sessions dispatched per investigative workflow"
-          />
-          <ResponsiveContainer width="100%" height={200}>
-            <BarChart
-              data={mockTopAgents}
-              layout="vertical"
-              margin={{ left: 0, right: 12, top: 0, bottom: 0 }}
-            >
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" horizontal={false} />
-              <XAxis
-                type="number"
-                tick={{ fill: '#8B97A8', fontSize: 11 }}
-                axisLine={false}
-                tickLine={false}
-              />
-              <YAxis
-                dataKey="name"
-                type="category"
-                width={125}
-                tick={{ fill: '#F1F5F9', fontSize: 11 }}
-                axisLine={false}
-                tickLine={false}
-              />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: '#0D1118',
-                  borderColor: 'rgba(255,255,255,0.1)',
-                  borderRadius: 10,
-                  fontSize: 12,
-                  color: '#F1F5F9',
-                }}
-              />
-              <Bar dataKey="sessions" fill="#38D9A9" radius={[0, 6, 6, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-
-        <div className="surface-card rounded-[14px] p-5">
-          <SectionHeader
-            title="Inference Cost Trend"
-            subtitle="Hourly LLM forensic synthesis spend"
-            action={<span className="text-xs font-mono text-[var(--foreground-muted)] tabular-nums">Avg $3.51/hr</span>}
-          />
-          <CostTrendLine data={mockCostTrend} height={200} />
+          <TokenUsageChart data={mockTokenUsage} height={190} />
+          <CostTrendLine data={mockCostTrend} height={150} />
         </div>
       </div>
     </div>

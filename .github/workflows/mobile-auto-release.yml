@@ -1,0 +1,108 @@
+name: Mobile Auto-Release (OTA + APK)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "mobile/**"
+      - ".github/workflows/mobile-auto-release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish-mobile:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Extract git metadata
+        id: meta
+        run: |
+          SHA="${{ github.sha }}"
+          SHORT="${SHA:0:7}"
+          MSG=$(git log -1 --pretty=%s | tr '"' "'" | head -c 120)
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "short=$SHORT" >> "$GITHUB_OUTPUT"
+          echo "msg=$MSG" >> "$GITHUB_OUTPUT"
+          echo "built_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+
+      - name: Build mobile web bundle & manifest.json
+        working-directory: mobile
+        env:
+          VITE_GIT_SHA: ${{ steps.meta.outputs.sha }}
+          VITE_GIT_MESSAGE: ${{ steps.meta.outputs.msg }}
+          VITE_BUILD_TIME: ${{ steps.meta.outputs.built_at }}
+          VITE_NATIVE_VERSION: "1"
+          VITE_GITHUB_REPO: ${{ github.repository }}
+          VITE_RELEASE_TAG: mobile-latest
+        run: |
+          npm ci
+          npm run build
+          (cd dist && zip -r ../ota-bundle.zip .)
+          npx cap sync android
+
+      - name: Configure optional release keystore
+        id: keystore
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        working-directory: mobile/android
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > upload-keystore.jks
+          echo "has_release_key=true" >> "$GITHUB_OUTPUT"
+
+      - name: Build Android APK
+        working-directory: mobile/android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ steps.keystore.outputs.has_release_key == 'true' && 'upload-keystore.jks' || '' }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          if [ -n "$ANDROID_KEYSTORE_PATH" ]; then
+            ./gradlew assembleRelease
+            cp app/build/outputs/apk/release/app-release.apk ../nexusguard-mobile.apk
+          else
+            ./gradlew assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk ../nexusguard-mobile.apk
+          fi
+
+      - name: Publish rolling mobile-latest release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: mobile-latest
+          name: "NexusGuard Mobile (Latest Git Auto-Sync)"
+          body: |
+            Automated build from commit `${{ steps.meta.outputs.sha }}`:
+            > ${{ steps.meta.outputs.msg }}
+
+            - **Direct APK**: install `nexusguard-mobile.apk` on Android.
+            - **Auto-Sync OTA**: already-installed phones automatically pull `ota-bundle.zip` on launch via `manifest.json`.
+          prerelease: false
+          make_latest: true
+          files: |
+            mobile/dist/manifest.json
+            mobile/ota-bundle.zip
+            mobile/nexusguard-mobile.apk

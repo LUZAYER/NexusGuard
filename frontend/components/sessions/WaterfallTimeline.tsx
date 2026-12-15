@@ -29,12 +29,12 @@ interface WaterfallTimelineProps {
 }
 
 const typeConfig: Record<EventType, { color: string; label: string; bg: string }> = {
-  llm: { color: 'bg-indigo-500', label: 'LLM', bg: 'bg-indigo-500/10 text-indigo-400' },
-  tool: { color: 'bg-cyan-500', label: 'Tool', bg: 'bg-cyan-500/10 text-cyan-400' },
-  handoff: { color: 'bg-violet-500', label: 'Handoff', bg: 'bg-violet-500/10 text-violet-400' },
-  retrieval: { color: 'bg-emerald-500', label: 'Retrieval', bg: 'bg-emerald-500/10 text-emerald-400' },
-  error: { color: 'bg-red-500', label: 'Error', bg: 'bg-red-500/10 text-red-400' },
-  agent: { color: 'bg-amber-500', label: 'Agent', bg: 'bg-amber-500/10 text-amber-400' },
+  llm: { color: "bg-[var(--brass)]", label: "LLM", bg: "border border-[var(--rule)] text-[var(--brass-text)]" },
+  tool: { color: "bg-[var(--verdigris)]", label: "Tool", bg: "border border-[var(--rule)] text-[var(--verdigris-text)]" },
+  handoff: { color: "bg-[var(--bone-dim)]", label: "Handoff", bg: "border border-[var(--rule)] text-[var(--foreground)]" },
+  retrieval: { color: "bg-[var(--verdigris)]", label: "Retrieval", bg: "border border-[var(--rule)] text-[var(--verdigris-text)]" },
+  error: { color: "bg-[var(--vermilion)]", label: "Error", bg: "border border-[var(--vermilion)] text-[var(--vermilion-text)]" },
+  agent: { color: "bg-[var(--brass)]", label: "Agent", bg: "border border-[var(--rule)] text-[var(--brass-text)]" },
 };
 
 function formatDuration(ms: number): string {
@@ -89,7 +89,7 @@ function EventRow({ event, totalDurationMs, onSelect, selectedId, depth = 0 }: E
           ) : (
             <span className="w-3.5" />
           )}
-          <span className={clsx('rounded px-1.5 py-0.5 text-[10px] font-medium', cfg.bg)}>
+          <span className={clsx('rounded px-1.5 py-0.5 text-xs font-medium', cfg.bg)}>
             {cfg.label}
           </span>
           <span className="truncate text-xs text-slate-300">{event.name}</span>
@@ -106,13 +106,13 @@ function EventRow({ event, totalDurationMs, onSelect, selectedId, depth = 0 }: E
               style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
             />
           </div>
-          <span className="absolute right-0 top-0 text-[10px] text-slate-500">
+          <span className="absolute right-0 top-0 text-xs text-slate-500">
             {formatDuration(event.durationMs)}
           </span>
         </div>
 
         {/* Cost */}
-        <div className="ml-3 w-16 shrink-0 text-right text-[10px] text-slate-500">
+        <div className="ml-3 w-16 shrink-0 text-right text-xs text-slate-500">
           {event.cost != null ? `$${event.cost.toFixed(4)}` : '—'}
         </div>
       </div>
@@ -150,9 +150,9 @@ export function WaterfallTimeline({
   );
 
   return (
-    <div className={clsx('overflow-hidden rounded-xl border border-slate-800 bg-slate-900/50', className)}>
+    <div className={clsx("overflow-hidden rounded-lg border border-[var(--rule)] bg-[var(--card-bg)]", className)}>
       {/* Column headers */}
-      <div className="flex items-center border-b border-slate-800 bg-slate-900 px-3 py-2 text-[10px] font-medium uppercase tracking-wider text-slate-500">
+      <div className="flex items-center border-b border-slate-800 bg-slate-900 px-3 py-2 text-xs font-medium uppercase tracking-wider text-slate-500">
         <div style={{ width: 280 }} className="shrink-0">
           Span
         </div>
@@ -162,7 +162,7 @@ export function WaterfallTimeline({
             {ticks.map((t) => (
               <span
                 key={t}
-                className="absolute text-[10px] text-slate-600"
+                className="absolute text-xs text-slate-600"
                 style={{ left: `${(t / totalDuration) * 100}%` }}
               >
                 {formatDuration(t)}
@@ -187,7 +187,7 @@ export function WaterfallTimeline({
       </div>
 
       {/* Footer */}
-      <div className="flex items-center justify-between border-t border-slate-800 bg-slate-900 px-4 py-2 text-[11px] text-slate-500">
+      <div className="flex items-center justify-between border-t border-slate-800 bg-slate-900 px-4 py-2 text-xs text-slate-500">
         <span>{events.length} spans</span>
         <span>Total: {formatDuration(totalDuration)}</span>
       </div>

@@ -56,11 +56,11 @@ export default function SessionsPage({
   const totalCost = mockSessions.reduce((acc, s) => acc + s.cost, 0);
 
   return (
-    <div className="space-y-5 max-w-7xl mx-auto pb-10">
+    <div className="space-y-5 w-full pb-10">
       <AgentOpsNav />
 
       {/* Header */}
-      <div className="surface-card rounded-[14px] p-5 flex flex-wrap items-center justify-between gap-4">
+      <div className="surface-card rounded-lg p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-xl font-semibold text-[var(--foreground)]">AgentOps Sessions</h1>
           <p className="mt-0.5 text-xs text-[var(--foreground-muted)]">
@@ -69,9 +69,9 @@ export default function SessionsPage({
         </div>
         <button
           type="button"
-          className="flex items-center gap-2 rounded-[9px] border border-[var(--card-border)] bg-[var(--background-secondary)] px-3 py-2 text-xs font-medium text-[var(--foreground)] hover:border-[#789DBB]/40 transition-colors cursor-pointer"
+          className="flex items-center gap-2 rounded-lg border border-[var(--card-border)] bg-[var(--background-secondary)] px-3 py-2 text-xs font-medium text-[var(--foreground)] hover:border-[var(--brass)]/40 transition-colors cursor-pointer"
         >
-          <Download className="h-3.5 w-3.5 text-[#789DBB]" />
+          <Download className="h-3.5 w-3.5 text-[var(--brass)]" />
           Export Runs
         </button>
       </div>
@@ -144,7 +144,7 @@ export default function SessionsPage({
       </div>
 
       {/* Table */}
-      <div className="overflow-hidden rounded-xl border border-slate-800/60 bg-slate-900/50">
+      <div className="overflow-hidden rounded-lg border border-slate-800/60 bg-slate-900/50">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -162,7 +162,7 @@ export default function SessionsPage({
                 ].map((h) => (
                   <th
                     key={h}
-                    className="px-4 py-3 text-left text-[10px] font-semibold uppercase tracking-wider text-slate-500"
+                    className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500"
                   >
                     {h}
                   </th>
@@ -178,7 +178,7 @@ export default function SessionsPage({
                   <td className="px-4 py-3">
                     <Link
                       href={`/sessions/${s.id}`}
-                      className="font-mono text-xs text-indigo-400 hover:text-indigo-300 hover:underline"
+                      className="font-mono text-xs text-[var(--brass-text)] hover:text-[var(--brass-text)] hover:underline"
                     >
                       {s.id.slice(0, 12)}…
                     </Link>

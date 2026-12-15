@@ -45,7 +45,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     clearance: 'Clearance L4 · Super Admin',
     bio: 'Pioneered sub-25ms dual machine learning scoring pipelines and local TreeSHAP reason-code attribution. Ex-central bank financial crime advisor.',
     avatarText: 'RI',
-    accentColor: 'from-amber-500 to-rose-600',
+    accentColor: 'border-[var(--brass)] text-[var(--brass-text)]',
     skills: ['Dual ML Architecture', 'TreeSHAP', 'Regulatory Liaison', 'FastAPI'],
   },
   {
@@ -57,7 +57,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     clearance: 'Clearance L3 · Forensic Lead',
     bio: 'Specialized in FATF Recommendations 10/16 and Bangladesh Bank MFS regulations. Author of the autonomous LangGraph SAR dossier generator.',
     avatarText: 'SJ',
-    accentColor: 'from-cyan-500 to-blue-600',
+    accentColor: 'border-[var(--verdigris)] text-[var(--verdigris-text)]',
     skills: ['LangGraph Agents', 'BFIU Typologies', 'SAR Generation', 'Prompt Defense'],
   },
   {
@@ -69,7 +69,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     clearance: 'Clearance L3 · ML Ops',
     bio: 'Engineered NetworkX multi-hop cyclic graph traversals, PageRank centrality, and real-time Isolation Forest zero-day anomaly detectors.',
     avatarText: 'MB',
-    accentColor: 'from-emerald-500 to-teal-600',
+    accentColor: 'border-[var(--verdigris)] text-[var(--verdigris-text)]',
     skills: ['NetworkX', 'Isolation Forest', 'pgvector RAG', 'LightGBM Tuning'],
   },
   {
@@ -81,7 +81,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     clearance: 'Clearance L2 · SOC Triage',
     bio: 'Directs the 24/7 transaction stream intercept queue, human-in-the-loop approvals, and WalletGuard behavioral biometric hardware pairing validation.',
     avatarText: 'RM',
-    accentColor: 'from-purple-500 to-indigo-600',
+    accentColor: 'border-[var(--brass)] text-[var(--brass-text)]',
     skills: ['WalletGuard Biometrics', 'Stream Triage', 'Incident Response', 'Redis Queues'],
   },
 ];

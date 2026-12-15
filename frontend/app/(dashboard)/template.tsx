@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React, { useEffect, useState } from 'react';
-import { usePathname } from 'next/navigation';
+import React from "react";
+import { usePathname } from "next/navigation";
 
 export default function DashboardTemplate({
   children,
@@ -9,23 +9,10 @@ export default function DashboardTemplate({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const [animating, setAnimating] = useState(true);
-
-  useEffect(() => {
-    setAnimating(true);
-    const timer = setTimeout(() => {
-      setAnimating(false);
-    }, 450);
-
-    return () => clearTimeout(timer);
-  }, [pathname]);
 
   return (
-    <>
-      {animating && <div className="laser-progress-bar" />}
-      <div key={pathname} className="page-transition-enter min-h-full">
-        {children}
-      </div>
-    </>
+    <div key={pathname} className="page-transition-enter min-h-full">
+      {children}
+    </div>
   );
 }
