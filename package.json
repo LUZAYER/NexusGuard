@@ -4,7 +4,7 @@
   "private": true,
   "description": "NexusGuard Enterprise Financial Crime Management System (FCMS) root workspace wrapper",
   "scripts": {
-    "dev": "npm --prefix frontend run dev",
+    "dev": "bash ./dev.sh",
     "build": "npm --prefix frontend run build",
     "start": "npm --prefix frontend run start",
     "lint": "npm --prefix frontend run lint",

@@ -9,6 +9,8 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy import func, select
+from sqlalchemy.exc import OperationalError
 
 from backend.api.v1.audit import router as audit_router
 from backend.api.v1.auth import router as auth_router
@@ -26,16 +28,34 @@ from backend.api.v1.walletguard import router as walletguard_router
 from backend.core.config import get_settings
 from backend.core.exceptions import SentinelError
 from backend.core.logging import configure_logging
+from backend.database.seed import seed_access_control
+from backend.database.session import get_engine, session_scope
+from backend.models import Base, RoleModel
 
 configure_logging()
 log = logging.getLogger("nexusguard.api")
+
+
+def _bootstrap_database() -> None:
+    """Ensure core tables and RBAC roles/users exist on fresh deployments (e.g. Render)."""
+    try:
+        engine = get_engine()
+        Base.metadata.create_all(engine)
+        with session_scope() as db:
+            role_count = db.scalar(select(func.count(RoleModel.id))) or 0
+            if role_count == 0:
+                seed_access_control(db)
+                log.info("Initialized RBAC roles and default operator accounts.")
+    except Exception as exc:
+        log.warning(f"Database bootstrap skipped or unavailable at startup: {exc}")
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     log.info("Starting NEXUSGUARD Financial Crime Intelligence Platform API")
     settings = get_settings()
-    log.info(f"Environment: {settings.environment} | Database: {settings.database_url}")
+    log.info(f"Environment: {settings.environment}")
+    _bootstrap_database()
     yield
     log.info("Shutting down NEXUSGUARD API")
 
@@ -49,10 +69,10 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
-# CORS Middleware
+# CORS Middleware (use explicit allowed origins so credentialed browser requests work)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=get_settings().cors_origin_list,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -102,6 +122,20 @@ async def http_exception_handler(request: Request, exc: HTTPException):
             "error": "http_error",
             "message": exc.detail,
             "request_id": getattr(request.state, "request_id", None),
+        },
+    )
+
+
+@app.exception_handler(OperationalError)
+async def database_unavailable_handler(request: Request, exc: OperationalError):
+    req_id = getattr(request.state, "request_id", None)
+    log.error(f"Database connection error [{req_id}]: {exc}")
+    return JSONResponse(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        content={
+            "error": "database_unavailable",
+            "message": "Database connection failed. Ensure PostgreSQL is running and DATABASE_URL is configured.",
+            "request_id": req_id,
         },
     )
 

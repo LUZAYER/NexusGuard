@@ -4,9 +4,13 @@
  * and investigation workflows function immediately without external server dependencies.
  */
 
+const SSR_BACKEND_URL = (
+  process.env.BACKEND_INTERNAL_URL || "http://127.0.0.1:8000"
+).replace(/\/+$/, "");
+
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ||
-  (typeof window !== "undefined" ? "/api/v1" : "http://127.0.0.1:8000/api/v1");
+  (typeof window !== "undefined" ? "/api/v1" : `${SSR_BACKEND_URL}/api/v1`);
 
 export class ApiError extends Error {
   constructor(public status: number, message: string, public data?: unknown) {
@@ -5486,11 +5490,19 @@ async function apiRequest<T>(endpoint: string, options: RequestInit = {}): Promi
     if (!res.ok) {
       let detail = `HTTP ${res.status}`;
       let payload: any = null;
-      try {
-        payload = await res.json();
-        detail = payload?.message || payload?.detail || detail;
-      } catch {
-        // ignore JSON parse failure
+      const rawText = await res.text();
+      if (rawText) {
+        try {
+          payload = JSON.parse(rawText);
+          detail = payload?.message || payload?.detail || detail;
+        } catch {
+          if (res.status >= 500 && rawText.trim() === "Internal Server Error") {
+            detail =
+              "Backend API is unreachable (HTTP 500). Start the FastAPI server (`./up.sh` or `npm run dev`) or set BACKEND_INTERNAL_URL.";
+          } else {
+            detail = rawText.slice(0, 200);
+          }
+        }
       }
       if (res.status === 401 && typeof window !== "undefined") {
         window.dispatchEvent(new CustomEvent("nexusguard:unauthorized"));

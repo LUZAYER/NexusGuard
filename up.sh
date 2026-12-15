@@ -119,6 +119,25 @@ check_prerequisites() {
     echo -e "${RED}[✗] Node.js is required but not installed.${NC}"
     exit 1
   fi
+
+  # 4. PostgreSQL (start sentinelflow-pg Docker container if local 5433 is down)
+  if ! pg_isready -h 127.0.0.1 -p 5433 >/dev/null 2>&1; then
+    if command -v docker >/dev/null 2>&1 && docker ps -a --format '{{.Names}}' 2>/dev/null | grep -qx "sentinelflow-pg"; then
+      echo -e "${YELLOW}[*] Starting stopped PostgreSQL container (sentinelflow-pg)...${NC}"
+      docker start sentinelflow-pg >/dev/null
+      for _ in $(seq 1 15); do
+        if pg_isready -h 127.0.0.1 -p 5433 >/dev/null 2>&1; then
+          break
+        fi
+        sleep 1
+      done
+    fi
+  fi
+  if pg_isready -h 127.0.0.1 -p 5433 >/dev/null 2>&1; then
+    echo -e "${GREEN}[✓] PostgreSQL:${NC} accepting connections on 127.0.0.1:5433"
+  else
+    echo -e "${YELLOW}[!] PostgreSQL on 127.0.0.1:5433 did not respond (verify DATABASE_URL in .env)${NC}"
+  fi
 }
 
 start_backend() {
