@@ -9,7 +9,6 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from sqlalchemy import func, select
 from sqlalchemy.exc import OperationalError
 
 from backend.api.v1.audit import router as audit_router
@@ -30,22 +29,20 @@ from backend.core.exceptions import SentinelError
 from backend.core.logging import configure_logging
 from backend.database.seed import seed_access_control
 from backend.database.session import get_engine, session_scope
-from backend.models import Base, RoleModel
+from backend.models import Base
 
 configure_logging()
 log = logging.getLogger("nexusguard.api")
 
 
 def _bootstrap_database() -> None:
-    """Ensure core tables and RBAC roles/users exist on fresh deployments (e.g. Render)."""
+    """Ensure core tables, RBAC roles/permissions, and built-in demo users stay synchronized on startup."""
     try:
         engine = get_engine()
         Base.metadata.create_all(engine)
         with session_scope() as db:
-            role_count = db.scalar(select(func.count(RoleModel.id))) or 0
-            if role_count == 0:
-                seed_access_control(db)
-                log.info("Initialized RBAC roles and default operator accounts.")
+            seed_access_control(db)
+            log.info("Synchronized RBAC roles, permissions, and seed operator accounts.")
     except Exception as exc:
         log.warning(f"Database bootstrap skipped or unavailable at startup: {exc}")
 
