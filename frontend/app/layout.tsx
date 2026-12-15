@@ -1,49 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Instrument_Serif,
-  Inter,
-  JetBrains_Mono,
-  Noto_Sans_Bengali,
-  Plus_Jakarta_Sans,
-} from "next/font/google";
+import "@fontsource/instrument-serif/400.css";
+import "@fontsource/instrument-serif/400-italic.css";
+import "@fontsource/plus-jakarta-sans/500.css";
+import "@fontsource/plus-jakarta-sans/600.css";
+import "@fontsource/plus-jakarta-sans/700.css";
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/500.css";
+import "@fontsource/inter/600.css";
+import "@fontsource/jetbrains-mono/400.css";
+import "@fontsource/jetbrains-mono/500.css";
+import "@fontsource/jetbrains-mono/600.css";
+import "@fontsource/noto-sans-bengali/400.css";
+import "@fontsource/noto-sans-bengali/600.css";
 import "./globals.css";
 import { AppProviders } from "@/components/providers/AppProviders";
-
-const editorialSerif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: ["400"],
-  style: ["normal", "italic"],
-  variable: "--font-serif",
-  display: "swap",
-});
-
-const displaySans = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-display",
-  display: "swap",
-});
-
-const bodySans = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-sans",
-  display: "swap",
-});
-
-const dataMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-mono",
-  display: "swap",
-});
-
-const bengaliSans = Noto_Sans_Bengali({
-  subsets: ["bengali", "latin"],
-  weight: ["400", "600"],
-  variable: "--font-bengali",
-  display: "swap",
-});
 
 const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL || "https://nexusguard.luzayer.xyz"
@@ -117,10 +87,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${editorialSerif.variable} ${displaySans.variable} ${bodySans.variable} ${dataMono.variable} ${bengaliSans.variable} dark`}
-    >
+    <html lang="en" className="dark">
       <body className="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen flex flex-col relative">
         <AppProviders>
           <div className="relative z-10 flex-1 flex flex-col">{children}</div>

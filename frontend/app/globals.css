@@ -58,6 +58,12 @@ html.theme-obsidian,
   --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --motion-fast: 150ms;
   --motion-base: 220ms;
+
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-display: "Plus Jakarta Sans", "Inter", sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-bengali: "Noto Sans Bengali", "Inter", sans-serif;
 }
 
 /* ── Light Warm Stone Paper Mode ───────────────────────────────────────── */
