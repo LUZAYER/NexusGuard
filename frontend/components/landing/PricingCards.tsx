@@ -80,28 +80,33 @@ export default function PricingCards({ annual = false }: PricingCardsProps) {
   });
 
   return (
-    <div className="border border-[var(--rule)] bg-[var(--card-bg)] rounded-xl overflow-x-auto">
-      <table className="w-full border-collapse text-left text-xs sm:text-[13px]">
+    <div className="rounded-2xl surface-elevated overflow-x-auto">
+      <table className="w-full border-collapse text-left text-sm">
         <thead>
-          <tr className="border-b border-[var(--rule)] bg-[var(--background)]">
-            <th className="py-4 px-4 text-xs font-medium text-[var(--foreground-muted)] w-[34%]">
+          <tr className="border-b border-[var(--rule)] bg-[var(--background)]/85">
+            <th className="py-5 px-5 text-sm font-medium text-[var(--foreground-muted)] w-[34%]">
               Specification
             </th>
-            <th className="py-4 px-4 font-display text-base font-medium text-[var(--foreground)] border-l border-[var(--rule)] w-[22%]">
+            <th className="py-5 px-5 font-display text-lg font-medium text-[var(--foreground)] border-l border-[var(--rule)] w-[22%]">
               FinTech Pilot
-              <span className="block text-xs font-normal text-[var(--foreground-muted)] mt-1">
+              <span className="block text-sm font-normal text-[var(--foreground-muted)] mt-1">
                 Wallets &amp; sandbox
               </span>
             </th>
-            <th className="py-4 px-4 font-display text-base font-medium text-[var(--accent-primary)] border-l border-[var(--rule)] w-[22%]">
-              Enterprise Core
-              <span className="block text-xs font-normal text-[var(--foreground-muted)] mt-1">
+            <th className="relative py-5 px-5 font-display text-lg font-medium text-[var(--accent-primary)] border-l border-[var(--rule)] w-[22%] bg-[var(--accent-subtle)]/40">
+              <div className="flex items-center justify-between gap-2">
+                <span>Enterprise Core</span>
+                <span className="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full border border-[var(--accent-primary)]/40 bg-[var(--accent-subtle)] text-[var(--accent-primary)]">
+                  Recommended
+                </span>
+              </div>
+              <span className="block text-sm font-normal text-[var(--foreground-muted)] mt-1">
                 MFS &amp; commercial banks
               </span>
             </th>
-            <th className="py-4 px-4 font-display text-base font-medium text-[var(--foreground)] border-l border-[var(--rule)] w-[22%]">
+            <th className="py-5 px-5 font-display text-lg font-medium text-[var(--foreground)] border-l border-[var(--rule)] w-[22%]">
               Sovereign Bank
-              <span className="block text-xs font-normal text-[var(--foreground-muted)] mt-1">
+              <span className="block text-sm font-normal text-[var(--foreground-muted)] mt-1">
                 Air-gapped on-premise
               </span>
             </th>
@@ -115,11 +120,11 @@ export default function PricingCards({ annual = false }: PricingCardsProps) {
                 key={row.capability}
                 className="hover:bg-[var(--surface-hover)] transition-colors"
               >
-                <td className="py-3 px-4 font-medium text-[var(--foreground)]">
+                <td className="py-3.5 px-5 font-medium text-[var(--foreground)]">
                   {row.capability}
                 </td>
                 <td
-                  className={`py-3 px-4 border-l border-[var(--rule)] font-mono text-xs tabular-nums ${
+                  className={`py-3.5 px-5 border-l border-[var(--rule)] font-mono text-sm tabular-nums ${
                     isPrice
                       ? "text-[var(--foreground)] font-medium"
                       : "text-[var(--foreground-muted)]"
@@ -128,18 +133,18 @@ export default function PricingCards({ annual = false }: PricingCardsProps) {
                   {row.pilot}
                 </td>
                 <td
-                  className={`py-3 px-4 border-l border-[var(--rule)] font-mono text-xs tabular-nums ${
+                  className={`py-3.5 px-5 border-l border-[var(--rule)] bg-[var(--accent-subtle)]/20 font-mono text-sm tabular-nums ${
                     isPrice
-                      ? "text-[var(--brass-text)] font-medium"
+                      ? "text-[var(--accent-primary)] font-semibold"
                       : "text-[var(--foreground)]"
                   }`}
                 >
                   {row.enterprise}
                 </td>
                 <td
-                  className={`py-3 px-4 border-l border-[var(--rule)] font-mono text-xs tabular-nums ${
+                  className={`py-3.5 px-5 border-l border-[var(--rule)] font-mono text-sm tabular-nums ${
                     isPrice
-                      ? "text-[var(--foreground)] font-medium"
+                      ? "text-[var(--verdigris-text)] font-medium"
                       : "text-[var(--foreground-muted)]"
                   }`}
                 >
@@ -148,30 +153,30 @@ export default function PricingCards({ annual = false }: PricingCardsProps) {
               </tr>
             );
           })}
-          <tr className="bg-[var(--background)]">
-            <td className="py-4 px-4 text-xs font-medium text-[var(--foreground-muted)]">
+          <tr className="bg-[var(--background)]/85">
+            <td className="py-4 px-5 text-sm font-medium text-[var(--foreground-muted)]">
               Next step
             </td>
-            <td className="py-4 px-4 border-l border-[var(--rule)]">
+            <td className="py-4 px-5 border-l border-[var(--rule)]">
               <Link
                 href="/demo?tier=pilot"
-                className="inline-block px-4 py-2 border border-[var(--rule)] text-[var(--foreground)] text-xs font-medium rounded-full hover:border-[var(--card-border-hover)] transition-colors"
+                className="inline-block px-4 py-2 border border-[var(--rule)] bg-[var(--card-bg)] text-[var(--foreground)] text-sm font-medium rounded-full hover:border-[var(--accent-primary)] shadow-xs transition-colors"
               >
                 Request pilot demo
               </Link>
             </td>
-            <td className="py-4 px-4 border-l border-[var(--rule)]">
+            <td className="py-4 px-5 border-l border-[var(--rule)] bg-[var(--accent-subtle)]/20">
               <Link
                 href="/demo?tier=enterprise"
-                className="inline-block px-4 py-2 bg-[var(--foreground)] text-[var(--background)] text-xs font-medium rounded-full hover:opacity-88 transition-opacity"
+                className="inline-block px-5 py-2.5 btn-accent-primary text-sm font-medium rounded-full"
               >
                 Schedule walkthrough
               </Link>
             </td>
-            <td className="py-4 px-4 border-l border-[var(--rule)]">
+            <td className="py-4 px-5 border-l border-[var(--rule)]">
               <Link
                 href="/demo?tier=sovereign"
-                className="inline-block px-4 py-2 border border-[var(--rule)] text-[var(--foreground)] text-xs font-medium rounded-full hover:border-[var(--card-border-hover)] transition-colors"
+                className="inline-block px-4 py-2 border border-[var(--rule)] bg-[var(--card-bg)] text-[var(--foreground)] text-sm font-medium rounded-full hover:border-[var(--verdigris)] shadow-xs transition-colors"
               >
                 Request sovereign brief
               </Link>

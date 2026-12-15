@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { clsx } from "clsx";
 import {
@@ -230,7 +231,14 @@ export function Sidebar({ mobileOpen = false, onMobileClose }: SidebarProps) {
             className="flex items-center gap-2.5 min-w-0 group"
             title="NexusGuard Command Center"
           >
-            <span className="h-2 w-2 rounded-full bg-[var(--accent-primary)] shrink-0 transition-transform group-hover:scale-125" />
+            <Image
+              src="/logo.png"
+              alt="NexusGuard"
+              width={26}
+              height={26}
+              className="object-contain shrink-0"
+              priority
+            />
             {!isCompact && (
               <div className="min-w-0">
                 <span className="font-display font-medium text-base tracking-tight text-[var(--foreground)] block leading-none">

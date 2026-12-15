@@ -2,6 +2,7 @@
 
 import { Suspense, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth, OperatorPreset } from "@/context/AuthContext";
 import { ArrowRight, Lock, Mail } from "lucide-react";
@@ -57,12 +58,12 @@ function LoginContent() {
         <ThemeToggle variant="icon" />
       </div>
       <div className="w-full max-w-md space-y-7">
-        <div className="space-y-2.5">
-          <Link href="/" className="inline-flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-[var(--accent-primary)]" />
-            <span className="font-display text-base font-medium tracking-tight">NexusGuard</span>
+        <div className="space-y-3">
+          <Link href="/" className="inline-flex items-center gap-2.5">
+            <Image src="/logo.png" alt="NexusGuard" width={28} height={28} className="object-contain" priority />
+            <span className="font-display text-lg font-medium tracking-tight">NexusGuard</span>
           </Link>
-          <h1 className="font-serif-editorial text-4xl sm:text-[44px] leading-[1.02] font-normal tracking-tight">
+          <h1 className="font-serif-editorial text-4xl sm:text-[46px] leading-[1.02] font-normal tracking-tight">
             Operator <em className="italic text-[var(--accent-primary)] font-normal">clearance</em>.
           </h1>
         </div>

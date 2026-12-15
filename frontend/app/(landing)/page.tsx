@@ -5,8 +5,8 @@ import HeroSection from "@/components/landing/HeroSection";
 import IntegrationsReel from "@/components/landing/IntegrationsReel";
 import SpatialScrollSection from "@/components/landing/SpatialScrollSection";
 import HomepageTelemetrySection from "@/components/landing/HomepageTelemetrySection";
-import PlatformShowcase from "@/components/landing/PlatformShowcase";
 import PricingSection from "@/components/landing/PricingSection";
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
 const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL || "https://nexusguard.luzayer.xyz"
@@ -15,11 +15,11 @@ const SITE_URL = (
 export const metadata: Metadata = {
   title: "NexusGuard — Financial Crime Intelligence for Banks & MFS",
   description:
-    "Sub-15ms LightGBM ensemble scoring, 4-hop graph forensics, account integrity defense, and dual-control BFIU compliance built for banking and Mobile Financial Services.",
+    "Sub-15ms LightGBM ensemble scoring, multi-hop graph resolution, account integrity defense, and dual-control BFIU compliance built for banking and Mobile Financial Services.",
   openGraph: {
     title: "NexusGuard — Financial Crime Intelligence for Banks & MFS",
     description:
-      "ML assesses. Graphs connect. AI investigates. Humans decide.",
+      "Precision intelligence for trusted finance.",
     images: [{ url: `${SITE_URL}/og-image.png`, width: 1200, height: 630 }],
   },
 };
@@ -27,86 +27,103 @@ export const metadata: Metadata = {
 export default function LandingPage() {
   return (
     <div className="bg-[var(--background)] text-[var(--foreground)] selection:bg-[var(--accent-primary)] selection:text-[var(--accent-fg)]">
-      {/* 1. Minimal Interactive Hero & Architecture Specs */}
+      {/* 1. Minimalist Split Hero & 3D-Tilt Architecture Card */}
       <HeroSection />
 
-      {/* 2. Normalized Payment Rail Compatibility Strip */}
-      <IntegrationsReel />
+      {/* 2. Payment Rail Schema Compatibility */}
+      <ScrollReveal>
+        <IntegrationsReel />
+      </ScrollReveal>
 
-      {/* 3. Scroll-Synchronized 3D Topological Architecture */}
+      {/* 3. Scroll-Synchronized 3D Topological Stage */}
       <SpatialScrollSection />
 
-      {/* 4. Benchmark Graphs & Ruled Specification Tables */}
-      <HomepageTelemetrySection />
+      {/* 4. Interactive Benchmark Graphs, Model Metrics & Capabilities Matrix */}
+      <ScrollReveal>
+        <HomepageTelemetrySection />
+      </ScrollReveal>
 
-      {/* 5. Interactive Six-Module Services Explorer */}
-      <PlatformShowcase />
+      {/* 5. Interactive Licensing Matrix */}
+      <ScrollReveal>
+        <PricingSection />
+      </ScrollReveal>
 
-      {/* 6. Interactive Licensing Comparison Table */}
-      <PricingSection />
-
-      {/* 7. Regulatory Readiness Strip & Institutional Call to Action */}
-      <section className="py-14 lg:py-20 bg-[var(--card-bg)]">
-        <div className="w-full px-6 sm:px-10 lg:px-14 space-y-10">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pb-10 border-b border-[var(--rule)] text-xs">
-            <div className="space-y-1">
-              <span className="font-mono text-[var(--accent-primary)]">BFIU STR · goAML</span>
-              <p className="text-[var(--foreground)] font-medium text-sm">
-                Structured compliance reporting packages
-              </p>
-              <p className="text-[var(--foreground-muted)]">
-                Standardized evidence export aligned with local supervisory timelines.
-              </p>
+      {/* 6. Regulatory Readiness Cards & Dimensional CTA Banner */}
+      <ScrollReveal>
+        <section className="relative overflow-hidden py-16 lg:py-24 bg-[var(--background)]">
+          <div className="w-full px-6 sm:px-10 lg:px-14 space-y-12">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <div className="rounded-2xl surface-elevated p-6 space-y-2.5 border-t-2 border-t-[var(--accent-primary)] hover:-translate-y-0.5">
+                <span className="font-mono text-xs font-medium text-[var(--accent-primary)]">
+                  BFIU STR · goAML
+                </span>
+                <p className="text-[var(--foreground)] font-medium text-base">
+                  Structured compliance reporting packages
+                </p>
+                <p className="text-sm text-[var(--foreground-muted)] leading-relaxed">
+                  Standardized evidence exports aligned with central bank filing timelines.
+                </p>
+              </div>
+              <div className="rounded-2xl surface-elevated p-6 space-y-2.5 border-t-2 border-t-[var(--accent-secondary)] hover:-translate-y-0.5">
+                <span className="font-mono text-xs font-medium text-[var(--accent-secondary)]">
+                  FATF Rec. 10 · CDD
+                </span>
+                <p className="text-[var(--foreground)] font-medium text-base">
+                  Risk-based behavioral due diligence
+                </p>
+                <p className="text-sm text-[var(--foreground-muted)] leading-relaxed">
+                  Adaptive posture controls across retail wallets, merchants, and agent terminals.
+                </p>
+              </div>
+              <div className="rounded-2xl surface-elevated p-6 space-y-2.5 border-t-2 border-t-[var(--verdigris)] hover:-translate-y-0.5">
+                <span className="font-mono text-xs font-medium text-[var(--verdigris-text)]">
+                  FATF Rec. 16 · SHA-256
+                </span>
+                <p className="text-[var(--foreground)] font-medium text-base">
+                  End-to-end originator-beneficiary lineage
+                </p>
+                <p className="text-sm text-[var(--foreground-muted)] leading-relaxed">
+                  Cryptographically chained governance logs verified on demand.
+                </p>
+              </div>
             </div>
-            <div className="space-y-1">
-              <span className="font-mono text-[var(--accent-primary)]">FATF Rec. 10 · CDD</span>
-              <p className="text-[var(--foreground)] font-medium text-sm">
-                Risk-based behavioral due diligence
-              </p>
-              <p className="text-[var(--foreground-muted)]">
-                Adaptive posture controls across retail wallets, merchants, and agents.
-              </p>
-            </div>
-            <div className="space-y-1">
-              <span className="font-mono text-[var(--accent-primary)]">FATF Rec. 16 · SHA-256</span>
-              <p className="text-[var(--foreground)] font-medium text-sm">
-                End-to-end originator-beneficiary lineage
-              </p>
-              <p className="text-[var(--foreground-muted)]">
-                Cryptographically chained decision logs verified on demand.
-              </p>
+
+            <div
+              className="relative rounded-2xl surface-elevated p-8 sm:p-10 lg:p-12 overflow-hidden flex flex-col lg:flex-row lg:items-center justify-between gap-8"
+              style={{
+                backgroundImage:
+                  "radial-gradient(600px circle at 15% 50%, var(--accent-subtle), transparent 65%)",
+              }}
+            >
+              <div className="space-y-2.5 max-w-2xl">
+                <span className="font-mono text-sm text-[var(--accent-primary)]">
+                  Enterprise deployment
+                </span>
+                <h2 className="font-serif-editorial text-4xl sm:text-5xl font-normal tracking-tight">
+                  Deploy sovereign infrastructure for{" "}
+                  <em className="italic text-accent-gradient font-normal">trusted payments</em>
+                </h2>
+              </div>
+
+              <div className="flex flex-wrap gap-3.5 shrink-0">
+                <Link
+                  href="/demo"
+                  className="inline-flex items-center gap-2.5 px-7 py-3.5 btn-accent-primary text-[15px] font-medium rounded-full"
+                >
+                  <span>Request Institutional Demo</span>
+                  <ArrowRight className="w-4 h-4" strokeWidth={1.7} />
+                </Link>
+                <Link
+                  href="/login"
+                  className="px-7 py-3.5 border border-[var(--card-border-hover)] bg-[var(--background)]/85 text-[var(--foreground)] text-[15px] font-medium rounded-full hover:border-[var(--accent-primary)] shadow-xs transition-colors"
+                >
+                  Operator Sign In
+                </Link>
+              </div>
             </div>
           </div>
-
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="space-y-1.5">
-              <span className="font-mono text-xs text-[var(--accent-primary)]">
-                Enterprise deployment
-              </span>
-              <h2 className="font-serif-editorial text-4xl sm:text-5xl font-normal tracking-tight">
-                Deploy sovereign infrastructure for{" "}
-                <em className="italic text-[var(--accent-primary)] font-normal">trusted payments</em>
-              </h2>
-            </div>
-
-            <div className="flex flex-wrap gap-3 shrink-0">
-              <Link
-                href="/demo"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-[var(--foreground)] text-[var(--background)] text-sm font-medium rounded-full hover:opacity-88 transition-opacity"
-              >
-                <span>Request Institutional Demo</span>
-                <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
-              </Link>
-              <Link
-                href="/login"
-                className="px-6 py-3 border border-[var(--rule)] bg-transparent text-[var(--foreground)] text-sm font-medium rounded-full hover:border-[var(--card-border-hover)] transition-colors"
-              >
-                Operator Sign In
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+        </section>
+      </ScrollReveal>
     </div>
   );
 }

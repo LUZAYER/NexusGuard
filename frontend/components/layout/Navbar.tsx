@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Menu, X, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -39,10 +40,17 @@ export default function Navbar() {
     <header className="sticky top-0 left-0 right-0 z-50 bg-[var(--background)]/92 backdrop-blur-sm border-b border-[var(--rule)]">
       <nav className="w-full px-6 sm:px-10 lg:px-14">
         <div className="flex items-center justify-between h-20">
-          {/* Minimal Coral Dot + Wordmark */}
-          <Link href="/" className="inline-flex items-center gap-2.5 group">
-            <span className="h-2 w-2 rounded-full bg-[var(--accent-primary)] transition-transform group-hover:scale-125" />
-            <span className="text-[17px] font-display font-medium tracking-tight text-[var(--foreground)]">
+          {/* NexusGuard Shield Logo + Wordmark */}
+          <Link href="/" className="inline-flex items-center gap-3 group">
+            <Image
+              src="/logo.png"
+              alt="NexusGuard"
+              width={32}
+              height={32}
+              className="object-contain shrink-0"
+              priority
+            />
+            <span className="text-lg font-display font-medium tracking-tight text-[var(--foreground)]">
               NexusGuard
             </span>
           </Link>
@@ -52,7 +60,7 @@ export default function Navbar() {
             <div className="relative" onMouseLeave={() => setPlatformOpen(false)}>
               <button
                 type="button"
-                className="flex items-center gap-1 py-2 text-sm text-[var(--foreground-muted)] hover:text-[var(--foreground)] transition-colors cursor-pointer"
+                className="flex items-center gap-1 py-2 text-[15px] text-[var(--foreground-muted)] hover:text-[var(--foreground)] transition-colors cursor-pointer"
                 onMouseEnter={() => setPlatformOpen(true)}
                 onClick={() => setPlatformOpen(!platformOpen)}
               >
@@ -92,7 +100,7 @@ export default function Navbar() {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "relative py-2 text-sm transition-colors",
+                    "relative py-2 text-[15px] transition-colors",
                     active
                       ? "text-[var(--foreground)] font-medium"
                       : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
@@ -108,14 +116,14 @@ export default function Navbar() {
 
             <Link
               href="/login"
-              className="text-sm text-[var(--foreground-muted)] hover:text-[var(--foreground)] transition-colors"
+              className="text-[15px] text-[var(--foreground-muted)] hover:text-[var(--foreground)] transition-colors"
             >
               Sign in
             </Link>
 
             <Link
               href="/dashboard"
-              className="px-4 py-2 rounded-full bg-[var(--foreground)] text-[var(--background)] text-xs font-medium hover:opacity-85 transition-opacity"
+              className="px-5 py-2 rounded-full btn-accent-primary text-sm font-medium"
             >
               Console
             </Link>
