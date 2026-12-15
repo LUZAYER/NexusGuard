@@ -35,3 +35,5 @@ mobile/android/local.properties
 .DS_Store
 Thumbs.db
 kaggle/*.zip
+brag-output-*/
+**/.hyperframes/

@@ -26,9 +26,12 @@ class Settings(BaseSettings):
     jwt_expire_minutes: int = 480
 
     cors_origins: str = (
+        "https://nexusguard.luzayer.xyz,https://www.nexusguard.luzayer.xyz,"
         "http://localhost:3000,http://127.0.0.1:3000,"
         "http://localhost,https://localhost,capacitor://localhost,http://localhost:5173"
     )
+    frontend_url: str = "https://nexusguard.luzayer.xyz"
+    next_public_site_url: str = ""
 
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "qwen3:8b"
@@ -59,7 +62,21 @@ class Settings(BaseSettings):
 
     @property
     def cors_origin_list(self) -> list[str]:
-        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+        candidates = [
+            "https://nexusguard.luzayer.xyz",
+            "https://www.nexusguard.luzayer.xyz",
+            self.frontend_url,
+            self.next_public_site_url,
+            *self.cors_origins.split(","),
+        ]
+        seen: list[str] = []
+        for raw in candidates:
+            origin = raw.strip().rstrip("/")
+            # Never emit literal "*" when allow_credentials=True
+            if not origin or origin == "*" or origin in seen:
+                continue
+            seen.append(origin)
+        return seen
 
     @property
     def is_production(self) -> bool:

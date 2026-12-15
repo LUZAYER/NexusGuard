@@ -69,16 +69,6 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
-# CORS Middleware (use explicit allowed origins so credentialed browser requests work)
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=get_settings().cors_origin_list,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-    expose_headers=["X-Request-ID", "Content-Disposition", "X-Report-Code"],
-)
-
 
 @app.middleware("http")
 async def request_context_middleware(request: Request, call_next):
@@ -99,6 +89,18 @@ async def request_context_middleware(request: Request, call_next):
             f"[{request_id[:8]}] {request.method} {request.url.path} -> {response.status_code} ({latency_ms}ms)"
         )
     return response
+
+
+# Register CORSMiddleware LAST so it wraps outermost and handles all OPTIONS preflight requests first
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=get_settings().cors_origin_list,
+    allow_origin_regex=r"^https://([a-z0-9-]+\.)?luzayer\.xyz$|^https://nexusguard[a-z0-9-]*\.onrender\.com$",
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+    expose_headers=["X-Request-ID", "Content-Disposition", "X-Report-Code"],
+)
 
 
 @app.exception_handler(SentinelError)
