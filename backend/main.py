@@ -27,6 +27,7 @@ from backend.api.v1.walletguard import router as walletguard_router
 from backend.core.config import get_settings
 from backend.core.exceptions import SentinelError
 from backend.core.logging import configure_logging
+from backend.database.cloud_seed import analyze_database, seed_cloud_demo_if_empty
 from backend.database.seed import seed_access_control
 from backend.database.session import get_engine, session_scope
 from backend.models import Base
@@ -36,13 +37,18 @@ log = logging.getLogger("nexusguard.api")
 
 
 def _bootstrap_database() -> None:
-    """Ensure core tables, RBAC roles/permissions, and built-in demo users stay synchronized on startup."""
+    """Ensure core tables, RBAC roles/permissions, built-in demo users, and demo corpus exist on startup."""
     try:
         engine = get_engine()
         Base.metadata.create_all(engine)
+        seeded_cloud = False
         with session_scope() as db:
             seed_access_control(db)
+            seeded_cloud = seed_cloud_demo_if_empty(db)
             log.info("Synchronized RBAC roles, permissions, and seed operator accounts.")
+        if seeded_cloud:
+            analyze_database(engine)
+            log.info("Completed PostgreSQL ANALYZE after cloud demo seed.")
     except Exception as exc:
         log.warning(f"Database bootstrap skipped or unavailable at startup: {exc}")
 
